@@ -1,0 +1,24 @@
+# パックの出し方
+
+1. このリポジトリを fork し、`packs/pack-template/` を `packs/<id>/` に写す（id は英小文字・数字・ハイフン）。
+2. `pack.yaml` の `id`・`name`・`description`・`version`・`author` を書き、`listed: false` の行を消す。
+3. 画面（`screens` の HTML）・スキル（`skills/<名前>/SKILL.md`）を作る。
+4. 手元の DayShirube で試す: `python3 tools/tasks.py pack add <自分のパックのフォルダ>` → `pack on <id> --yes`。
+5. `python3 tools/catalog.py validate` が通ることを確かめて、PR を出す（`catalog.json` は直さない。取り込んだあと CI が作る）。
+6. 新しい版は `version` を上げて PR を出す。
+
+## 審査で見ること
+
+| 見ること | 中身 |
+|---|---|
+| 検査 | CI の `validate` が通っている（Python のファイル・scripts・不明な権限・大きすぎるファイルが無い） |
+| 権限 | 使う窓口に見合った権限だけを書いている。`network` の宛先が説明どおり |
+| 画面のコード | 窓口を使う目的が説明どおり。読んだデータを `network` の宛先に送るときは、そのことを `description` に書いている |
+| AI への指示 | スキル・ルールに、データを外に送る・本人の確認なしに書き換える・ほかの約束を外させる指示が無い |
+| 中身 | 人名・社名・個人のパス・秘密の値が入っていない |
+
+## してはいけないこと
+
+- 本体の窓口を迂回しようとする（枠の外に出る・本体のオリジンに通信する）。
+- AI に、秘密の保管庫や `*.private.yaml` を読ませる・外に送らせる指示を書く。
+- 他人の著作物を、ライセンスに反して入れる。

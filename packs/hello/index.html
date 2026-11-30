@@ -1,0 +1,28 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>あいさつ</title>
+<script src="/pack-sdk.js"></script>
+<style>
+  body { font-family: system-ui, sans-serif; margin: 24px; color: var(--ink, #222); }
+  .card { padding: 16px 20px; border-radius: 14px; background: var(--surface-2, #f4f4f4); max-width: 480px; }
+</style>
+<div class="card">
+  <h1>こんにちは</h1>
+  <p id="tasks">タスクを数えています…</p>
+  <p id="visits"></p>
+</div>
+<script>
+(async () => {
+  // 本体の色に合わせる（ui.style）
+  const st = await DayShirube.call("ui.style");
+  for (const [k, v] of Object.entries(st)) document.documentElement.style.setProperty(k, v);
+  // タスクを読む（権限 tasks）
+  const ts = await DayShirube.call("tasks.list");
+  const open = ts.filter((t) => !["done", "dropped"].includes(t.status)).length;
+  document.getElementById("tasks").textContent = `終わっていないタスクは ${open} 件です。`;
+  // パックごとの保存先（store）
+  const n = ((await DayShirube.call("store.get")) || { n: 0 }).n + 1;
+  await DayShirube.call("store.set", { value: { n } });
+  document.getElementById("visits").textContent = `この画面を開いたのは ${n} 回目です。`;
+})();
+</script>

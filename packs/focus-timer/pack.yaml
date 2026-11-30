@@ -1,0 +1,8 @@
+id: focus-timer
+name: 集中タイマー
+description: 25分の集中と5分の休みをくり返すタイマー。タスクを選んで計り、今日の集中の記録を残す
+version: "1"
+author: DayShirube
+screens:
+  - {route: focus-timer, title: 集中タイマー, file: index.html, after: today}
+permissions: [tasks]

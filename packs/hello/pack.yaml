@@ -1,0 +1,8 @@
+id: hello
+name: あいさつ（見本）
+description: 枠の中の画面と窓口の見本。タスクの数を数え、開いた回数を保存する
+version: "1"
+author: DayShirube
+screens:
+  - {route: hello, title: あいさつ, file: index.html, after: chat}
+permissions: [tasks]

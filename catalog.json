@@ -1,0 +1,32 @@
+{
+  "name": "DayShirube 公式の置き場",
+  "repo": "https://github.com/dayshirube/packs",
+  "packs": [
+    {
+      "id": "focus-timer",
+      "name": "集中タイマー",
+      "description": "25分の集中と5分の休みをくり返すタイマー。タスクを選んで計り、今日の集中の記録を残す",
+      "version": "1",
+      "author": "DayShirube",
+      "permissions": [
+        "tasks"
+      ],
+      "source": "dayshirube/packs/packs/focus-timer",
+      "ref": "",
+      "sha256": "53f7800bc24c7e405d64941dcef928e81b80fd50dc5ce65112723f2549e7833a"
+    },
+    {
+      "id": "hello",
+      "name": "あいさつ（見本）",
+      "description": "枠の中の画面と窓口の見本。タスクの数を数え、開いた回数を保存する",
+      "version": "1",
+      "author": "DayShirube",
+      "permissions": [
+        "tasks"
+      ],
+      "source": "dayshirube/packs/packs/hello",
+      "ref": "",
+      "sha256": "626ef2087a13cca21d23571d65c1589bfc5ebcaa4ac9796836d680a891f7ec24"
+    }
+  ]
+}
