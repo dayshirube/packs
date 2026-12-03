@@ -1,8 +1,9 @@
 id: hello
-name: あいさつ（見本）
-description: 枠の中の画面と窓口の見本。タスクの数を数え、開いた回数を保存する
-version: "1"
+name: パックの作り方（見本）
+description: パックを作る人のための動く見本。部品・タスクを読む・保存する・AI に頼むを触って確かめ、横に出るコードをそのまま写せる
+version: "2.0.0"
 author: DayShirube
+icon: "m8 9-4 3 4 3M16 9l4 3-4 3M13.5 6l-3 12"
 screens:
-  - {route: hello, title: あいさつ, file: index.html, after: chat}
+  - {route: hello, title: パックの作り方, file: index.html, after: packs}
 permissions: [tasks]
