@@ -12,21 +12,21 @@
         "tasks"
       ],
       "source": "dayshirube/packs/packs/focus-timer",
-      "ref": "63a2fc8878e6004686fedf823c0853fb895e6f99",
+      "ref": "687b3314647aa703429fb4515c6f05d29ff0a3ac",
       "sha256": "3da3fb050bc4dba9415b18a8a0db4c9aa565579b9d2431e8df41e668dace473c"
     },
     {
       "id": "hello",
-      "name": "あいさつ（見本）",
-      "description": "枠の中の画面と窓口の見本。タスクの数を数え、開いた回数を保存する",
-      "version": "1",
+      "name": "パックの作り方（見本）",
+      "description": "パックを作る人のための動く見本。部品・タスクを読む・保存する・AI に頼むを触って確かめ、横に出るコードをそのまま写せる",
+      "version": "2.0.0",
       "author": "DayShirube",
       "permissions": [
         "tasks"
       ],
       "source": "dayshirube/packs/packs/hello",
-      "ref": "63a2fc8878e6004686fedf823c0853fb895e6f99",
-      "sha256": "626ef2087a13cca21d23571d65c1589bfc5ebcaa4ac9796836d680a891f7ec24"
+      "ref": "687b3314647aa703429fb4515c6f05d29ff0a3ac",
+      "sha256": "627b8ea09026fd25409caa0b011f004e87aef71a84fc4f5ff28e3a4e37704ce4"
     }
   ]
 }
