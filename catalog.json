@@ -12,7 +12,7 @@
         "tasks"
       ],
       "source": "dayshirube/packs/packs/focus-timer",
-      "ref": "1c77682328ac239222e68b129dc7fcd6c3899cdc",
+      "ref": "c9b0e72e69c37e851d43206c561a5ebe802602a9",
       "sha256": "3da3fb050bc4dba9415b18a8a0db4c9aa565579b9d2431e8df41e668dace473c"
     },
     {
@@ -25,8 +25,19 @@
         "tasks"
       ],
       "source": "dayshirube/packs/packs/hello",
-      "ref": "1c77682328ac239222e68b129dc7fcd6c3899cdc",
+      "ref": "c9b0e72e69c37e851d43206c561a5ebe802602a9",
       "sha256": "627b8ea09026fd25409caa0b011f004e87aef71a84fc4f5ff28e3a4e37704ce4"
+    },
+    {
+      "id": "sample-reading-list",
+      "name": "読書候補メモ",
+      "description": "次に読む本と気になった理由を見返せます。",
+      "version": "0.1.0",
+      "author": "Creo",
+      "permissions": [],
+      "source": "dayshirube/packs/packs/sample-reading-list",
+      "ref": "c9b0e72e69c37e851d43206c561a5ebe802602a9",
+      "sha256": "245963b6ba57328fa7cccaab339ff9b7299df7686d9ae947a1c2d95cbf488d4b"
     }
   ]
 }
