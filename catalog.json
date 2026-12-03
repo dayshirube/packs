@@ -12,7 +12,7 @@
         "tasks"
       ],
       "source": "dayshirube/packs/packs/focus-timer",
-      "ref": "687b3314647aa703429fb4515c6f05d29ff0a3ac",
+      "ref": "f859162afe7c8d0ec58c1e1a2e1a7ec7098dab93",
       "sha256": "3da3fb050bc4dba9415b18a8a0db4c9aa565579b9d2431e8df41e668dace473c"
     },
     {
@@ -25,7 +25,7 @@
         "tasks"
       ],
       "source": "dayshirube/packs/packs/hello",
-      "ref": "687b3314647aa703429fb4515c6f05d29ff0a3ac",
+      "ref": "f859162afe7c8d0ec58c1e1a2e1a7ec7098dab93",
       "sha256": "627b8ea09026fd25409caa0b011f004e87aef71a84fc4f5ff28e3a4e37704ce4"
     }
   ]
