@@ -5,15 +5,15 @@
     {
       "id": "focus-timer",
       "name": "集中タイマー",
-      "description": "25分の集中と5分の休みをくり返すタイマー。タスクを選んで計り、今日の集中の記録を残す",
-      "version": "1",
+      "description": "タスクを1つ選んで集中と休みをくり返すタイマー。画面を離れても続きから数え、今日・週ごとの集中と時間帯の傾向を見て、AI に作業ログへ残してもらえる",
+      "version": "2.0.0",
       "author": "DayShirube",
       "permissions": [
         "tasks"
       ],
       "source": "dayshirube/packs/packs/focus-timer",
-      "ref": "e9b941d4cf53e0dd7b47d92ddcba2c05133992c4",
-      "sha256": "53f7800bc24c7e405d64941dcef928e81b80fd50dc5ce65112723f2549e7833a"
+      "ref": "63a2fc8878e6004686fedf823c0853fb895e6f99",
+      "sha256": "3da3fb050bc4dba9415b18a8a0db4c9aa565579b9d2431e8df41e668dace473c"
     },
     {
       "id": "hello",
@@ -25,7 +25,7 @@
         "tasks"
       ],
       "source": "dayshirube/packs/packs/hello",
-      "ref": "e9b941d4cf53e0dd7b47d92ddcba2c05133992c4",
+      "ref": "63a2fc8878e6004686fedf823c0853fb895e6f99",
       "sha256": "626ef2087a13cca21d23571d65c1589bfc5ebcaa4ac9796836d680a891f7ec24"
     }
   ]
