@@ -4,8 +4,9 @@ DayShirube（AI 秘書と回す業務コックピット）に入れる**パッ�
 
 | 項目 | 内容 |
 |---|---|
-| 一覧 | [`catalog.json`](catalog.json)（CI が `packs/` から作る。手で書かない） |
+| 一覧 | [`catalog.json`](catalog.json)（CI が `packs/` と `developers/` から作る。手で書かない） |
 | パック | `packs/<id>/` |
+| 開発者ページ | `developers/<開発者 ID>.json`（名前・アイコン・ひとこと・リンク。パックは `author_id` で指す。任意） |
 | 雛形 | [`packs/pack-template/`](packs/pack-template/) |
 | 出し方 | [CONTRIBUTING.md](CONTRIBUTING.md) |
 

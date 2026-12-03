@@ -1,6 +1,6 @@
 """DayShirube の公式の置き場: パックの検査と、一覧（catalog.json）の作成。
 
-  python3 tools/catalog.py validate              packs/*/ を検査する（PR ごとに CI が走らせる）
+  python3 tools/catalog.py validate              packs/*/ と developers/*.json を検査する（PR ごとに CI が走らせる）
   python3 tools/catalog.py build [--ref <commit>] catalog.json を作り直す（main に入ったら CI が走らせる）
 
 決まりは DayShirube 本体の tools/packs.py（本体の外のパック）と同じ:
@@ -8,9 +8,11 @@
   - permissions は tasks・network だけ。network の宛先は https
   - harness.yaml は never・protect だけ（コマンドを走らせるものは書かない）
 一覧の各パックには、取り込んだコミット（ref）と中身のハッシュ（sha256）を書く。本体はこれで改ざんを見分ける。
+開発者ページの中身は developers/<id>.json（id・name・icon・bio・links）。パックは pack.yaml の author_id でその人を指す。
 """
 from __future__ import annotations
 
+import base64
 import hashlib
 import json
 import re
@@ -21,6 +23,7 @@ import yaml
 
 ROOT = Path(__file__).resolve().parent.parent
 PACKS = ROOT / "packs"
+DEVELOPERS = ROOT / "developers"
 REPO = "dayshirube/packs"
 ID_RE = re.compile(r"^[a-z0-9][a-z0-9-]{0,40}$")
 NAME_RE = re.compile(r"^[a-z0-9_-]{1,40}$")
@@ -30,6 +33,9 @@ CORE_ROUTES = {"chat", "today", "claude", "toolbox", "toolbox-rules", "settings"
 OFFICIAL_IDS = {"basics", "documents", "engineer", "learning", "pc"}   # 本体に入っているパック（同じ id は使えない）
 ALLOWED_EXT = {".html", ".js", ".css", ".json", ".svg", ".png", ".jpg", ".jpeg", ".gif", ".webp", ".woff2", ".md", ".yaml"}
 MAX_FILE = 512 * 1024
+DEV_ID_RE = re.compile(r"^[a-z0-9][a-z0-9-]{1,31}$")
+LINK_RE = re.compile(r"^https://[^\s<>\"']{3,200}$")
+ICON_LIMIT = {64: 32768, 128: 65536}   # アイコンの大きさごとの data URL の上限（本体の tools/developer_profile.py と同じ）
 
 
 def tree_hash(d: Path) -> str:
@@ -97,14 +103,68 @@ def check(d: Path) -> list[str]:
                 errs.append(f"置けない種類のファイル: {f.relative_to(d)}")
             if f.stat().st_size > MAX_FILE:
                 errs.append(f"大きすぎるファイル（512KB まで）: {f.relative_to(d)}")
+    aid = m.get("author_id")
+    if aid not in (None, "") and not (isinstance(aid, str) and DEV_ID_RE.match(aid) and (DEVELOPERS / f"{aid}.json").is_file()):
+        errs.append(f"author_id（{aid}）の developers/{aid}.json が無い")
     for sk in (d / "skills").glob("*/SKILL.md") if (d / "skills").is_dir() else []:
         if not sk.read_text(encoding="utf-8").startswith("---"):
             errs.append(f"{sk.relative_to(d)} に先頭の --- （name・description）が無い")
     return errs
 
 
+def icon_ok(value) -> bool:
+    """正方形の PNG（64px か 128px）の data URL"""
+    head = "data:image/png;base64,"
+    if not isinstance(value, str) or not value.startswith(head):
+        return False
+    try:
+        raw = base64.b64decode(value[len(head):], validate=True)
+    except ValueError:
+        return False
+    side = int.from_bytes(raw[16:20], "big")
+    return raw.startswith(b"\x89PNG\r\n\x1a\n") and raw[12:16] == b"IHDR" and raw[16:20] == raw[20:24] and len(value) <= ICON_LIMIT.get(side, 0)
+
+
+def check_developer(f: Path) -> list[str]:
+    errs = []
+    if not DEV_ID_RE.match(f.stem):
+        errs.append("ファイル名（開発者 ID）は英小文字・数字・ハイフンの2〜32文字")
+    try:
+        d = json.loads(f.read_text(encoding="utf-8"))
+    except Exception as ex:
+        return errs + [f"JSON を読めない: {ex}"]
+    if not isinstance(d, dict):
+        return errs + ["JSON のオブジェクトにする"]
+    if d.get("id") != f.stem:
+        errs.append(f"id（{d.get('id')}）とファイル名が違う")
+    name = d.get("name")
+    if not isinstance(name, str) or not name.strip() or len(name) > 60:
+        errs.append("name は1〜60文字")
+    if d.get("icon") and not icon_ok(d["icon"]):
+        errs.append("icon は 128px か 64px の正方形 PNG の data URL（設定の「置き場用にコピー」の値）")
+    if not isinstance(d.get("bio", ""), str) or len(d.get("bio", "")) > 160:
+        errs.append("bio は160文字まで")
+    links = d.get("links") or []
+    if not isinstance(links, list) or len(links) > 3 or not all(isinstance(x, str) and LINK_RE.match(x) for x in links):
+        errs.append("links は https の URL を3つまで")
+    extra = sorted(set(d) - {"id", "name", "icon", "bio", "links"})
+    if extra:
+        errs.append(f"使えない項目: {', '.join(extra)}")
+    return errs
+
+
+def developer_files() -> list[Path]:
+    return sorted(DEVELOPERS.glob("*.json")) if DEVELOPERS.is_dir() else []
+
+
 def validate() -> int:
     bad = 0
+    for f in developer_files():
+        errs = check_developer(f)
+        print(("✕ " if errs else "✓ ") + "developers/" + f.name)
+        for e in errs:
+            print("    " + e)
+        bad += bool(errs)
     for d in sorted(p for p in PACKS.iterdir() if p.is_dir()):
         errs = check(d)
         print(("✕ " if errs else "✓ ") + d.name)
@@ -124,9 +184,12 @@ def build(ref: str = "") -> dict:
             continue
         out["packs"].append({
             "id": d.name, "name": str(m["name"]), "description": str(m["description"]), "version": str(m["version"]),
-            "author": str(m.get("author") or ""), "permissions": [str(x) for x in m.get("permissions") or []],
+            "author": str(m.get("author") or ""), **({"author_id": m["author_id"]} if m.get("author_id") else {}), "permissions": [str(x) for x in m.get("permissions") or []],
             "source": f"{REPO}/packs/{d.name}", "ref": ref, "sha256": tree_hash(d),
         })
+    devs = [json.loads(f.read_text(encoding="utf-8")) for f in developer_files() if not check_developer(f)]
+    if devs:
+        out["developers"] = [{k: d[k] for k in ("id", "name", "icon", "bio", "links") if d.get(k)} for d in devs]
     return out
 
 
