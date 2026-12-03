@@ -6,6 +6,7 @@
 4. 手元の DayShirube で試す: `python3 tools/tasks.py pack add <自分のパックのフォルダ>` → `pack on <id> --yes`。
 5. `python3 tools/catalog.py validate` が通ることを確かめて、PR を出す（`catalog.json` は直さない。取り込んだあと CI が作る）。
 6. 新しい版は `version` を上げて PR を出す。
+7. 開発者ページを出すときは、DayShirube の「設定 → アカウント → 開発者プロフィール」で開発者 ID などを入れ、「置き場用にコピー」した JSON を `developers/<開発者 ID>.json` に置き、`pack.yaml` に `author_id: <開発者 ID>` を書く（任意）。
 
 ## 審査で見ること
 
@@ -16,6 +17,7 @@
 | 画面のコード | 窓口を使う目的が説明どおり。読んだデータを `network` の宛先に送るときは、そのことを `description` に書いている |
 | AI への指示 | スキル・ルールに、データを外に送る・本人の確認なしに書き換える・ほかの約束を外させる指示が無い |
 | 中身 | 人名・社名・個人のパス・秘密の値が入っていない |
+| 開発者ページ | `developers/<ID>.json` は本人の PR だけ。ID がほかの人の名前・団体を名乗っていない。リンク先が説明どおり |
 
 ## してはいけないこと
 
