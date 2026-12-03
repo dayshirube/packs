@@ -2,6 +2,8 @@
 
   python3 tools/catalog.py validate              packs/*/ と developers/*.json を検査する（PR ごとに CI が走らせる）
   python3 tools/catalog.py build [--ref <commit>] catalog.json を作り直す（main に入ったら CI が走らせる）
+  python3 tools/catalog.py sign --key <秘密鍵>     catalog.json の署名 catalog.json.sig を作る（一覧が変わったら管理者が手元で）
+  python3 tools/catalog.py verify                 catalog.json.sig が今の catalog.json に合うか確かめる
 
 決まりは DayShirube 本体の tools/packs.py（本体の外のパック）と同じ:
   - server.py・scripts・styles は使えない（サーバーのコードは動かさず、画面は screens の枠の中だけ）
@@ -16,7 +18,10 @@ import base64
 import hashlib
 import json
 import re
+import shutil
+import subprocess
 import sys
+import tempfile
 from pathlib import Path
 
 import yaml
@@ -193,6 +198,50 @@ def build(ref: str = "") -> dict:
     return out
 
 
+# ---------- 署名（本体の tools/catalog_signature.py と同じ形。公開鍵は本体に同梱した official.pem と同じ） ----------
+
+PUBLIC_KEY = Path(__file__).with_name("official.pem")
+CATALOG = ROOT / "catalog.json"
+SIG = ROOT / "catalog.json.sig"
+
+
+def sig_message(catalog: dict) -> bytes:
+    body = json.dumps(catalog, ensure_ascii=False, sort_keys=True, separators=(",", ":"), allow_nan=False)
+    return b"DayShirube official pack catalog v1\n" + body.encode("utf-8")
+
+
+def _openssl(*args, data: bytes):
+    if not shutil.which("openssl"):
+        raise SystemExit("OpenSSL が必要です")
+    return subprocess.run(["openssl", *args], input=data, capture_output=True, timeout=10)
+
+
+def verify_sig() -> bool:
+    if not SIG.exists():
+        return False
+    with tempfile.TemporaryDirectory() as tmp:
+        f = Path(tmp) / "sig"
+        try:
+            f.write_bytes(base64.b64decode(SIG.read_text().strip(), validate=True))
+        except ValueError:
+            return False
+        return _openssl("dgst", "-sha256", "-verify", str(PUBLIC_KEY), "-signature", str(f),
+                        data=sig_message(json.loads(CATALOG.read_bytes()))).returncode == 0
+
+
+def sign(key: Path) -> int:
+    r = _openssl("dgst", "-sha256", "-sign", str(key), data=sig_message(json.loads(CATALOG.read_bytes())))
+    if r.returncode:
+        print("署名できませんでした: " + r.stderr.decode(errors="replace").strip())
+        return 1
+    SIG.write_bytes(base64.b64encode(r.stdout) + b"\n")
+    if not verify_sig():
+        print("署名を作りましたが、公開鍵（tools/official.pem）で確かめられません。鍵の組を見直してください")
+        return 1
+    print("catalog.json.sig を作りました。コミットして push してください")
+    return 0
+
+
 def main(argv: list[str]) -> int:
     if argv[:1] == ["validate"]:
         return validate()
@@ -201,6 +250,12 @@ def main(argv: list[str]) -> int:
         (ROOT / "catalog.json").write_text(json.dumps(build(ref), ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
         print("catalog.json を作りました")
         return 0
+    if argv[:1] == ["sign"] and "--key" in argv:
+        return sign(Path(argv[argv.index("--key") + 1]).expanduser())
+    if argv[:1] == ["verify"]:
+        ok = verify_sig()
+        print("署名は今の catalog.json に合っています" if ok else "署名が catalog.json に合いません（sign で作り直してください）")
+        return 0 if ok else 1
     print(__doc__)
     return 1
 

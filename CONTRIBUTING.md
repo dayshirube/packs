@@ -24,3 +24,15 @@
 - 本体の窓口を迂回しようとする（枠の外に出る・本体のオリジンに通信する）。
 - AI に、秘密の保管庫や `*.private.yaml` を読ませる・外に送らせる指示を書く。
 - 他人の著作物を、ライセンスに反して入れる。
+
+## 一覧の署名（管理者）
+
+main に入ると CI が `catalog.json` を作り直します。アプリは署名（`catalog.json.sig`）を確かめられた一覧だけを使い、合わないあいだは前回確かめた一覧を出します。一覧が変わったら（CI に「署名の確認」の警告が出たら）、管理者が手元で署名を置きます。
+
+```sh
+git pull
+python3 tools/catalog.py sign --key <署名用の秘密鍵>   # 作ったあと tools/official.pem で確かめる
+git add catalog.json.sig && git commit -m "catalog.json に署名する" && git push
+```
+
+`catalog.json.sig` だけのコミットでは CI は一覧を作り直しません。秘密鍵はリポジトリや CI に置きません。

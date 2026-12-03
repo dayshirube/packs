@@ -4,6 +4,7 @@ on:
   pull_request:
   push:
     branches: [main]
+    paths-ignore: [catalog.json.sig]   # 署名だけのコミットで一覧（ref）を作り直さない
 permissions:
   contents: read
 jobs:
@@ -36,3 +37,8 @@ jobs:
           git add catalog.json
           git commit -m "catalog.json を作り直す（${GITHUB_SHA::7}）"
           git push
+      - name: 署名の確認
+        run: |
+          if ! python3 tools/catalog.py verify; then
+            echo "::warning::catalog.json が変わりました。管理者は手元で git pull → python3 tools/catalog.py sign --key <秘密鍵> → catalog.json.sig をコミットして push してください（署名が無いあいだ、アプリは前回確かめた一覧を出します）"
+          fi
