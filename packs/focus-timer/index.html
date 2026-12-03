@@ -1,73 +1,84 @@
 <!doctype html>
-<meta charset="utf-8">
-<title>集中タイマー</title>
-<script src="/pack-sdk.js"></script>
-<style>
-  :root { --ink: #222; --ink-3: #888; --surface: #fff; --surface-2: #f4f4f4; --accent: #2f6fde; }
-  body { font-family: system-ui, sans-serif; margin: 24px; color: var(--ink); }
-  .wrap { max-width: 560px; display: grid; gap: 16px; }
-  .clock { font-size: 72px; font-weight: 700; font-variant-numeric: tabular-nums; letter-spacing: 2px; }
-  .mode { color: var(--ink-3); }
-  .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
-  button, select { font: inherit; padding: 8px 14px; border-radius: 10px; border: 1px solid #0002; background: var(--surface-2); color: var(--ink); cursor: pointer; }
-  button.primary { background: var(--accent); color: #fff; border: 0; }
-  select { max-width: 100%; }
-  ul { padding: 0; list-style: none; display: grid; gap: 6px; }
-  li { padding: 8px 12px; border-radius: 10px; background: var(--surface-2); font-size: 14px; }
-  .sub { color: var(--ink-3); font-size: 13px; }
-</style>
-<div class="wrap">
-  <div><div class="mode" id="mode">集中</div><div class="clock" id="clock">25:00</div></div>
-  <div class="row">
-    <select id="task"><option value="">（タスクを選ばずに計る）</option></select>
-  </div>
-  <div class="row">
-    <button class="primary" id="start">始める</button>
-    <button id="reset">やめる</button>
-  </div>
-  <div><b id="today">今日の集中: 0 回</b><ul id="log"></ul><div class="sub">記録はこのパックの保存先に残ります（本体のタスクは書き換えません）</div></div>
-</div>
-<script>
-(async () => {
-  const FOCUS = 25 * 60, BREAK = 5 * 60;
-  const $ = (id) => document.getElementById(id);
-  const st = await DayShirube.call("ui.style");
-  for (const [k, v] of Object.entries(st)) if (v) document.documentElement.style.setProperty(k, v);
-  const tasks = (await DayShirube.call("tasks.list")).filter((t) => !["done", "dropped"].includes(t.status));
-  for (const t of tasks) $("task").add(new Option(`${t.id} ${t.title}`, t.id));
-  const data = (await DayShirube.call("store.get")) || { log: [] };
-  const today = () => new Date().toISOString().slice(0, 10);
-  const draw = () => {
-    const xs = data.log.filter((x) => x.date === today());
-    $("today").textContent = `今日の集中: ${xs.length} 回（${xs.length * 25} 分）`;
-    $("log").innerHTML = "";
-    for (const x of xs.slice(-8).reverse()) {
-      const li = document.createElement("li");
-      li.textContent = `${x.time} ${x.task ? x.task + " " + (x.title || "") : "（タスクなし）"}`;
-      $("log").append(li);
-    }
-  };
-  let left = FOCUS, focus = true, timer = null;
-  const show = () => { $("clock").textContent = `${String(Math.floor(left / 60)).padStart(2, "0")}:${String(left % 60).padStart(2, "0")}`; $("mode").textContent = focus ? "集中" : "休み"; };
-  const stop = () => { clearInterval(timer); timer = null; $("start").textContent = "始める"; };
-  $("start").onclick = () => {
-    if (timer) { stop(); return; }
-    $("start").textContent = "止める";
-    timer = setInterval(async () => {
-      left -= 1; show();
-      if (left > 0) return;
-      if (focus) {
-        const id = $("task").value, t = tasks.find((x) => x.id === id);
-        data.log.push({ date: today(), time: new Date().toTimeString().slice(0, 5), task: id, title: t ? t.title : "" });
-        data.log = data.log.slice(-500);
-        await DayShirube.call("store.set", { value: data });
-        await DayShirube.call("ui.toast", { text: "集中おつかれさまでした。5分休みましょう" });
-        draw();
-      }
-      focus = !focus; left = focus ? FOCUS : BREAK; show();
-    }, 1000);
-  };
-  $("reset").onclick = () => { stop(); focus = true; left = FOCUS; show(); };
-  show(); draw();
-})();
-</script>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>集中タイマー</title>
+  <link rel="stylesheet" href="/pack-ui.css">
+  <link rel="stylesheet" href="focus.css">
+  <script defer src="/pack-sdk.js"></script>
+  <script defer src="/pack-ui.js"></script>
+  <script defer src="timer.js"></script>
+  <script defer src="records.js"></script>
+  <script defer src="settings.js"></script>
+  <script defer src="app.js"></script>
+</head>
+<body>
+<main class="ft" id="app" aria-busy="true">
+  <header class="ft-head">
+    <h1>集中タイマー</h1>
+    <div id="tabs"></div>
+  </header>
+
+  <section id="view-timer" class="ft-timer" data-view="timer">
+    <div class="ds-card ft-stage" id="stage">
+      <div id="phase" class="ft-phase"></div>
+      <div class="ft-ring-wrap">
+        <svg class="ft-ring" viewBox="0 0 240 240" aria-hidden="true">
+          <circle class="ft-ring-track" cx="120" cy="120" r="108"></circle>
+          <circle class="ft-ring-ticks" cx="120" cy="120" r="94" pathLength="240"></circle>
+          <circle class="ft-ring-bar" id="ringBar" cx="120" cy="120" r="108" pathLength="1000"></circle>
+        </svg>
+        <div class="ft-clock">
+          <span id="phaseLabel" class="ft-clock-label">集中</span>
+          <b id="clock" role="timer" aria-live="off">25:00</b>
+          <small id="endsAt">&nbsp;</small>
+        </div>
+      </div>
+      <div id="cycle" class="ft-cycle" aria-label="長い休みまでの回数"></div>
+      <div class="ft-task">
+        <div id="taskPick"></div>
+        <button type="button" class="ds-btn icon ghost sm" id="openTask" title="タスクを開く" aria-label="タスクを開く" hidden>
+          <svg viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg>
+        </button>
+      </div>
+      <div class="ft-controls">
+        <button type="button" class="ds-btn ghost ft-side-btn" id="reset" title="やめる（記録しない）">
+          <svg viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg><span>やめる</span>
+        </button>
+        <button type="button" class="ds-btn primary ft-main" id="start">
+          <svg viewBox="0 0 24 24" id="startIcon"><path d="M7 4.5v15l12-7.5z"/></svg><span id="startLabel">始める</span>
+        </button>
+        <button type="button" class="ds-btn ghost ft-side-btn" id="finish" title="今の区切りを終える">
+          <svg viewBox="0 0 24 24"><path d="m5 4 10 8-10 8z"/><path d="M19 5v14"/></svg><span id="finishLabel">完了</span>
+        </button>
+      </div>
+      <p class="ft-hint"><kbd>Space</kbd> 始める・止める <span aria-hidden="true">·</span> 画面を離れても時間は進みます</p>
+      <div id="reflect" class="ft-reflect" hidden></div>
+    </div>
+
+    <aside class="ft-aside">
+      <div class="ds-card ft-today">
+        <div class="ds-h">今日 <small id="todayDate"></small><span class="ds-spacer"></span>
+          <button type="button" class="ds-btn sm ghost" id="addToday">
+            <svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>記録を足す</button></div>
+        <div class="ds-kpis ft-kpis" id="todayKpis"></div>
+        <div class="ft-goal" id="goal"></div>
+        <div class="ft-line" id="timeline"></div>
+        <div id="todayList"></div>
+        <button type="button" class="ds-btn sm ft-log-btn" id="toLog" hidden>
+          <svg viewBox="0 0 24 24"><path d="M4 5h16M4 12h10M4 19h7"/><path d="m15 17 2 2 4-4"/></svg>作業ログに残すよう AI に頼む</button>
+      </div>
+      <div class="ds-card" id="taskCard" hidden>
+        <div class="ds-h">今日のタスク別</div>
+        <div id="taskRows"></div>
+      </div>
+    </aside>
+  </section>
+
+  <section id="view-records" class="ft-records" data-view="records" hidden></section>
+  <section id="view-settings" class="ft-settings" data-view="settings" hidden></section>
+  <p id="status" class="ds-muted" role="status"></p>
+</main>
+</body>
+</html>
