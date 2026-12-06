@@ -1,0 +1,40 @@
+/* パックの作り方（見本）。色は本体のもの（--accent など）だけを使う */
+[hidden] { display: none !important; }   /* 枠の中では display を指定したクラスに hidden が負けるので、先に打ち消す */
+.hl { max-width: 1180px; margin: 0 auto; }
+.hl header h1 { margin: 0 0 4px; font-size: 20px; }
+.hl header p { margin: 0 0 14px; color: var(--ink-2); font-size: 13px; }
+.hl-lead { margin: 0 0 14px; font-size: 13.5px; color: var(--ink-2); max-width: 60em; line-height: 1.7; }
+
+.hl-lesson { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); gap: 14px; align-items: start; }
+.hl-lesson .ds-card { margin: 0; min-width: 0; }
+.hl-demo [data-demo] { display: grid; gap: 10px; }
+.hl-demo [data-demo] > .ds-h { margin: 6px 0 -4px; }
+.hl-src .ds-h { align-items: center; }
+.hl-code { margin: 0; max-height: 560px; overflow: auto; padding: 12px 14px; border-radius: 12px; background: var(--surface-2);
+  font: 12px/1.6 ui-monospace, "SF Mono", Menlo, Consolas, monospace; color: var(--ink); white-space: pre; tab-size: 2; }
+.hl-code i { font-style: normal; color: var(--ink-3); }
+.hl-points { margin: -4px 0 16px; padding: 0; list-style: none; display: grid; gap: 6px; }
+.hl-points li { position: relative; padding-left: 18px; font-size: 13px; color: var(--ink-2); }
+.hl-points li::before { content: ""; position: absolute; left: 4px; top: .6em; width: 6px; height: 6px; border-radius: 50%; background: var(--accent); }
+
+.hl-tasks, .hl-notes { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; }
+.hl-tasks button { width: 100%; display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 10px; align-items: baseline; text-align: left; padding: 8px 10px; border-radius: 10px; font-size: 13px; }
+.hl-tasks button:hover, .hl-tasks button:focus-visible { background: var(--surface-2); outline: none; }
+.hl-tasks span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.hl-tasks small { color: var(--ink-3); font-size: 11.5px; }
+.hl-notes li { display: flex; align-items: center; gap: 8px; padding: 6px 4px 6px 12px; border-radius: 10px; background: var(--surface-2); font-size: 13px; }
+.hl-notes li span { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.hl-json, .hl-draft { margin: 0; padding: 10px 12px; border-radius: 10px; background: var(--surface-2); font: 11.5px/1.55 ui-monospace, Menlo, monospace; white-space: pre-wrap; overflow-wrap: anywhere; max-height: 220px; overflow: auto; }
+.hl-draft { font: 13px/1.65 var(--font); }
+
+.hl-start .ds-card { margin-bottom: 14px; }
+.hl-two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+.hl-flow { margin: 0; padding: 0; list-style: none; counter-reset: s; display: grid; gap: 12px; }
+.hl-flow li { counter-increment: s; position: relative; padding-left: 36px; display: grid; gap: 4px; font-size: 13px; }
+.hl-flow li::before { content: counter(s); position: absolute; left: 0; top: -1px; width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center; font-weight: 700; font-size: 12px; color: var(--accent); background: var(--accent-soft); }
+.hl-flow span { color: var(--ink-2); }
+.hl-flow code { justify-self: start; max-width: 100%; overflow-x: auto; white-space: nowrap; font: 12px ui-monospace, Menlo, monospace; padding: 4px 8px; border-radius: 8px; background: var(--surface-2); }
+.hl-start .ds-table td:first-child { width: 5.5em; font-weight: 600; color: var(--ink-2); vertical-align: top; }
+
+@media (max-width: 900px) { .hl-lesson, .hl-two { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 480px) { body { padding: 14px 12px 40px; } }

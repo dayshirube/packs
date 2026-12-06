@@ -1,0 +1,12 @@
+# パックの雛形。フォルダ名と id をそろえ、英小文字・数字・ハイフンにする
+id: pack-template
+name: パックの雛形
+description: パックを作るときの出発点（そのまま入れても、空の画面が出るだけ）
+version: "1"
+author: あなたの名前
+# author_id: tanaka-dev   # 開発者ページを出すとき（developers/<ID>.json と同じ ID）
+listed: false      # 置き場の一覧に載せない（雛形だけ。自分のパックでは消す）
+screens:            # 画面は枠の中で動く HTML。本体の画面・API には触れない
+  - {route: pack-template, title: 雛形, file: index.html}
+permissions: []     # 使う窓口に合わせて: tasks（タスクと大枠を読む）・network（下の宛先に通信）
+# network: [https://api.example.com]

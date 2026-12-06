@@ -1,0 +1,13 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>雛形</title>
+<!-- 本体の窓口を呼ぶ部品。DayShirube.call("窓口の名前", 引数) で使う（使える窓口は README） -->
+<script src="/pack-sdk.js"></script>
+<h1>雛形</h1>
+<p id="out"></p>
+<script>
+(async () => {
+  const saved = await DayShirube.call("store.get");   // このパックの保存先（256KB まで）
+  document.getElementById("out").textContent = "保存されている値: " + JSON.stringify(saved);
+})();
+</script>

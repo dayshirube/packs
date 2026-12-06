@@ -1,0 +1,149 @@
+/* 集中タイマー。色は本体のもの（--accent・--good など）だけを使い、明暗の両方で同じに見えるようにする */
+[hidden] { display: none !important; }
+.ft { max-width: 1120px; margin: 0 auto; --phase: var(--accent); --phase-soft: var(--accent-soft); }
+.ft-head { display: flex; align-items: flex-end; gap: 18px; flex-wrap: wrap; margin-bottom: 4px; }
+.ft-head h1 { margin: 0 0 12px; font-size: 20px; letter-spacing: .01em; }
+.ft-head .ds-tabs { flex: 1; min-width: 220px; }
+.ft-cap { margin: 6px 0 0; font-size: 12px; color: var(--ink-3); }
+kbd { font: 600 11px/1 var(--font); padding: 2px 6px; border-radius: 6px; background: var(--surface-2); box-shadow: inset 0 -1px 0 var(--line); color: var(--ink-2); }
+
+/* ---- タイマー ---- */
+.ft-timer { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(300px, 1fr); gap: 16px; align-items: start; }
+.ft-stage { display: grid; justify-items: center; gap: 14px; padding: 22px 20px 18px; margin: 0; position: relative; }
+.ft-stage.is-running { background: radial-gradient(90% 55% at 50% 0%, var(--phase-soft), transparent 75%), var(--surface); }
+.ft-stage[data-phase="short"], .ft-stage[data-phase="long"] { --phase: var(--good); --phase-soft: color-mix(in srgb, var(--good) 14%, transparent); }
+.ft-phase.locked { opacity: .55; pointer-events: none; }
+
+.ft-ring-wrap { position: relative; width: min(300px, 78vw); aspect-ratio: 1; }
+.ft-ring { width: 100%; height: 100%; transform: rotate(-90deg); }
+.ft-ring circle { fill: none; }
+.ft-ring-track { stroke: var(--surface-2); stroke-width: 14; }
+.ft-ring-ticks { stroke: var(--line); stroke-width: 4; stroke-dasharray: 1.2 8.8; opacity: .9; }
+.ft-ring-bar { stroke: var(--phase); stroke-width: 14; stroke-linecap: round; stroke-dasharray: 1000; stroke-dashoffset: 1000; transition: stroke-dashoffset .35s linear, stroke .4s var(--ease); }
+.ft-stage:not(.is-running):not(.is-paused) .ft-ring-bar { opacity: 0; }
+.ft-stage.is-paused .ft-ring-bar { opacity: .55; }
+.ft-clock { position: absolute; inset: 0; display: grid; place-content: center; justify-items: center; gap: 2px; }
+.ft-clock-label { font-size: 13px; font-weight: 700; color: var(--phase); letter-spacing: .08em; }
+.ft-clock b { font-size: clamp(46px, 11vw, 64px); font-weight: 650; letter-spacing: -.02em; font-variant-numeric: tabular-nums; line-height: 1.05; }
+.ft-clock small { font-size: 12.5px; color: var(--ink-3); font-variant-numeric: tabular-nums; min-height: 1.4em; }
+.ft-stage.is-paused .ft-clock b { animation: ft-blink 1.6s ease-in-out infinite; }
+@keyframes ft-blink { 50% { opacity: .45; } }
+
+.ft-cycle { display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--ink-3); }
+.ft-cycle i { width: 10px; height: 10px; border-radius: 50%; background: var(--surface-2); box-shadow: inset 0 0 0 1.5px var(--line); }
+.ft-cycle i.done { background: var(--accent); box-shadow: none; }
+.ft-cycle i.next { box-shadow: inset 0 0 0 1.5px var(--accent); }
+.ft-cycle i.now { background: var(--accent-soft); box-shadow: inset 0 0 0 2px var(--accent); animation: ft-pulse 2s ease-in-out infinite; }
+.ft-cycle span { margin-left: 4px; font-variant-numeric: tabular-nums; }
+@keyframes ft-pulse { 50% { transform: scale(1.25); } }
+
+.ft-task { display: flex; align-items: center; gap: 4px; width: min(440px, 100%); }
+.ft-task #taskPick { flex: 1; min-width: 0; }
+.ft-task .ds-pick, .ft-task .ds-pick-btn { width: 100%; }
+.ft-task .ds-pick-btn b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ft-task .ds-pick-menu { width: min(440px, calc(100vw - 32px)); }
+
+.ft-controls { display: flex; align-items: center; justify-content: center; gap: 12px; }
+.ft-main { min-width: 156px; height: 48px; justify-content: center; font-size: 15px; font-weight: 700; border-radius: 999px; gap: 8px; }
+.ft-stage[data-phase="short"] .ft-main, .ft-stage[data-phase="long"] .ft-main { background: var(--good); border-color: transparent; }
+.ft-main svg { width: 18px; height: 18px; fill: currentColor; stroke-width: 1.5; }
+.ft-side-btn { height: 40px; border-radius: 999px; gap: 6px; }
+.ft-side-btn svg { width: 16px; height: 16px; }
+.ft-side-btn:disabled { opacity: .35; cursor: default; }
+.ft-hint { margin: 0; font-size: 11.5px; color: var(--ink-3); text-align: center; }
+
+.ft-reflect { width: min(480px, 100%); padding: 12px 14px; border-radius: 14px; background: var(--accent-soft); animation: ft-in .35s var(--ease); }
+.ft-reflect-h { display: flex; align-items: center; gap: 8px; font-size: 12.5px; color: var(--ink-2); margin-bottom: 8px; }
+.ft-reflect-h span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ft-reflect-row { display: flex; gap: 6px; }
+.ft-reflect-row .ds-input { flex: 1; min-width: 0; background: var(--surface); }
+@keyframes ft-in { from { opacity: 0; transform: translateY(6px); } }
+
+/* ---- 今日 ---- */
+.ft-aside .ds-card { margin-bottom: 16px; }
+.ft-kpis { grid-template-columns: repeat(auto-fit, minmax(84px, 1fr)); margin-bottom: 12px; }
+.ft-kpi small, .ds-kpi b small { font-size: 11.5px; font-weight: 600; color: var(--ink-3); margin: 0 2px; }
+.ft-goal { margin-bottom: 12px; }
+.ft-goal-h { display: flex; justify-content: space-between; font-size: 12px; color: var(--ink-3); margin-bottom: 6px; }
+.ft-goal-h b { color: var(--ink-2); }
+.ft-goal-dots { display: flex; flex-wrap: wrap; gap: 5px; }
+.ft-goal-dots i { flex: 1 0 14px; max-width: 34px; height: 8px; border-radius: 99px; background: var(--surface-2); }
+.ft-goal-dots i.on { background: var(--accent); }
+.ft-goal-dots i.extra.on { background: var(--good); }
+
+.ft-line { margin: 4px 0 14px; }
+.ft-line-track { position: relative; height: 22px; border-radius: 8px; background: var(--surface-2); overflow: hidden; }
+.ft-line-track i { position: absolute; top: 4px; bottom: 4px; border-radius: 4px; background: var(--accent); min-width: 3px; }
+.ft-line-track b { position: absolute; top: 0; bottom: 0; width: 2px; margin-left: -1px; background: var(--critical); opacity: .7; }
+.ft-line-ticks { position: relative; height: 14px; font-size: 10.5px; color: var(--ink-3); font-variant-numeric: tabular-nums; }
+.ft-line-ticks span { position: absolute; top: 2px; transform: translateX(-50%); }
+.ft-line-ticks span:first-child { transform: none; }
+
+.ft-sessions { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; }
+.ft-sessions button { width: 100%; display: grid; grid-template-columns: 52px minmax(0, 1fr) auto; gap: 10px; align-items: start; text-align: left; padding: 8px 8px; border-radius: 10px; transition: background .15s; }
+.ft-sessions button:hover, .ft-sessions button:focus-visible { background: var(--surface-2); outline: none; }
+.ft-s-time { font-weight: 700; font-size: 13px; font-variant-numeric: tabular-nums; display: grid; }
+.ft-s-time small, .ft-s-min small { font-weight: 500; font-size: 11px; color: var(--ink-3); }
+.ft-s-body { display: grid; min-width: 0; font-size: 13px; }
+.ft-s-body b { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ft-s-body small { color: var(--ink-2); font-size: 12px; line-height: 1.45; }
+.ft-s-min { font-size: 12.5px; font-weight: 600; color: var(--ink-2); font-variant-numeric: tabular-nums; display: grid; justify-items: end; }
+.ft-log-btn { width: 100%; justify-content: center; margin-top: 10px; }
+.ft-today .ds-empty { padding: 18px 8px; }
+
+.ft-trow { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(60px, 1fr) auto; gap: 10px; align-items: center; font-size: 12.5px; margin: 7px 0; }
+.ft-trow-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ft-trow .ds-num { font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.ft-trow .ds-num small { color: var(--ink-3); font-weight: 500; }
+
+/* ---- 記録 ---- */
+.ft-rec-bar { margin-bottom: 12px; }
+.ft-records > .ft-kpis { margin-bottom: 14px; }
+.ft-rec-grid { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: 14px; align-items: start; }
+.ft-rec-grid .ds-card { margin-bottom: 14px; min-width: 0; }
+.ft-chart svg { width: 100%; height: auto; display: block; }
+.ft-chart .g { stroke: var(--line); stroke-width: 1; }
+.ft-chart .ax { fill: var(--ink-3); stroke: none; font-size: 11px; font-family: var(--font); }
+.ft-chart .ax.now { fill: var(--ink); font-weight: 700; }
+.ft-chart rect.b { fill: color-mix(in srgb, var(--accent) 55%, transparent); stroke: none; }
+.ft-chart rect.b.hit { fill: var(--accent); }
+.ft-chart rect.b.now { fill: var(--accent); }
+.ft-chart .goal { stroke: var(--ink-3); stroke-width: 1.5; stroke-dasharray: 4 4; }
+.ft-hours { display: flex; align-items: flex-end; gap: 3px; height: 132px; padding-bottom: 16px; }
+.ft-hour { flex: 1; height: 100%; display: flex; flex-direction: column; justify-content: flex-end; position: relative; }
+.ft-hour i { display: block; border-radius: 4px 4px 2px 2px; background: color-mix(in srgb, var(--accent) 40%, transparent); min-height: 2px; }
+.ft-hour.peak i { background: var(--accent); }
+.ft-hour span { position: absolute; bottom: -16px; left: 0; font-size: 10.5px; color: var(--ink-3); font-variant-numeric: tabular-nums; }
+.ft-rec-list { max-height: 520px; overflow-y: auto; margin: 0 -6px; padding: 0 6px; }
+.ft-day-h { display: flex; justify-content: space-between; align-items: baseline; font-size: 12.5px; padding: 10px 8px 4px; border-top: 1px solid var(--line); }
+.ft-day-h:first-child { border-top: 0; padding-top: 0; }
+.ft-day-h span { color: var(--ink-3); font-size: 12px; }
+
+/* ---- 設定 ---- */
+.ft-settings { max-width: 760px; }
+.ft-set .ds-chips { margin-bottom: 2px; }
+.ft-set-nums { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 12px 18px; margin-top: 16px; }
+.ft-set-num > div:first-child { font-size: 12.5px; font-weight: 600; color: var(--ink-2); margin-bottom: 4px; }
+.ft-set-checks { display: grid; gap: 10px; margin-bottom: 14px; }
+.ft-set .ds-bar { gap: 10px; flex-wrap: wrap; }
+.ft-ai { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.ft-ai li { display: grid; gap: 2px; font-size: 13px; }
+.ft-ai span { color: var(--ink-3); font-size: 12.5px; }
+
+/* ---- 幅が狭いとき ---- */
+@media (max-width: 860px) {
+  .ft-timer, .ft-rec-grid { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 480px) {
+  body { padding: 14px 12px 40px; }
+  .ft-head { gap: 4px; }
+  .ft-stage { padding: 16px 12px; }
+  .ft-main { min-width: 128px; }
+  .ft-side-btn span { display: none; }
+  .ft-side-btn { width: 44px; padding: 0; justify-content: center; }
+  .ft-hint { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ft-ring-bar { transition: none; }
+  .ft-cycle i.now, .ft-stage.is-paused .ft-clock b { animation: none; }
+}

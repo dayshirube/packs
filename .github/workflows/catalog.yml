@@ -1,0 +1,44 @@
+# パックの検査（PR ごと）と、一覧 catalog.json の作り直し（main に入ったとき）
+name: catalog
+on:
+  pull_request:
+  push:
+    branches: [main]
+    paths-ignore: [catalog.json.sig]   # 署名だけのコミットで一覧（ref）を作り直さない
+permissions:
+  contents: read
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: pip install pyyaml
+      - run: python3 tools/catalog.py validate
+  build:
+    if: github.event_name == 'push'
+    needs: validate
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: pip install pyyaml
+      # ref は今のコミット（パックの中身はこのコミットのもの。一覧だけを直すコミットではパックは変わらない）
+      - run: python3 tools/catalog.py build --ref "${GITHUB_SHA}"
+      - name: 変わっていればコミット
+        run: |
+          if git diff --quiet catalog.json; then exit 0; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add catalog.json
+          git commit -m "catalog.json を作り直す（${GITHUB_SHA::7}）"
+          git push
+      - name: 署名の確認
+        run: |
+          if ! python3 tools/catalog.py verify; then
+            echo "::warning::catalog.json が変わりました。管理者は手元で git pull → python3 tools/catalog.py sign --key <秘密鍵> → catalog.json.sig をコミットして push してください（署名が無いあいだ、アプリは前回確かめた一覧を出します）"
+          fi
