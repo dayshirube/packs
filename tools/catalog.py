@@ -11,6 +11,10 @@
   - harness.yaml は never・protect だけ（コマンドを走らせるものは書かない）
 一覧の各パックには、取り込んだコミット（ref）と中身のハッシュ（sha256）を書く。本体はこれで改ざんを見分ける。
 開発者ページの中身は developers/<id>.json（id・name・icon・bio・links）。パックは pack.yaml の author_id でその人を指す。
+系譜（本体の tools/pack_lineage.py と同じ形。本体のパックの説明の「版の履歴」「派生」に出る）:
+  - CHANGELOG.md … 「## 1.2.0 — 2026-12-05」と箇条書き。今の版の項目が要る → 一覧の history
+  - sharing      … open（改造して公開してよい）／personal（自分用の改造まで）。書かなければ personal（DayShirube 作は open）
+  - based_on     … 派生の元 {id, source: official|catalog, catalog: https の一覧, version}。kind は skin（theme.yaml）・customization（overrides.yaml）
 """
 from __future__ import annotations
 
@@ -30,6 +34,7 @@ ROOT = Path(__file__).resolve().parent.parent
 PACKS = ROOT / "packs"
 DEVELOPERS = ROOT / "developers"
 REPO = "dayshirube/packs"
+OWN_CATALOG = f"https://raw.githubusercontent.com/{REPO}/main/catalog.json"
 ID_RE = re.compile(r"^[a-z0-9][a-z0-9-]{0,40}$")
 NAME_RE = re.compile(r"^[a-z0-9_-]{1,40}$")
 URL_RE = re.compile(r"^https://[a-z0-9.-]+(:\d+)?$")
@@ -40,6 +45,10 @@ ALLOWED_EXT = {".html", ".js", ".css", ".json", ".svg", ".png", ".jpg", ".jpeg",
 MAX_FILE = 512 * 1024
 DEV_ID_RE = re.compile(r"^[a-z0-9][a-z0-9-]{1,31}$")
 LINK_RE = re.compile(r"^https://[^\s<>\"']{3,200}$")
+SHARING = ("open", "personal")
+KINDS = ("skin", "customization")   # 画面を持たない派生（着せ替え・公式パックの値の派生）
+VER_RE = re.compile(r"^[0-9A-Za-z][0-9A-Za-z.\-+]{0,31}$")
+HIST_HEAD = re.compile(r"^##\s+v?([0-9A-Za-z][0-9A-Za-z.\-+]{0,31})\s*(?:[—–\-:：（(]\s*(\d{4}-\d{2}-\d{2})\s*[)）]?)?\s*$")
 ICON_LIMIT = {64: 32768, 128: 65536}   # アイコンの大きさごとの data URL の上限（本体の tools/developer_profile.py と同じ）
 
 
@@ -50,6 +59,71 @@ def tree_hash(d: Path) -> str:
         rel = f.relative_to(d).as_posix()
         h.update(rel.encode("utf-8") + b"\0" + f.read_bytes() + b"\0")
     return h.hexdigest()
+
+
+def history(d: Path) -> list[dict]:
+    """CHANGELOG.md を [{version, date, notes}]（新しい順）に。本体の pack_lineage.parse_history と同じ読み方・同じ上限"""
+    f = d / "CHANGELOG.md"
+    out: list[dict] = []
+    if not f.is_file():
+        return out
+    for line in f.read_text(encoding="utf-8").splitlines():
+        m = HIST_HEAD.match(line.strip())
+        if m:
+            if len(out) >= 40:
+                break
+            out.append({"version": m.group(1), "date": m.group(2) or "", "notes": []})
+        elif out and line.strip()[:2] in ("- ", "* ") and len(out[-1]["notes"]) < 12:
+            out[-1]["notes"].append(line.strip()[2:].strip()[:200])
+    return out
+
+
+def sharing(m: dict) -> str:
+    v = str(m.get("sharing") or "")
+    return v if v in SHARING else ("open" if m.get("author") == "DayShirube" else "personal")
+
+
+def based_on(m: dict) -> dict | None:
+    b = m.get("based_on")
+    if not isinstance(b, dict):
+        return None
+    out = {"id": str(b.get("id") or ""), "source": str(b.get("source") or "official"), "mode": "values"}
+    if out["source"] == "catalog":
+        out["catalog"] = str(b.get("catalog") or "")
+    if b.get("version"):
+        out["version"] = str(b["version"])
+    return out
+
+
+def check_lineage(d: Path, m: dict) -> list[str]:
+    errs = []
+    if m.get("sharing") not in (None, *SHARING):
+        errs.append("sharing は open（改造して公開してよい）か personal（自分用の改造まで）")
+    if "based_on" in m:
+        b = based_on(m)
+        if not b or not ID_RE.match(b["id"]):
+            errs.append("based_on には元の id を書く")
+        elif b["source"] not in ("official", "catalog"):
+            errs.append("based_on.source は official（本体の標準）か catalog（置き場）")
+        elif b["source"] == "catalog" and not re.match(r"^https://[^\s]+/catalog\.json$", b["catalog"]):
+            errs.append("based_on.catalog は元のパックが載っている https の catalog.json")
+        elif b["source"] == "catalog" and b["catalog"] == OWN_CATALOG:   # この置き場のパックが元なら、元の作者が公開を許しているか
+            parent = PACKS / b["id"] / "pack.yaml"
+            pm = (yaml.safe_load(parent.read_text(encoding="utf-8")) or {}) if parent.is_file() else None
+            if pm is None:
+                errs.append(f"元のパック packs/{b['id']} がこの置き場に無い")
+            elif sharing(pm) != "open":
+                errs.append(f"元のパック {b['id']} の作者は、派生の公開を許可していない（sharing: personal）")
+        if b and b.get("version") and not VER_RE.match(b["version"]):
+            errs.append("based_on.version の形が不正")
+        if isinstance(m.get("based_on"), dict) and m["based_on"].get("mode", "values") != "values":
+            errs.append("置き場に出せる派生は値の派生（based_on.mode: values）だけ（コード派生は自分用）")
+    hist = history(d)
+    if not hist:
+        errs.append("CHANGELOG.md に「## 版 — 日付」と変わったことを書く（本体の「版の履歴」に出る）")
+    elif str(m.get("version") or "") not in {h["version"] for h in hist}:
+        errs.append(f"CHANGELOG.md に今の版（{m.get('version')}）の項目が無い")
+    return errs
 
 
 def check(d: Path) -> list[str]:
@@ -84,8 +158,21 @@ def check(d: Path) -> list[str]:
     if net and "network" not in perms:
         errs.append("network: を書くときは permissions に network も要る")
     errs += [f"network の宛先は https://ホスト にする: {x}" for x in net if not URL_RE.match(x)]
+    kind = m.get("kind")
+    if kind not in (None, "pack", *KINDS):
+        errs.append(f"kind は skin・customization か書かない（{kind}）")
+    if kind == "skin" and not (d / "theme.yaml").is_file():
+        errs.append("着せ替え（kind: skin）は theme.yaml が要る")
+    if kind == "customization" and not ((d / "overrides.yaml").is_file() and isinstance(m.get("based_on"), dict)):
+        errs.append("値の派生（kind: customization）は based_on と overrides.yaml が要る")
+    if kind in KINDS and (d / "index.html").exists() and m.get("screens"):
+        errs.append(f"{kind} は画面（screens）を持てない")
+    if "based_on" in m and kind not in KINDS:
+        errs.append("based_on（派生）は kind: skin か customization で書く")
+    if m.get("listed") is not False:
+        errs += check_lineage(d, m)
     screens = m.get("screens") or []
-    if not screens:
+    if not screens and kind not in KINDS:
         errs.append("screens（枠の中の画面）が1つも無い")
     for s in screens:
         if not isinstance(s, dict):
@@ -191,6 +278,9 @@ def build(ref: str = "") -> dict:
             "id": d.name, "name": str(m["name"]), "description": str(m["description"]), "version": str(m["version"]),
             "author": str(m.get("author") or ""), **({"author_id": m["author_id"]} if m.get("author_id") else {}), "permissions": [str(x) for x in m.get("permissions") or []],
             "source": f"{REPO}/packs/{d.name}", "ref": ref, "sha256": tree_hash(d),
+            **({"kind": m["kind"]} if m.get("kind") in KINDS else {}),
+            **({"based_on": based_on(m)} if m.get("based_on") else {}),
+            "sharing": sharing(m), "history": history(d),
         })
     devs = [json.loads(f.read_text(encoding="utf-8")) for f in developer_files() if not check_developer(f)]
     if devs:

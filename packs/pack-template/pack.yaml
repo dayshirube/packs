@@ -8,5 +8,6 @@ author: あなたの名前
 listed: false      # 置き場の一覧に載せない（雛形だけ。自分のパックでは消す）
 screens:            # 画面は枠の中で動く HTML。本体の画面・API には触れない
   - {route: pack-template, title: 雛形, file: index.html}
+sharing: personal   # このパックをもとにした派生を配ってよいなら open（自分用の改造までなら personal）
 permissions: []     # 使う窓口に合わせて: tasks（タスクと大枠を読む）・network（下の宛先に通信）
 # network: [https://api.example.com]

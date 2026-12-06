@@ -54,6 +54,7 @@ python3 tools/tasks.py pack on focus-timer --yes # 確かめて入れる
 | `ui.style` | - | 本体の色（`--ink`・`--surface`・`--accent` など） |
 | `store.get` / `store.set` | - | パックごとの保存先（256KB まで） `{value}` |
 
+- 一覧（`catalog.json`）の各パックには、`CHANGELOG.md` から作る `history`、派生の公開範囲 `sharing`、派生の元 `based_on` と種類 `kind` も載ります。DayShirube はこれでパックの説明の「版の履歴」と「派生」を出します。
 - 画面は、開いている間だけ動きます（別の画面に移ると止まります）。
 
 ## 改ざんを見分ける
