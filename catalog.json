@@ -6,16 +6,23 @@
       "id": "dawn-sea",
       "name": "夜明けの海",
       "description": "青みの灰の背景に朝焼けの珊瑚色を差す、やわらかい着せ替え",
-      "version": "0.1.0",
+      "version": "0.1.1",
       "author": "Creo",
       "author_id": "creo",
       "permissions": [],
       "source": "dayshirube/packs/packs/dawn-sea",
-      "ref": "c75548c0cd447c4d0a2edffbde5e08291bee88a8",
-      "sha256": "a12e9787a848be849c147783a40b6c1414a5fe15f8d02554c95c92019897fef0",
+      "ref": "4b8b91128d5c134d07f3c8ec5452ba9fd3b88f0e",
+      "sha256": "51f1d9f55e71eee96457f86ae7ca6edd3027b6f2443de20797ae9b3cc7396d10",
       "kind": "skin",
       "sharing": "personal",
       "history": [
+        {
+          "version": "0.1.1",
+          "date": "2026-12-12",
+          "notes": [
+            "作者アイコンを 64px にした"
+          ]
+        },
         {
           "version": "0.1.0",
           "date": "2026-12-12",
@@ -35,7 +42,7 @@
         "tasks"
       ],
       "source": "dayshirube/packs/packs/focus-timer",
-      "ref": "c75548c0cd447c4d0a2edffbde5e08291bee88a8",
+      "ref": "4b8b91128d5c134d07f3c8ec5452ba9fd3b88f0e",
       "sha256": "366fd1ca854458c3ef6502e5d11269db5ab90cf8b059401e0c694897fcd2dd1f",
       "sharing": "open",
       "history": [
@@ -67,7 +74,7 @@
         "tasks"
       ],
       "source": "dayshirube/packs/packs/hello",
-      "ref": "c75548c0cd447c4d0a2edffbde5e08291bee88a8",
+      "ref": "4b8b91128d5c134d07f3c8ec5452ba9fd3b88f0e",
       "sha256": "cfa8b7eae837403d9fe80077e7d30e8f98c4b5d5d7522247f6a1ebfa4604935e",
       "sharing": "open",
       "history": [
@@ -95,7 +102,7 @@
       "author": "Creo",
       "permissions": [],
       "source": "dayshirube/packs/packs/sample-reading-list",
-      "ref": "c75548c0cd447c4d0a2edffbde5e08291bee88a8",
+      "ref": "4b8b91128d5c134d07f3c8ec5452ba9fd3b88f0e",
       "sha256": "717141ff880972cb6091758b9016dba58163672de17b351add3a6fbc5268bc14",
       "sharing": "personal",
       "history": [
