@@ -1,0 +1,30 @@
+# 夜明けの海: 青みの灰の背景に、朝焼けの珊瑚色を差す
+version: 1
+light:
+  page: "#eef2f4"
+  surface: "#f9fbfc"
+  surface-2: "#e3e9ed"
+  ink: "#14202a"
+  ink-2: "#44525e"
+  ink-3: "#6b7884"
+  line: "#d3dce2"
+  accent: "#c4503f"
+  orbs: ["#8fb8d0", "#f0a58f", "#c7d6a8"]
+  hero: ["#c4503f", "#f0a58f", "#1c2b38"]
+dark:
+  page: "#0e151b"
+  surface: "#172129"
+  surface-2: "#1f2b34"
+  ink: "#e6edf2"
+  ink-2: "#b2c0ca"
+  ink-3: "#8595a1"
+  line: "#26333d"
+  accent: "#e06a5a"
+  orbs: ["#2d5874", "#9a4a3c", "#4b5d3a"]
+  hero: ["#e06a5a", "#f0a58f", "#0f1a22"]
+shape:
+  radius: large
+  shadow: soft
+texture: grain
+font: rounded
+glass: true
