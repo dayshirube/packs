@@ -12,8 +12,27 @@
         "tasks"
       ],
       "source": "dayshirube/packs/packs/focus-timer",
-      "ref": "a0c9d52a95f63a15508bafa5911aa891e2f66d95",
-      "sha256": "3da3fb050bc4dba9415b18a8a0db4c9aa565579b9d2431e8df41e668dace473c"
+      "ref": "d4610a68dd1baca2bea4fb416b7479de9b51efb9",
+      "sha256": "366fd1ca854458c3ef6502e5d11269db5ab90cf8b059401e0c694897fcd2dd1f",
+      "sharing": "open",
+      "history": [
+        {
+          "version": "2.0.0",
+          "date": "2026-12-03",
+          "notes": [
+            "作り直した。画面を離れても続きから数え、終わった1回ごとに「何が進んだか」を一言残せる",
+            "今日・7日・30日・12週の記録、集中しやすい時間帯、タスク別の集計を足した",
+            "作業ログに残すよう AI に頼む下書きを作れるようにした"
+          ]
+        },
+        {
+          "version": "1",
+          "date": "2026-11-30",
+          "notes": [
+            "初版。タスクを選んで集中と休みをくり返すタイマー"
+          ]
+        }
+      ]
     },
     {
       "id": "hello",
@@ -25,8 +44,25 @@
         "tasks"
       ],
       "source": "dayshirube/packs/packs/hello",
-      "ref": "a0c9d52a95f63a15508bafa5911aa891e2f66d95",
-      "sha256": "627b8ea09026fd25409caa0b011f004e87aef71a84fc4f5ff28e3a4e37704ce4"
+      "ref": "d4610a68dd1baca2bea4fb416b7479de9b51efb9",
+      "sha256": "cfa8b7eae837403d9fe80077e7d30e8f98c4b5d5d7522247f6a1ebfa4604935e",
+      "sharing": "open",
+      "history": [
+        {
+          "version": "2.0.0",
+          "date": "2026-12-03",
+          "notes": [
+            "「パックの作り方（見本）」に作り直した。部品・タスクを読む・保存する・AI に頼むを触って、横に出るコードを写せる"
+          ]
+        },
+        {
+          "version": "1",
+          "date": "2026-11-30",
+          "notes": [
+            "初版。あいさつ（見本）"
+          ]
+        }
+      ]
     },
     {
       "id": "sample-reading-list",
@@ -36,8 +72,18 @@
       "author": "Creo",
       "permissions": [],
       "source": "dayshirube/packs/packs/sample-reading-list",
-      "ref": "a0c9d52a95f63a15508bafa5911aa891e2f66d95",
-      "sha256": "245963b6ba57328fa7cccaab339ff9b7299df7686d9ae947a1c2d95cbf488d4b"
+      "ref": "d4610a68dd1baca2bea4fb416b7479de9b51efb9",
+      "sha256": "717141ff880972cb6091758b9016dba58163672de17b351add3a6fbc5268bc14",
+      "sharing": "personal",
+      "history": [
+        {
+          "version": "0.1.0",
+          "date": "2026-12-06",
+          "notes": [
+            "最初の版。チャットで読書候補と読みたい理由を記録し、画面で見返せる"
+          ]
+        }
+      ]
     }
   ]
 }
