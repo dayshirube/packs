@@ -1,0 +1,593 @@
+<!doctype html>
+<html lang="ja">
+<meta charset="utf-8">
+<link rel="stylesheet" href="/pack-ui.css">
+<script src="/pack-sdk.js"></script>
+<script src="/pack-ui.js"></script>
+<link rel="stylesheet" href="team-work.css">
+<link rel="stylesheet" href="team-cases.css">
+<script src="team-work.js"></script>
+<script src="team-cases.js"></script>
+<script src="analysis-goals.js"></script>
+<script src="team-analysis.js"></script>
+<script src="board-tree.js"></script>
+<script src="board-search.js"></script>
+<script src="board-visual.js"></script>
+<script src="board-draw.js"></script>
+<script src="board-media.js"></script>
+<link rel="stylesheet" href="board-library.css">
+<script src="board-library.js"></script>
+<script src="team-board.js"></script>
+<style>
+  [hidden] { display: none !important; }
+  .top { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; margin-bottom: 14px; }
+  .tabs { margin-bottom: 14px; }
+
+  /* ホーム */
+  .home { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 16px; align-items: start; }
+  @media (max-width: 960px) { .home { grid-template-columns: minmax(0, 1fr); } }
+  .hero { display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; }
+  .hero h1 { margin: 0; font-size: calc(20px * var(--fs, 1)); }
+  .hero .ds-muted { font-size: calc(13px * var(--fs, 1)); }
+  .lead { margin: 6px 0 0; color: var(--ink-2); font-size: calc(13.5px * var(--fs, 1)); }
+  .todo-now { display: grid; grid-template-columns: 26px minmax(0, 1fr) auto; gap: 10px; align-items: center; padding: 10px 4px; border-bottom: 1px solid var(--line); cursor: pointer; border-radius: 10px; }
+  .todo-now:hover { background: var(--surface-2); }
+  .todo-now:last-child { border-bottom: 0; }
+  .todo-now .n { display: grid; place-items: center; width: 24px; height: 24px; border-radius: 99px; background: var(--accent-soft); color: var(--accent); font-weight: 700; font-size: calc(12px * var(--fs, 1)); }
+  .todo-now.hot .n { background: var(--critical-soft); color: var(--critical); }
+  .todo-now b { font-size: calc(13.5px * var(--fs, 1)); font-weight: 600; } .todo-now small { display: block; color: var(--ink-3); font-size: calc(12px * var(--fs, 1)); }
+  .check { display: grid; grid-template-columns: 22px minmax(0, 1fr); gap: 8px; align-items: start; padding: 6px 0; font-size: calc(13px * var(--fs, 1)); }
+  .check .c { width: 18px; height: 18px; border-radius: 99px; border: 2px solid var(--line); display: grid; place-items: center; margin-top: 1px; }
+  .check.ok .c { background: var(--good); border-color: var(--good); color: #fff; font-size: calc(11px * var(--fs, 1)); }
+  .check.ok span { color: var(--ink-3); }
+  .health { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .health .ds-kpi b { font-size: calc(22px * var(--fs, 1)); }
+  .health .bad b { color: var(--critical); }
+  .pill { display: inline-flex; align-items: center; gap: 6px; padding: 3px 10px; border-radius: 99px; font-size: calc(12px * var(--fs, 1)); font-weight: 700; }
+  .pill.good { background: rgba(12,163,12,.12); color: var(--good); } .pill.warn { background: rgba(237,161,0,.16); color: #8a5a00; } .pill.bad { background: var(--critical-soft); color: var(--critical); }
+  .ms { display: flex; justify-content: space-between; gap: 8px; font-size: calc(13px * var(--fs, 1)); padding: 5px 0; }
+  .ms .late { color: var(--critical); font-weight: 600; }
+
+  /* 行の並び（ゴール・メンバー・節目・課題など） */
+  .rows { display: grid; gap: 6px; }
+  .row { display: grid; gap: 8px; align-items: center; }
+  .row .ds-input { padding: 7px 10px; font-size: calc(13px * var(--fs, 1)); }
+  .r-goal { grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) 100px 100px 28px; }
+  .r-mem { grid-template-columns: minmax(0, 1fr) minmax(0, 2fr) 28px; }
+  .r-ms { grid-template-columns: 22px minmax(0, 1fr) 150px 28px; }
+  .r-issue { grid-template-columns: 76px minmax(0, 2fr) 70px 110px minmax(0, 2fr) 84px 28px; }
+  .r-dec { grid-template-columns: 150px minmax(0, 1fr) 28px; }
+  .row-h { font-size: calc(11px * var(--fs, 1)); font-weight: 700; color: var(--ink-3); }
+  .row.closed .ds-input { color: var(--ink-3); }
+  .x { color: var(--ink-3); font-size: calc(16px * var(--fs, 1)); line-height: 1; padding: 4px; border-radius: 8px; }
+  .x:hover { color: var(--critical); background: var(--critical-soft); }
+  .add { justify-self: start; }
+  select.ds-input { padding: 7px 8px; }
+  .row input[type=checkbox] { accent-color: var(--accent); width: 16px; height: 16px; }
+
+  /* イベント（準備の ToDo） */
+  .ev-head { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+  .ev-title { font-size: calc(18px * var(--fs, 1)); font-weight: 700; flex: 1; min-width: 200px; background: transparent; padding-left: 0; }
+  .ev-title:focus { padding-left: 12px; background: var(--surface-2); }
+  .todo { display: grid; grid-template-columns: 22px minmax(0, 1fr) 128px 120px 28px; gap: 8px; align-items: center; padding: 5px 0; border-bottom: 1px solid var(--line); font-size: calc(13px * var(--fs, 1)); }
+  .todo:last-child { border-bottom: 0; }
+  .todo input[type=checkbox] { accent-color: var(--accent); width: 16px; height: 16px; }
+  .todo .ds-input { padding: 6px 10px; font-size: calc(13px * var(--fs, 1)); }
+  .todo.done .t { text-decoration: line-through; color: var(--ink-3); }
+  .todo .when { font-size: calc(11.5px * var(--fs, 1)); color: var(--ink-3); }
+  .late { color: var(--critical); font-weight: 600; }
+  .badge { display: inline-flex; align-items: center; justify-content: center; min-width: 20px; height: 18px; padding: 0 6px; border-radius: 99px; font-size: calc(11px * var(--fs, 1)); font-weight: 700; background: var(--surface-2); color: var(--ink-2); }
+  .badge.late { background: var(--critical-soft); color: var(--critical); }
+  .prog { height: 4px; border-radius: 99px; background: var(--surface-2); overflow: hidden; margin-top: 4px; }
+  .prog i { display: block; height: 100%; background: var(--accent); }
+
+  /* スケジュール */
+  .tl { overflow-x: auto; }
+  .tl-grid { position: relative; min-width: 760px; }
+  .tl-weeks { display: grid; grid-template-columns: repeat(8, 1fr); font-size: calc(11px * var(--fs, 1)); color: var(--ink-3); font-weight: 600; border-bottom: 1px solid var(--line); padding-bottom: 4px; margin-left: 180px; }
+  .tl-row { display: grid; grid-template-columns: 180px minmax(0, 1fr); align-items: center; min-height: 38px; border-bottom: 1px solid var(--line); }
+  .tl-row:last-child { border-bottom: 0; }
+  .tl-name { font-size: calc(13px * var(--fs, 1)); font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; padding-right: 8px; cursor: pointer; }
+  .tl-name small { display: block; font-weight: 500; color: var(--ink-3); font-size: calc(11px * var(--fs, 1)); }
+  .tl-lane { position: relative; height: 38px; }
+  .tl-bar { position: absolute; top: 14px; height: 10px; border-radius: 99px; background: var(--accent-soft); }
+  .tl-dot { position: absolute; top: 15px; width: 8px; height: 8px; margin-left: -4px; border-radius: 99px; background: var(--ink-3); }
+  .tl-dot.done { background: var(--good); } .tl-dot.late { background: var(--critical); }
+  .tl-ev { position: absolute; top: 11px; width: 16px; height: 16px; margin-left: -8px; transform: rotate(45deg); border-radius: 3px; background: var(--accent); }
+  .tl-ms { position: absolute; top: 8px; margin-left: -9px; font-size: calc(18px * var(--fs, 1)); line-height: 1; color: var(--warning); }
+  .tl-ms.done { color: var(--good); }
+  .tl-today { position: absolute; top: 0; bottom: 0; width: 2px; background: var(--critical); opacity: .55; pointer-events: none; }
+  .tl-task { position: absolute; top: 15px; width: 8px; height: 8px; margin-left: -4px; border-radius: 2px; background: var(--ink-3); opacity: .6; }
+
+  /* 定例 */
+  .mt-table { width: 100%; border-collapse: collapse; font-size: calc(13px * var(--fs, 1)); }
+  .mt-table th { width: 150px; text-align: left; vertical-align: top; padding: 10px 12px; background: var(--surface-2); color: var(--ink-2); font-weight: 600; border: 1px solid var(--line); }
+  .mt-table td { padding: 4px; border: 1px solid var(--line); }
+  .mt-table textarea { width: 100%; border: 0; background: transparent; box-shadow: none; min-height: 64px; padding: 6px 8px; }
+  .mt-table textarea:focus { background: var(--surface-2); }
+  .hint { font-size: calc(12px * var(--fs, 1)); color: var(--ink-3); margin: 0; }
+  .ai-btn { display: inline-flex; gap: 6px; align-items: center; }
+</style>
+
+<div class="top" hidden>
+  <div id="teamPick" class="ds-seg" role="group" aria-label="チーム"></div>
+  <button type="button" class="ds-btn sm" id="addTeam">＋ チームを追加</button>
+  <span id="teamScope" class="hint"></span>
+  <span class="ds-spacer"></span>
+  <button type="button" class="ds-btn sm ai-btn" id="askAi">✦ AI に頼む</button>
+</div>
+<p id="saveError" class="work-notice" role="alert" hidden></p>
+<div class="tabs" hidden><div id="tab"></div></div>
+
+<dialog id="addTeamBox" class="team-dialog" aria-label="チームを追加"><label class="ds-field">新しいチームの名前<input class="ds-input" id="newTeamName" maxlength="100"></label>
+  <button class="ds-btn primary sm" id="createTeam">作成</button> <button class="ds-btn sm" id="cancelTeam">キャンセル</button></dialog>
+<div id="backBar" class="context-nav" hidden><button class="ds-btn sm" data-go="home">← ホームへ戻る</button></div>
+<section id="v-progress" hidden>
+  <nav id="workBar" class="ds-bar progress-nav" aria-label="ページ内の移動">
+    <button class="work-link" data-go="analysis">期間分析</button><button class="work-link" data-go="schedule">ガント</button>
+    <button class="work-link" data-go="wbs">WBS</button>
+    <span class="ds-spacer"></span><button class="ds-btn sm" data-go="events">イベントと準備を編集</button>
+  </nav>
+  <section id="v-work" tabindex="-1"></section>
+  <section id="v-analysis" tabindex="-1"></section>
+  <section id="v-schedule" class="ds-card" tabindex="-1"></section>
+  <section id="v-wbs" class="ds-card" tabindex="-1"></section>
+</section>
+<dialog id="backlogDialog" class="team-dialog backlog-dialog" aria-labelledby="backlogTitle">
+  <header><h2 id="backlogTitle">バックログ</h2><button type="button" class="ds-btn sm" data-backlog-close autofocus>閉じる</button></header>
+  <div id="backlogList"></div>
+</dialog>
+<section id="v-board" hidden></section>
+<section id="v-home" hidden></section>
+<section id="v-cases" hidden></section>
+<section id="v-charter" class="ds-card" hidden></section>
+<section id="v-events" class="ds-split" hidden><div class="ds-card"><div class="ds-bar" style="margin-bottom:6px"><b>イベント</b><span class="ds-spacer"></span><button type="button" class="ds-btn primary sm" id="newEvent">＋</button></div><div class="ds-list" id="evList"></div></div><div class="ds-card" id="evDetail"></div></section>
+<section id="v-meetings" class="ds-split" hidden><div class="ds-card"><div class="ds-bar" style="margin-bottom:6px"><b>定例</b><span class="ds-spacer"></span><button type="button" class="ds-btn primary sm" id="newMeeting">＋</button></div><div class="ds-list" id="mtList"></div></div><div class="ds-card" id="mtDetail"></div></section>
+<section id="v-issues" hidden></section>
+
+<script>
+const { esc } = DSUI;
+const $ = (s) => document.querySelector(s);
+const today = DSUI.today();
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 5);
+const addDays = (d, n) => { const t = new Date(d + "T00:00"); t.setDate(t.getDate() + n); return new Date(t - t.getTimezoneOffset() * 60000).toISOString().slice(0, 10); };
+const diff = (a, b) => Math.round((new Date(a + "T00:00") - new Date(b + "T00:00")) / 864e5);
+const WD = "日月火水木金土";
+const md = (d) => { if (!d) return ""; const t = new Date(d + "T00:00"); return `${t.getMonth() + 1}/${t.getDate()}（${WD[t.getDay()]}）`; };
+const rel = (d) => { if (!d) return ""; const n = diff(d, today); return n === 0 ? "今日" : n === 1 ? "明日" : n === -1 ? "昨日" : n > 0 ? `あと${n}日` : `${-n}日前`; };
+
+const STATUS = [{ value: "plan", name: "企画中" }, { value: "prep", name: "準備中" }, { value: "done", name: "終了" }, { value: "cancel", name: "中止" }];
+const LEVEL = { high: "高", mid: "中", low: "低" };
+const DEF_TEMPLATES = [
+  { name: "説明会・セミナー", todos: [["会場・オンラインの枠を押さえる", -42], ["案内文を作る", -28], ["案内を送る", -21], ["参加者の確定・名簿", -7], ["資料・配布物の準備", -5], ["リハーサル", -2], ["お礼の連絡", 1], ["振り返り", 3]] },
+  { name: "社内イベント", todos: [["日程と目的を決める", -30], ["担当を割り振る", -21], ["告知", -14], ["備品・会場の確認", -3], ["振り返り", 2]] },
+  { name: "リリース（ソフトウェア）", todos: [["スコープを固める", -21], ["実装の完了", -10], ["テスト", -7], ["リリースノート", -3], ["本番に出す", 0], ["監視・不具合の確認", 1], ["振り返り", 5]] },
+];
+function newTeam(name) {
+  return { id: uid(), name, projectIds: [], plans: [], reviews: [],
+    charter: { purpose: "", goals: [], members: [], tools: [],
+      rules: { meetingDay: "", meetingTime: "", comm: "", docs: "", other: "" } },
+    milestones: [], issues: [], decisions: [], events: [], meetings: [] };
+}
+let db = { teams: [] };
+let projects = [], projectLoadError = false, taskLoad = "unset", loadSequence = 0;
+let TASKS = [], view = "home", sel = { ev: null, mt: null }, saveT;
+const T = () => db.teams.find((t) => t.id === db.current) || db.teams[0];
+
+// 連続した保存は入力順に送る。
+let writing = Promise.resolve(), lastSaved = null;
+function save(now) {
+  clearTimeout(saveT);
+  const run = () => {
+    const value = structuredClone(db);
+    writing = writing.then(async () => {
+      try { await DayShirube.call("store.set", { value, expected: lastSaved }); lastSaved = value; $("#saveError").hidden = true; return true; }
+      catch (e) { $("#saveError").textContent = "変更を保存できませんでした。" + e.message; $("#saveError").hidden = false; return false; }
+    });
+    return writing;
+  };
+  if (now) return run();
+  saveT = setTimeout(run, 400);
+}
+function migrate(saved) {
+  if (saved?.v === 4 && Array.isArray(saved.teams)) return saved;
+  if ([2, 3].includes(saved?.v) && Array.isArray(saved.terms)) {
+    const { terms, ...rest } = saved;
+    const teams = terms.map(term => {
+      const { phase, start, end, close, review, ...team } = term;
+      team.legacy = { name: team.name, start, end, phase, close };
+      team.projectIds ??= [];
+      team.plans ??= [];
+      team.charter.tools ??= [];
+      for (const goal of team.charter.goals) goal.id ||= uid();
+      team.reviews = review ? [review] : [];
+      return team;
+    });
+    return { ...rest, v: 4, teams };
+  }
+  if (saved?.v > 1) throw new Error("この版では開けないチーム運営の記録です");
+  const team = newTeam("自分のチーム");
+  if (saved) { team.events = saved.events || []; team.meetings = saved.meetings || []; }
+  return { v: 4, current: team.id, teams: [team], templates: saved?.templates || DEF_TEMPLATES };
+}
+
+async function loadTeamTasks() {
+  const seq = ++loadSequence, ids = T().projectIds;
+  TASKS = [];
+  taskLoad = ids.length ? "loading" : "unset";
+  renderAll();
+  if (!ids.length) return;
+  try {
+    const rows = await DayShirube.call("tasks.list", { projectIds: ids, history: true, caseNotes: true });
+    if (seq !== loadSequence) return;
+    if (rows.some(row => !Object.hasOwn(row, "assignee"))) throw new Error("画面の再読み込みが必要です");
+    TASKS = rows.filter(row => ids.includes(row.project.id) && row.status !== "dropped");
+    taskLoad = "ready";
+  } catch { if (seq !== loadSequence) return; taskLoad = "error"; }
+  renderAll();
+}
+
+// ---------- ホームの詰まりと次の定例 ----------
+function stats(t) {
+  const todos = t.events.filter((e) => e.status !== "cancel").flatMap((e) => e.todos.map((x) => ({ ...x, ev: e })));
+  return {
+    lateTodos: todos.filter((x) => !x.done && x.due && x.due < today),
+    lateMs: t.milestones.filter((m) => !m.done && m.date && m.date < today),
+    open: t.issues.filter((i) => i.status === "open"),
+  };
+}
+function nextMeeting(t) {
+  const d = t.charter.rules.meetingDay; if (d === "" || d == null) return null;
+  const w = new Date(today + "T00:00").getDay(); return addDays(today, (Number(d) - w + 7) % 7);
+}
+function renderTop() {
+  const t = T();
+  $("#teamPick").innerHTML = db.teams.map(team =>
+    `<button type="button" data-team="${esc(team.id)}" aria-pressed="${team.id === t.id}">${esc(team.name || "名前未設定")}</button>`).join("");
+  $("#teamScope").textContent = scopeLabel(t);
+}
+
+const TABS = [["home", "ホーム"], ["cases", "案件"], ["progress", "進捗・分析"], ["board", "議論ボード"]];
+const progressSections = { work: renderWorkList, schedule: renderSchedule, wbs: renderWbs, analysis: renderAnalysis };
+const PANELS = { home: renderHome, cases: renderCases, charter: renderCharter, meetings: renderMeetings, issues: renderIssues,
+  progress: () => Object.values(progressSections).forEach(draw => draw()), events: renderEvents, board: renderBoard };
+const tab = $("#tab");
+tab.className = "ds-seg"; tab.setAttribute("role", "group"); tab.setAttribute("aria-label", "チーム運営");
+tab.innerHTML = TABS.map(([key, name]) => `<button type="button" data-go="${key}">${name}</button>`).join("");
+
+function go(v, opts = {}) {
+  if ($("#backlogDialog").open) $("#backlogDialog").close();
+  const section = Object.hasOwn(progressSections, v);
+  view = section ? "progress" : v;
+  if (Boolean(T().caseOpen) !== (view === "cases")) { T().caseOpen = view === "cases"; save(true); }
+  const screen = view === "events" ? "progress" : ["cases", "progress", "board"].includes(view) ? view : "home";
+  for (const button of tab.children) button.setAttribute("aria-pressed", String(button.dataset.go === screen));
+  $("#backBar").hidden = !["charter", "meetings", "issues", "events"].includes(view);
+  const back = $("#backBar button");
+  back.dataset.go = view === "events" ? "progress" : "home";
+  back.textContent = view === "events" ? "← 進捗・分析へ戻る" : "← ホームへ戻る";
+  for (const k of Object.keys(PANELS)) $(`#v-${k}`).hidden = k !== view;
+  if (opts.ev) sel.ev = opts.ev;
+  if (opts.mt) sel.mt = opts.mt;
+  if (opts.newMt) return newMeeting(opts.newMt);
+  render();
+  if (section) {
+    const target = $(`#v-${v}`);
+    target.focus({ preventScroll: true }); target.scrollIntoView({ block: "start" });
+  } else { window.scrollTo(0, 0); }
+}
+function render() { PANELS[view](); }
+function renderAll() { renderTop(); render(); if (view !== "progress" && $("#backlogDialog").open) renderBacklog(); }
+
+function switchTeam(id, dest) {
+  db.current = id;
+  TASKS = []; taskLoad = "loading"; sel = { ev: null, mt: null };
+  scheduleOffset = 0; workFilter = "all"; selectedCard = null;
+  $("#addTeamBox").close(); $("#newTeamName").value = "";
+  save(true); go(dest); loadTeamTasks();
+}
+
+const field = (label, path, v, ph = "", type = "text") => `<label class="ds-field">${label}<input class="ds-input" type="${type}" data-bind="${path}" value="${esc(v || "")}" placeholder="${esc(ph)}"></label>`;
+const x = `<button type="button" class="x" data-rm aria-label="消す">×</button>`;
+function renderCharter() {
+  const t = T(), c = t.charter;
+  $("#v-charter").innerHTML = `
+    <div class="ds-bar"><h2 class="ds-h" style="margin:0">チーム設定</h2><span class="ds-spacer"></span><button type="button" class="ds-btn sm ai-btn" data-ai="settings">✦ AI と目標を整理</button></div>
+    ${scopeControls(t)}
+    <div class="ds-fields">${field("チーム名", "name", t.name, "例：ガイド編集チーム")}</div>
+    <label class="ds-field" style="margin-top:10px">目的（なぜこのチームがあるか）<textarea class="ds-input" data-bind="charter.purpose" placeholder="例: 来年度の新卒採用で、技術職の母集団を広げる">${esc(c.purpose)}</textarea></label>
+    <div class="ds-sec">ゴールと指標</div>
+    <div class="rows" data-list="charter.goals"><div class="row r-goal row-h"><span>ゴール</span><span>測る指標</span><span>目標</span><span>今の値</span><span></span></div>
+      ${c.goals.map((g, i) => `<div class="row r-goal" data-i="${i}"><input class="ds-input" data-k="text" value="${esc(g.text)}" placeholder="説明会の満足度を上げる"><input class="ds-input" data-k="metric" value="${esc(g.metric)}" placeholder="アンケートの平均"><input class="ds-input" data-k="target" value="${esc(g.target)}" placeholder="4.5"><input class="ds-input" data-k="actual" value="${esc(g.actual)}" placeholder="—">${x}</div>`).join("")}
+      <button type="button" class="ds-btn ghost sm add" data-add="charter.goals">＋ ゴール</button></div>
+    <div class="ds-sec">メンバーと役割</div>
+    <div class="rows" data-list="charter.members">${c.members.map((m, i) => `<div class="row r-mem" data-i="${i}"><input class="ds-input" data-k="name" value="${esc(m.name)}" placeholder="田中さん"><input class="ds-input" data-k="role" value="${esc(m.role)}" placeholder="説明会の運営・大学との窓口">${x}</div>`).join("")}
+      <button type="button" class="ds-btn ghost sm add" data-add="charter.members">＋ メンバー</button></div>
+    <div class="ds-sec">決まりごと</div>
+    <div class="ds-fields">
+      <label class="ds-field">定例の曜日<select class="ds-input" data-bind="charter.rules.meetingDay"><option value="">未定</option>${[1, 2, 3, 4, 5].map((d) => `<option value="${d}" ${String(c.rules.meetingDay) === String(d) ? "selected" : ""}>毎週${WD[d]}曜</option>`).join("")}</select></label>
+      ${field("定例の時刻", "charter.rules.meetingTime", c.rules.meetingTime, "10:00〜10:30")}${field("連絡の場所", "charter.rules.comm", c.rules.comm, "Teams のチャネル")}${field("資料の場所", "charter.rules.docs", c.rules.docs, "Teams の OneDrive")}
+    </div>
+    <label class="ds-field" style="margin-top:10px">そのほかの約束<textarea class="ds-input" data-bind="charter.rules.other" placeholder="議事録は OneNote、決めたことは定例で読み上げる など">${esc(c.rules.other)}</textarea></label>
+    <div class="ds-sec">ツールの役割と使い方</div>
+    <p class="hint">共有記録の置き場や、どのツールで何を更新するかを決めます。</p>
+    <div class="rows" data-list="charter.tools">${c.tools.map((tool, i) => `<div class="row r-mem" data-i="${i}">
+      <input class="ds-input" data-k="name" aria-label="ツール名" placeholder="例：OneNote" value="${esc(tool.name)}">
+      <input class="ds-input" data-k="use" aria-label="役割と使い方" placeholder="例：定例後に議事録を共有する" value="${esc(tool.use)}">${x}</div>`).join("")}
+      <button type="button" class="ds-btn ghost sm add" data-add="charter.tools">＋ ツール</button></div>
+    <div class="ds-sec">節目（マイルストーン）</div>
+    <div class="rows" data-list="milestones">${t.milestones.map((m, i) => `<div class="row r-ms ${m.done ? "closed" : ""}" data-i="${i}"><input type="checkbox" data-k="done" ${m.done ? "checked" : ""} aria-label="済み"><input class="ds-input" data-k="title" value="${esc(m.title)}" placeholder="説明会の日程を確定"><input class="ds-input" type="date" data-k="date" value="${esc(m.date)}">${x}</div>`).join("")}
+      <button type="button" class="ds-btn ghost sm add" data-add="milestones">＋ 節目</button></div>
+    <p class="hint" style="margin-top:12px">課題・リスクはホームの「課題と決定」に記録できます。</p>`;
+}
+
+// ---------- 課題とリスク・決定の記録（中盤） ----------
+function renderIssues() {
+  const t = T(), list = [...t.issues].map((v, i) => [v, i]).sort(([a], [b]) => (a.status === b.status ? 0 : a.status === "open" ? -1 : 1));
+  $("#v-issues").innerHTML = `<section class="ds-card">
+    <div class="ds-bar"><h2 class="ds-h" style="margin:0">課題とリスク <small>課題＝今起きていること、リスク＝これから起きそうなこと</small></h2><span class="ds-spacer"></span></div>
+    <div class="rows" data-list="issues"><div class="row r-issue row-h"><span>種類</span><span>中身</span><span>重さ</span><span>担当</span><span>打ち手</span><span>状態</span><span></span></div>
+      ${list.map(([v, i]) => `<div class="row r-issue ${v.status === "closed" ? "closed" : ""}" data-i="${i}">
+        <select class="ds-input" data-k="kind"><option value="issue" ${v.kind === "issue" ? "selected" : ""}>課題</option><option value="risk" ${v.kind === "risk" ? "selected" : ""}>リスク</option></select>
+        <input class="ds-input" data-k="title" value="${esc(v.title)}" placeholder="${v.kind === "risk" ? "会場が取れないかも" : "案内の文面が決まらない"}"><select class="ds-input" data-k="level">${Object.entries(LEVEL).map(([k, l]) => `<option value="${k}" ${v.level === k ? "selected" : ""}>${l}</option>`).join("")}</select>
+        <input class="ds-input" data-k="owner" value="${esc(v.owner)}" placeholder="担当"><input class="ds-input" data-k="action" value="${esc(v.action)}" placeholder="打ち手・次の一歩">
+        <select class="ds-input" data-k="status"><option value="open" ${v.status === "open" ? "selected" : ""}>対応中</option><option value="closed" ${v.status === "closed" ? "selected" : ""}>済み</option></select>${x}
+
+        ${v.status === "open" && v.kind === "issue" && v.created && diff(today, v.created) >= 14 ? `<span class="hint late" style="grid-column:2/-1">${diff(today, v.created)}日決まっていません</span>` : ""}</div>`).join("")}
+      <div style="display:flex;gap:6px"><button type="button" class="ds-btn ghost sm add" data-add="issues" data-kind="issue">＋ 課題</button><button type="button" class="ds-btn ghost sm add" data-add="issues" data-kind="risk">＋ リスク</button></div></div>
+  </section>
+  <section class="ds-card"><h2 class="ds-h">決定の記録 <small>あとで「なぜそうしたか」を辿れるように</small></h2>
+    <div class="rows" data-list="decisions">${t.decisions.map((d, i) => `<div class="row r-dec" data-i="${i}"><input class="ds-input" type="date" data-k="date" value="${esc(d.date)}"><input class="ds-input" data-k="text" value="${esc(d.text)}" placeholder="説明会は対面とオンラインの2回にする（理由: …）">${x}</div>`).join("")}
+      <button type="button" class="ds-btn ghost sm add" data-add="decisions">＋ 決定</button></div></section>`;
+}
+
+// ---------- イベント（中盤の部品） ----------
+const openTodos = (e) => e.todos.filter((t) => !t.done);
+const lateTodos = (e) => e.todos.filter((t) => !t.done && t.due && t.due < today);
+function renderEvents() {
+  const t = T();
+  const up = t.events.filter((e) => e.status !== "done" && e.status !== "cancel").sort((a, b) => (a.date || "9").localeCompare(b.date || "9"));
+  const past = t.events.filter((e) => e.status === "done" || e.status === "cancel").sort((a, b) => (b.date || "").localeCompare(a.date || ""));
+  if (!sel.ev || !t.events.some((e) => e.id === sel.ev)) sel.ev = up[0]?.id || past[0]?.id || null;
+  const item = (e) => { const n = e.todos.length, d = e.todos.filter((x) => x.done).length, late = lateTodos(e).length;
+    return `<button type="button" class="ds-item${e.id === sel.ev ? " on" : ""}" data-ev="${esc(e.id)}"><b>${esc(e.title || "（名前なし）")} ${late ? `<span class="badge late">遅れ ${late}</span>` : ""}</b>
+      <small>${e.date ? `${md(e.date)}・${rel(e.date)}` : "日付未定"}${e.owner ? `・${esc(e.owner)}` : ""}</small>${n ? `<div class="prog"><i style="width:${(d / n * 100).toFixed(0)}%"></i></div>` : ""}</button>`; };
+  $("#evList").innerHTML = (up.length ? `<div class="ds-sec" style="margin-top:2px">これから</div>${up.map(item).join("")}` : "") + (past.length ? `<div class="ds-sec">終わったもの</div>${past.map(item).join("")}` : "")
+    || `<div class="ds-empty">イベントはまだありません。<br>「＋」か、AI に<br>「12/20 に説明会。準備を逆算して」</div>`;
+  const e = t.events.find((x) => x.id === sel.ev), box = $("#evDetail");
+  if (!e) { box.innerHTML = `<div class="ds-empty">左でイベントを選ぶか、新しく作ります。</div>`; return; }
+  const todos = [...e.todos].sort((a, b) => (a.due || "9").localeCompare(b.due || "9"));
+  box.innerHTML = `
+    <div class="ev-head"><input class="ds-input ev-title" data-f="title" value="${esc(e.title)}" placeholder="イベントの名前"><div id="evStatus"></div></div>
+    <div class="ds-fields" style="margin-top:12px">
+      <label class="ds-field">開催日<input class="ds-input" type="date" data-f="date" value="${esc(e.date || "")}"></label>
+      <label class="ds-field">場所<input class="ds-input" data-f="place" value="${esc(e.place || "")}" placeholder="会場・オンライン"></label>
+      <label class="ds-field">担当<input class="ds-input" data-f="owner" value="${esc(e.owner || "")}" placeholder="田中さん"></label></div>
+    <label class="ds-field" style="margin-top:10px">メモ<textarea class="ds-input" data-f="memo" placeholder="目的・対象・人数など">${esc(e.memo || "")}</textarea></label>
+    <div class="ds-sec" style="display:flex;align-items:center;gap:8px">準備の ToDo <span class="badge">${openTodos(e).length}</span><span class="ds-spacer"></span><div id="tplPick"></div></div>
+    <div>${todos.map((x) => { const late = !x.done && x.due && x.due < today;
+      return `<div class="todo${x.done ? " done" : ""}" data-todo="${esc(x.id)}"><input type="checkbox" ${x.done ? "checked" : ""} aria-label="済み"><input class="ds-input t" data-tf="title" value="${esc(x.title)}">
+        <span><input class="ds-input" type="date" data-tf="due" value="${esc(x.due || "")}"><div class="when ${late ? "late" : ""}">${x.due ? rel(x.due) + (e.date ? `（${diff(x.due, e.date) >= 0 ? "+" : ""}${diff(x.due, e.date)}日）` : "") : ""}</div></span>
+        <input class="ds-input" data-tf="owner" value="${esc(x.owner || "")}" placeholder="担当"><button type="button" class="x" data-del-todo aria-label="消す">×</button></div>`; }).join("") || `<p class="hint">まだありません。右上の「型から足す」か、下の欄に書いて Enter。</p>`}</div>
+    <div style="margin-top:8px"><input class="ds-input" id="newTodo" placeholder="準備を足す（Enter）" style="width:100%"></div>
+    <div class="ds-sec">振り返り</div>
+    <div class="ds-fields">
+      <label class="ds-field">良かったこと<textarea class="ds-input" data-r="good">${esc(e.retro?.good || "")}</textarea></label>
+      <label class="ds-field">次に直すこと<textarea class="ds-input" data-r="next">${esc(e.retro?.next || "")}</textarea></label>
+      <label class="ds-field">数字<textarea class="ds-input" data-r="numbers">${esc(e.retro?.numbers || "")}</textarea></label></div>
+    <div style="display:flex;margin-top:14px"><span class="ds-spacer"></span><button type="button" class="ds-btn danger sm" id="delEvent">このイベントを消す</button></div>`;
+  DSUI.seg($("#evStatus"), { items: STATUS.map(x => ({ value: x.value, label: x.name })), value: e.status || "plan",
+    onChange: v => { e.status = v; save(true); renderEvents(); } });
+  $("#tplPick").innerHTML = '<button type="button" class="ds-btn sm" aria-haspopup="dialog">型から足す</button>';
+  const templates = db.templates ?? DEF_TEMPLATES;
+  $("#tplPick").onclick = () => chooseOption("準備に使う型", templates.map((tp, i) =>
+    [String(i), tp.name, tp.todos.map(y => y[0]).slice(0, 4).join("・")]), null, id => {
+    applyTemplate(e, templates[Number(id)]); $("#tplPick button")?.focus();
+  });
+}
+function applyTemplate(e, tpl) {
+  if (!e.date) { DSUI.toast("先に開催日を入れてください"); renderEvents(); return; }
+  const have = new Set(e.todos.map((t) => t.title));
+  const weekday = (d, off) => { const w = new Date(d + "T00:00").getDay(); return w === 6 ? addDays(d, off > 0 ? 2 : -1) : w === 0 ? addDays(d, off > 0 ? 1 : -2) : d; };
+  const add = tpl.todos.filter(([t]) => !have.has(t)).map(([title, off]) => ({ id: uid(), title, due: off === 0 ? e.date : weekday(addDays(e.date, off), off), owner: "", done: false }));
+  e.todos.push(...add); save(); renderEvents(); DSUI.toast(`${add.length}件の準備を足しました`);
+}
+
+// ---------- スケジュール ----------
+function renderSchedule() {
+  const t = T(), start = addDays(today, -((new Date(today + "T00:00").getDay() + 6) % 7) - 7 + scheduleOffset * 7), days = 56;
+  const pos = (d) => diff(d, start) / days * 100, inRange = (d) => d && diff(d, start) >= 0 && diff(d, start) < days;
+  const weeks = Array.from({ length: 8 }, (_, i) => addDays(start, i * 7));
+  const rows = [];
+  const ms = t.milestones.filter((m) => inRange(m.date));
+  if (ms.length) rows.push(`<div class="tl-row"><div class="tl-name" data-go="charter">節目<small>${ms.length}件</small></div><div class="tl-lane">${ms.map((m) => `<span class="tl-ms ${m.done ? "done" : ""}" style="left:${pos(m.date)}%" title="${esc(md(m.date) + " " + m.title)}">★</span>`).join("")}</div></div>`);
+  for (const e of t.events.filter((e) => e.status !== "cancel" && (inRange(e.date) || e.todos.some((x) => inRange(x.due)))).sort((a, b) => (a.date || "9").localeCompare(b.date || "9"))) {
+    const ds = [e.date, ...e.todos.map((x) => x.due)].filter(inRange).sort();
+    rows.push(`<div class="tl-row"><div class="tl-name" data-ev="${esc(e.id)}">${esc(e.title || "（名前なし）")}<small>${e.date ? md(e.date) : "日付未定"}・残り${openTodos(e).length}</small></div><div class="tl-lane">
+      ${ds.length > 1 ? `<span class="tl-bar" style="left:${pos(ds[0])}%;width:${pos(ds.at(-1)) - pos(ds[0])}%"></span>` : ""}
+      ${e.todos.filter((x) => inRange(x.due)).map((x) => `<span class="tl-dot${x.done ? " done" : x.due < today ? " late" : ""}" style="left:${pos(x.due)}%" title="${esc(md(x.due) + " " + x.title)}"></span>`).join("")}
+      ${inRange(e.date) ? `<span class="tl-ev" style="left:${pos(e.date)}%" title="${esc(md(e.date) + " " + e.title)}"></span>` : ""}</div></div>`);
+  }
+  const end = addDays(start, days - 1);
+  const undated = [];
+  for (const x of TASKS) {
+    if (!x.start && !x.due) { undated.push(x); continue; }
+    const first = x.start || x.due, last = x.due || x.start;
+    if (last < start || first > end) continue;
+    const left = Math.max(0, pos(first)), right = Math.min(100, pos(addDays(last, 1)));
+    const period = [x.start ? md(x.start) + "開始" : "", x.due ? md(x.due) + "期限" : ""].filter(Boolean).join("〜");
+    rows.push(`<div class="tl-row"><div class="tl-name">${openWork(x)}<small>${esc(x.assignee || "担当未定")}・${esc(period)}</small></div>
+      <div class="tl-lane"><span class="work-bar ${x.status === "done" ? "done" : x.due && x.due < today ? "overdue" : ""}" style="left:${left}%;width:${Math.max(1, right-left)}%" title="${esc(x.title + "・" + period)}"></span></div></div>`);
+  }
+  $("#v-schedule").innerHTML = `<div class="ds-bar"><h2 class="ds-h">チームのガント</h2><span class="ds-spacer"></span>
+    <button type="button" class="ds-btn sm" data-weeks="-8">前の8週間</button><button type="button" class="ds-btn sm" data-weeks="today">今週へ</button><button type="button" class="ds-btn sm" data-weeks="8">次の8週間</button></div>
+    <p>${esc(start)} 〜 ${esc(end)} <small class="ds-muted">★ 節目 ／ ◆ イベント ／ ● 準備 ／ 棒 チームの仕事</small></p>${taskNotice()}
+    <div class="tl">${rows.length ? `<div class="tl-grid"><div class="tl-weeks">${weeks.map((w) => `<span>${md(w).replace(/（.）/, "")}〜</span>`).join("")}</div>
+      <div style="position:relative">${rows.join("")}${inRange(today) ? `<span class="tl-today" style="left:calc(180px + (100% - 180px) * ${pos(today) / 100})"></span>` : ""}</div></div>` : '<div class="ds-empty">この期間に日程の記録はありません。</div>'}</div>
+    ${undated.length ? `<section class="undated-work"><h3>日程未定の仕事（${undated.length}件）</h3><ul>${undated.map(x => `<li>${openWork(x)}・${esc(x.assignee || "担当未定")}</li>`).join("")}</ul></section>` : ""}`;
+
+}
+
+// ---------- 定例 ----------
+const MT_FIELDS = [["upcoming", "直近の予定"], ["todo", "ToDo"], ["agenda", "今日の議題"], ["handover", "次回への申し送り事項"], ["other", "そのほか"]];
+const grow = (ta) => { ta.style.height = "auto"; ta.style.height = Math.max(64, ta.scrollHeight + 2) + "px"; };
+function renderMeetings() {
+  const t = T(), list = [...t.meetings].sort((a, b) => b.date.localeCompare(a.date));
+  if (!sel.mt || !t.meetings.some((m) => m.id === sel.mt)) sel.mt = list[0]?.id || null;
+  $("#mtList").innerHTML = list.map((m) => `<button type="button" class="ds-item${m.id === sel.mt ? " on" : ""}" data-mt="${esc(m.id)}"><b>${md(m.date)}</b><small>${rel(m.date)}${m.members ? "・" + esc(m.members) : ""}</small></button>`).join("")
+    || `<div class="ds-empty">定例はまだありません。<br>「＋」で、予定と ToDo を埋めた下書きを作ります。</div>`;
+  const m = t.meetings.find((y) => y.id === sel.mt), box = $("#mtDetail");
+  if (!m) { box.innerHTML = `<div class="ds-empty">左で回を選ぶか、新しく作ります。</div>`; return; }
+  box.innerHTML = `<div class="ds-bar" style="margin-bottom:10px"><b style="font-size:15px">定例 ${md(m.date)}</b><span class="ds-spacer"></span>
+      <button type="button" class="ds-btn sm" id="refill">予定と ToDo を入れ直す</button><button type="button" class="ds-btn primary sm" id="copyMt">OneNote 用にコピー</button></div>
+    <table class="mt-table"><tbody>
+      <tr><th>定例日・参加メンバー</th><td><div style="display:flex;gap:6px;padding:4px"><input class="ds-input" type="date" data-mf="date" value="${esc(m.date)}"><input class="ds-input" data-mf="members" value="${esc(m.members || "")}" placeholder="参加メンバー" style="flex:1"></div></td></tr>
+      ${MT_FIELDS.map(([k, label]) => `<tr><th>${label}</th><td><textarea class="ds-input" data-mf="${k}">${esc(m[k] || "")}</textarea></td></tr>`).join("")}
+    </tbody></table>
+    <div class="ds-sec">この定例で決めたこと</div>
+    <div class="rows" data-list="decisions">${t.decisions.map((d,i) => d.meetingId === m.id ? `<div class="row r-dec" data-i="${i}"><input class="ds-input" type="date" data-k="date" value="${esc(d.date)}"><input class="ds-input" data-k="text" aria-label="決定事項" value="${esc(d.text)}">${x}</div>` : "").join("")}
+      <button type="button" class="ds-btn sm" data-add="decisions" data-meeting="${esc(m.id)}">＋ 決定事項</button></div>
+    <div style="display:flex;gap:8px;margin-top:12px"><span class="ds-spacer"></span><button type="button" class="ds-btn danger sm" id="delMeeting">この回を消す</button></div>`;
+  box.querySelectorAll("textarea").forEach(grow);
+}
+function draftUpcoming(t) {
+  const until = addDays(today, 21);
+  const items = [...t.events.filter((e) => e.status !== "cancel" && e.status !== "done" && e.date && e.date >= today && e.date <= until).map((e) => [e.date, `・${md(e.date)} ${e.title}${e.place ? `（${e.place}）` : ""}`]),
+    ...t.milestones.filter((m) => !m.done && m.date && m.date >= today && m.date <= until).map((m) => [m.date, `・${md(m.date)} ★${m.title}`])];
+  return items.sort((a, b) => a[0].localeCompare(b[0])).map((y) => y[1]).join("\n");
+}
+function draftTodo(t) {
+  const until = addDays(today, 14), out = [];
+  for (const e of t.events) for (const y of e.todos) if (!y.done && y.due && y.due <= until) out.push([y.due, `・${y.due < today ? "【遅れ】" : ""}${md(y.due)} ${y.title}${y.owner ? `（${y.owner}）` : ""} … ${e.title}`]);
+  return out.sort((a, b) => a[0].localeCompare(b[0])).map((y) => y[1]).join("\n");
+}
+function newMeeting(date) {
+  const t = T(), prev = [...t.meetings].sort((a, b) => b.date.localeCompare(a.date))[0];
+  const risks = t.issues.filter((i) => i.status === "open" && (i.level === "high" || (i.kind === "issue" && i.created && diff(today, i.created) >= 14)));
+  const agenda = [prev?.handover ? `（前回の申し送り）\n${prev.handover}` : "", risks.length ? `（相談したい課題・リスク）\n${risks.map((i) => `・${i.title}${i.owner ? `（${i.owner}）` : ""}`).join("\n")}` : ""].filter(Boolean).join("\n\n");
+  const m = { id: uid(), date: date || today, members: prev?.members || t.charter.members.map((y) => y.name).join("・"), upcoming: draftUpcoming(t), todo: draftTodo(t), agenda, handover: "", other: "" };
+  t.meetings.push(m); sel.mt = m.id; save(true);
+  go("meetings"); DSUI.toast("予定・ToDo・申し送り・相談したい課題を埋めた下書きを作りました");
+}
+async function copyMeeting(m) {
+  const decisions = T().decisions.filter(d => d.meetingId === m.id && d.text.trim());
+  const agenda = [m.agenda, decisions.length && "決定事項\n" + decisions.map(d => "・" + d.text).join("\n")].filter(Boolean).join("\n\n");
+  const rows = [["定例日・参加メンバー", `${md(m.date)}\n${m.members || ""}`], ...MT_FIELDS.map(([k, l]) => [l, k === "agenda" ? agenda : m[k] || ""])];
+  const cell = "border:1px solid #999;padding:6px 10px;vertical-align:top;font-family:'Meiryo UI',sans-serif;font-size:10.5pt";
+  const html = `<table style="border-collapse:collapse">${rows.map(([h, v]) => `<tr><td style="${cell};background:#f2f2f2;font-weight:bold;width:160px">${esc(h)}</td><td style="${cell}">${esc(v).replace(/\n/g, "<br>")}</td></tr>`).join("")}</table>`;
+  const text = rows.map(([h, v]) => `■ ${h}\n${v}`).join("\n\n");
+  try { await navigator.clipboard.write([new ClipboardItem({ "text/html": new Blob([html], { type: "text/html" }), "text/plain": new Blob([text], { type: "text/plain" }) })]); DSUI.toast("コピーしました。OneNote に貼ると表になります"); }
+  catch { try { await navigator.clipboard.writeText(text); DSUI.toast("文字だけコピーしました"); } catch (e) { DSUI.toast("コピーできませんでした: " + e.message); } }
+}
+
+// ---------- AI に頼む（チャットの下書きに入れる。送るのは本人） ----------
+function aiPrompt(kind) {
+  const t = T(), name = `チーム運営パックの「${t.name}」（チーム ID ${t.id}）`;
+  if (kind === "cases") {
+    const current = selectedCase();
+    if (current) return name + "の「" + current.name + "」（大枠 " + current.project.id +
+      (current.root ? "、起点の課題 " + current.root.id + " とその子孫" : " 全体") + "）の現在地・詰まりと次の一手を、作業記録をもとに整理して。";
+  }
+  if (kind === "board") return boardPrompt(t, name);
+  if (kind === "settings") return `${name}の目的と目標、メンバーの役割を一緒に整理して。案を表で見せて。`;
+  if (kind === "analysis") return `${name}の ${analysisRange.start}〜${analysisRange.end} を分析して。記録日のある実績・完了・詰まりを確認し、分からないものは明示して。`;
+  return `${name}の目的・目標と実績、次の節目、各人の今と合意済みの次の仕事、詰まりをまとめて。このチームに設定した大枠だけを参照して。`;
+
+}
+async function askAi(kind) { try { await DayShirube.call("chat.draft", { text: aiPrompt(kind) }); } catch (e) { DSUI.toast("下書きにできませんでした: " + e.message); } }
+
+// ---------- 入力のつなぎ ----------
+const getPath = (o, p) => p.split(".").reduce((a, k) => a?.[k], o);
+const setPath = (o, p, v) => { const ks = p.split("."), last = ks.pop(); ks.reduce((a, k) => a[k], o)[last] = v; };
+const NEW_ROW = {
+  "charter.goals": () => ({ id: uid(), text: "", metric: "", target: "", actual: "" }),
+  "charter.tools": () => ({ name: "", use: "" }),
+  "charter.members": () => ({ name: "", role: "" }),
+  milestones: () => ({ id: uid(), title: "", date: "", done: false }),
+  issues: (b) => ({ id: uid(), kind: b.dataset.kind || "issue", title: "", level: "mid", owner: "", action: "", status: "open", created: today, updated: today, carry: false }),
+  decisions: b => ({ id: uid(), date: T().meetings.find(m => m.id === b.dataset.meeting)?.date || today, text: "", ...(b.dataset.meeting ? { meetingId: b.dataset.meeting } : {}) }),
+};
+function rowTarget(el) { const list = el.closest("[data-list]"), row = el.closest("[data-i]"); if (!list || !row) return null; return { arr: getPath(T(), list.dataset.list), i: Number(row.dataset.i), path: list.dataset.list }; }
+
+document.addEventListener("click", async (ev) => {
+  const el = ev.target, t = T();
+  if (!t) return;
+  const teamButton = el.closest("[data-team]");
+  if (teamButton) {
+    if (t.id !== teamButton.dataset.team) switchTeam(teamButton.dataset.team, "home");
+    return;
+  }
+  if (el.closest("#addTeam")) {
+    $("#newTeamName").value = ""; $("#addTeamBox").showModal(); $("#newTeamName").focus(); return;
+  }
+  if (el.closest("#cancelTeam")) { $("#addTeamBox").close(); return; }
+  if (el.closest("#createTeam")) {
+    const name = $("#newTeamName").value.trim();
+    if (!name) { $("#newTeamName").focus(); return; }
+    const team = newTeam(name); db.teams.push(team); switchTeam(team.id, "charter"); return;
+  }
+  const g = el.closest("[data-go]"); if (g) return go(g.dataset.go, { ev: g.dataset.goEv, newMt: g.dataset.goMt, mt: g.dataset.meetingId });
+  const ai = el.closest("[data-ai]"); if (ai) return askAi(ai.dataset.ai);
+  if (el.closest("#askAi")) return askAi(view === "charter" ? "settings" : view === "progress" ? "analysis" : view);
+  const add = el.closest("[data-add]"); if (add) { getPath(t, add.dataset.add).push(NEW_ROW[add.dataset.add](add)); save(); render();
+    const rows = $(`#v-${view}`).querySelectorAll(`[data-list="${add.dataset.add}"] [data-i]`); rows[rows.length - 1]?.querySelector("input:not([type=checkbox]),select")?.focus(); return; }
+  if (el.closest("[data-rm]")) { const r = rowTarget(el); if (!r) return; const old = r.arr[r.i]; r.arr.splice(r.i, 1); save(); render();
+    DSUI.toast("消しました", { undo: () => { r.arr.splice(r.i, 0, old); save(); render(); } }); return; }
+
+  // イベント
+  const evBtn = el.closest("[data-ev]"); if (evBtn) return go("events", { ev: evBtn.dataset.ev });
+  const mtBtn = el.closest("[data-mt]"); if (mtBtn) { sel.mt = mtBtn.dataset.mt; return renderMeetings(); }
+  if (el.closest("#newEvent")) { const e = { id: uid(), title: "", date: "", place: "", owner: "", status: "plan", memo: "", todos: [], retro: {} }; t.events.push(e); sel.ev = e.id; save(); renderEvents(); return $("#evDetail .ev-title")?.focus(); }
+  if (el.closest("#newMeeting")) return newMeeting(nextMeeting(t) && !t.meetings.some((m) => m.date === nextMeeting(t)) ? nextMeeting(t) : today);
+  const e = t.events.find((y) => y.id === sel.ev), m = t.meetings.find((y) => y.id === sel.mt);
+  if (el.closest("[data-del-todo]") && e) { const id = el.closest("[data-todo]").dataset.todo, i = e.todos.findIndex((y) => y.id === id), old = e.todos[i];
+    e.todos.splice(i, 1); save(); renderEvents(); DSUI.toast("消しました", { undo: () => { e.todos.splice(i, 0, old); save(); renderEvents(); } }); return; }
+  if (el.closest("#delEvent") && e) { if (!(await DSUI.confirm(`「${e.title || "名前なし"}」を消しますか？`, { body: "準備の ToDo と振り返りも消えます。", ok: "消す", danger: true }))) return;
+    t.events = t.events.filter((y) => y !== e); sel.ev = null; save(true); renderEvents(); return; }
+  if (el.closest("#copyMt") && m) return copyMeeting(m);
+  if (el.closest("#refill") && m) { m.upcoming = draftUpcoming(t); m.todo = draftTodo(t); save(); renderMeetings(); return DSUI.toast("入れ直しました"); }
+  if (el.closest("#delMeeting") && m) { if (!(await DSUI.confirm(`${md(m.date)} の定例を消しますか？`, { ok: "消す", danger: true }))) return; t.meetings = t.meetings.filter((y) => y !== m); sel.mt = null; save(true); renderMeetings(); }
+});
+function onEdit(ev, final) {
+  const el = ev.target, t = T();
+  if (el.dataset.bind) { setPath(t, el.dataset.bind, el.value); save(final); if (final && el.dataset.bind === "name") renderTop(); return; }
+  if (el.dataset.k) { const r = rowTarget(el); if (!r) return; const row = r.arr[r.i];
+    row[el.dataset.k] = el.type === "checkbox" ? el.checked : el.value; if ("updated" in row) row.updated = today; save(final);
+    if (final && (el.type === "checkbox" || el.tagName === "SELECT")) render(); return; }
+  const e = t.events.find((y) => y.id === sel.ev), m = t.meetings.find((y) => y.id === sel.mt);
+  if (el.dataset.f && e) { e[el.dataset.f] = el.value; save(final); if (final && el.dataset.f === "date") renderEvents(); return; }
+  if (el.dataset.r && e) { e.retro = { ...(e.retro || {}), [el.dataset.r]: el.value }; save(final); return; }
+  const row = el.closest("[data-todo]");
+  if (row && e) { const td = e.todos.find((y) => y.id === row.dataset.todo); if (el.type === "checkbox") { if (final) { td.done = el.checked; save(final); renderEvents(); } } else { td[el.dataset.tf] = el.value; save(final); if (final && el.dataset.tf === "due") renderEvents(); } return; }
+  if (el.dataset.mf && m) { m[el.dataset.mf] = el.value; save(final); if (el.tagName === "TEXTAREA") grow(el); if (final && el.dataset.mf === "date") renderMeetings(); }
+}
+document.addEventListener("input", (ev) => onEdit(ev, false));
+document.addEventListener("change", (ev) => onEdit(ev, true));
+document.addEventListener("keydown", (ev) => {
+  if (ev.target.id === "newTeamName" && ev.key === "Enter" && !ev.isComposing) $("#createTeam").click();
+  if (ev.target.id === "newTodo" && ev.key === "Enter" && !ev.isComposing) {
+    const e = T().events.find((y) => y.id === sel.ev), v = ev.target.value.trim(); if (!e || !v) return;
+    e.todos.push({ id: uid(), title: v, due: "", owner: "", done: false }); save(); renderEvents(); $("#newTodo").focus();
+  }
+});
+
+(async () => {
+  await DSUI.theme();
+  try {
+    const saved = await DayShirube.call("store.get");
+    lastSaved = structuredClone(saved ?? null);
+    db = migrate(saved);
+    if (!db.teams.length) { const t = newTeam("自分のチーム"); db.teams.push(t); db.current = t.id; }
+    if (!db.teams.some(t => t.id === db.current)) db.current = db.teams[0].id;
+    if (saved && saved.v !== 4) await save(true);
+    try { projects = await DayShirube.call("projects.list", { cases: true }); } catch { projectLoadError = true; }
+    await loadTeamTasks();
+    document.querySelector(".top").hidden = document.querySelector(".tabs").hidden = false;
+    go(T().caseOpen ? "cases" : "home");
+  } catch (e) {
+    document.querySelector(".top").hidden = document.querySelector(".tabs").hidden = true;
+    $("#v-home").hidden = false;
+    $("#v-home").textContent = "チーム運営の記録を開けませんでした。画面を再読み込みしてください。" + e.message;
+  }
+})();
+</script>
