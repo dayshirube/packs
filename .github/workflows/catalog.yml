@@ -12,10 +12,16 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }   # 公式の名義の検査で、PR の元と比べる
       - uses: actions/setup-python@v5
         with: { python-version: "3.12" }
       - run: pip install pyyaml
       - run: python3 tools/catalog.py validate
+        env:
+          # 公式の名義（author_id: dayshirube）のパックを変えてよいのは、置き場の管理者の PR だけ。
+          # 組織のメンバーを非公開にしていると MEMBER にならないので、リポジトリの変数 OFFICIAL_MAINTAINERS（GitHub の login の JSON 配列）でも許す
+          OFFICIAL_OK: ${{ github.event_name != 'pull_request' || contains(fromJSON('["OWNER","MEMBER"]'), github.event.pull_request.author_association) || contains(fromJSON(vars.OFFICIAL_MAINTAINERS || '[]'), github.event.pull_request.user.login) }}
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
   build:
     if: github.event_name == 'push'
     needs: validate

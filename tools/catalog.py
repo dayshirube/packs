@@ -49,6 +49,9 @@ SHARING = ("open", "personal")
 KINDS = ("skin", "customization")   # 画面を持たない派生（着せ替え・公式パックの値の派生）
 VER_RE = re.compile(r"^[0-9A-Za-z][0-9A-Za-z.\-+]{0,31}$")
 HIST_HEAD = re.compile(r"^##\s+v?([0-9A-Za-z][0-9A-Za-z.\-+]{0,31})\s*(?:[—–\-:：（(]\s*(\d{4}-\d{2}-\d{2})\s*[)）]?)?\s*$")
+# 公式の名義。使えるのは置き場の管理者（dayshirube の OWNER・MEMBER）の PR だけ（official_gate）。本体の tools/developer_profile.py と同じ
+OFFICIAL_ID = "dayshirube"
+OFFICIAL_NAME = "DayShirube"
 ICON_LIMIT = {64: 32768, 128: 65536}   # アイコンの大きさごとの data URL の上限（本体の tools/developer_profile.py と同じ）
 
 
@@ -78,9 +81,18 @@ def history(d: Path) -> list[dict]:
     return out
 
 
+def reserved_name(name) -> bool:
+    return "".join(str(name or "").split()).lower() == OFFICIAL_ID
+
+
+def is_official(m: dict) -> bool:
+    """公式の名義を名乗るパックか（古い一覧は author: DayShirube だけ）"""
+    return m.get("author_id") == OFFICIAL_ID or reserved_name(m.get("author"))
+
+
 def sharing(m: dict) -> str:
     v = str(m.get("sharing") or "")
-    return v if v in SHARING else ("open" if m.get("author") == "DayShirube" else "personal")
+    return v if v in SHARING else ("open" if is_official(m) else "personal")
 
 
 def based_on(m: dict) -> dict | None:
@@ -196,6 +208,8 @@ def check(d: Path) -> list[str]:
             if f.stat().st_size > MAX_FILE:
                 errs.append(f"大きすぎるファイル（512KB まで）: {f.relative_to(d)}")
     aid = m.get("author_id")
+    if is_official(m) and (aid not in (OFFICIAL_ID, None, "") or m.get("author") != OFFICIAL_NAME):   # author_id の無い古い公式は読む
+        errs.append(f"公式の名義は author: {OFFICIAL_NAME} と author_id: {OFFICIAL_ID} の両方を書く（公式でなければ自分の名前と開発者 ID にする）")
     if aid not in (None, "") and not (isinstance(aid, str) and DEV_ID_RE.match(aid) and (DEVELOPERS / f"{aid}.json").is_file()):
         errs.append(f"author_id（{aid}）の developers/{aid}.json が無い")
     for sk in (d / "skills").glob("*/SKILL.md") if (d / "skills").is_dir() else []:
@@ -230,6 +244,8 @@ def check_developer(f: Path) -> list[str]:
     if d.get("id") != f.stem:
         errs.append(f"id（{d.get('id')}）とファイル名が違う")
     name = d.get("name")
+    if f.stem != OFFICIAL_ID and reserved_name(name):
+        errs.append(f"name の「{OFFICIAL_NAME}」は公式の名義で使えない")
     if not isinstance(name, str) or not name.strip() or len(name) > 60:
         errs.append("name は1〜60文字")
     if d.get("icon") and not icon_ok(d["icon"]):
@@ -249,8 +265,40 @@ def developer_files() -> list[Path]:
     return sorted(DEVELOPERS.glob("*.json")) if DEVELOPERS.is_dir() else []
 
 
+def _git(*args: str) -> str:
+    return subprocess.run(["git", "-C", str(ROOT), *args], capture_output=True, text=True, check=True).stdout
+
+
+def official_gate() -> list[str]:
+    """管理者でない人の PR が、公式の名義のパック・開発者ページを足す・変える・消すのを止める。
+    CI が OFFICIAL_OK（PR の作者が OWNER・MEMBER か）と BASE_SHA（PR の元）を渡す。手元で走らせるときは何もしない"""
+    import os
+    base = os.environ.get("BASE_SHA", "")
+    if os.environ.get("OFFICIAL_OK", "true") == "true" or not base:
+        return []
+    errs = []
+    changed = [x for x in _git("diff", "--name-only", base, "HEAD", "--", "packs", "developers").splitlines() if x]
+    if f"developers/{OFFICIAL_ID}.json" in changed:
+        errs.append(f"developers/{OFFICIAL_ID}.json は置き場の管理者だけが変えられる")
+    for pid in sorted({x.split("/")[1] for x in changed if x.startswith("packs/") and x.count("/") >= 2}):
+        for ref in (base, "HEAD"):
+            try:
+                m = yaml.safe_load(_git("show", f"{ref}:packs/{pid}/pack.yaml")) or {}
+            except (subprocess.CalledProcessError, yaml.YAMLError):
+                continue
+            if isinstance(m, dict) and is_official(m):
+                errs.append(f"packs/{pid}: 公式の名義（{OFFICIAL_NAME}）のパックは置き場の管理者だけが足す・変える・消せる")
+                break
+    return errs
+
+
 def validate() -> int:
     bad = 0
+    gate = official_gate()
+    print(("✕ " if gate else "✓ ") + "公式の名義")
+    for e in gate:
+        print("    " + e)
+    bad += bool(gate)
     for f in developer_files():
         errs = check_developer(f)
         print(("✕ " if errs else "✓ ") + "developers/" + f.name)
