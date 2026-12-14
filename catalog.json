@@ -11,7 +11,7 @@
       "author_id": "creo",
       "permissions": [],
       "source": "dayshirube/packs/packs/dawn-sea",
-      "ref": "faf5fa991ae0d9af4f61c4a5dd56d253d99cbfa9",
+      "ref": "98b596dd68895cb0eda69f38ec805d47755e9d96",
       "sha256": "51f1d9f55e71eee96457f86ae7ca6edd3027b6f2443de20797ae9b3cc7396d10",
       "kind": "skin",
       "sharing": "personal",
@@ -42,7 +42,7 @@
         "tasks"
       ],
       "source": "dayshirube/packs/packs/focus-timer",
-      "ref": "faf5fa991ae0d9af4f61c4a5dd56d253d99cbfa9",
+      "ref": "98b596dd68895cb0eda69f38ec805d47755e9d96",
       "sha256": "366fd1ca854458c3ef6502e5d11269db5ab90cf8b059401e0c694897fcd2dd1f",
       "sharing": "open",
       "history": [
@@ -74,7 +74,7 @@
         "tasks"
       ],
       "source": "dayshirube/packs/packs/hello",
-      "ref": "faf5fa991ae0d9af4f61c4a5dd56d253d99cbfa9",
+      "ref": "98b596dd68895cb0eda69f38ec805d47755e9d96",
       "sha256": "cfa8b7eae837403d9fe80077e7d30e8f98c4b5d5d7522247f6a1ebfa4604935e",
       "sharing": "open",
       "history": [
@@ -102,7 +102,7 @@
       "author": "Creo",
       "permissions": [],
       "source": "dayshirube/packs/packs/sample-reading-list",
-      "ref": "faf5fa991ae0d9af4f61c4a5dd56d253d99cbfa9",
+      "ref": "98b596dd68895cb0eda69f38ec805d47755e9d96",
       "sha256": "717141ff880972cb6091758b9016dba58163672de17b351add3a6fbc5268bc14",
       "sharing": "personal",
       "history": [
