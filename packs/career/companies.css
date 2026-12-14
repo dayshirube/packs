@@ -1,0 +1,64 @@
+.company-board { container-type: inline-size; }
+.company-board h2 { font-size: clamp(21px, 2.8vw, 28px); }
+.company-board .bar { align-items: baseline; }
+.company-controls, .company-legend { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 12px; }
+.company-summary { margin-bottom: 18px; }
+.company-band { display: flex; gap: 2px; height: 9px; overflow: hidden; border-radius: 5px; background: var(--surface-2); }
+.company-tone-before { --stage-color: var(--ink-3); }
+.company-tone-selection { --stage-color: var(--accent); }
+.company-tone-offer { --stage-color: var(--good); }
+.company-tone-closed { --stage-color: var(--line); }
+.company-band span, .company-legend i { background: var(--stage-color); }
+.company-legend { margin-top: 6px; color: var(--ink-2); font-size: calc(12px * var(--fs, 1)); }
+.company-legend > span { display: inline-flex; gap: 4px; align-items: center; white-space: nowrap; }
+.company-legend i { width: 9px; height: 9px; border-radius: 2px; }
+.company-legend b { color: var(--ink); font-weight: 650; }
+.company-schedule, .company-compare { width: 100%; border-spacing: 0; table-layout: fixed; }
+.company-table-scroll { border: 1px solid var(--line); overflow: hidden; border-radius: 12px; }
+.company-schedule th, .company-schedule td, .company-compare th, .company-compare td {
+  text-align: left; vertical-align: top; padding: 11px 12px; overflow-wrap: anywhere; border-bottom: 1px solid var(--line);
+}
+.company-schedule thead th, .company-compare thead th { background: var(--surface-2); color: var(--ink-2); font-size: calc(13px * var(--fs, 1)); vertical-align: middle; }
+.company-schedule thead th:nth-child(1) { width: 29%; }
+.company-schedule thead th:nth-child(2) { width: 18%; }
+.company-schedule thead th:nth-child(4) { width: 16%; }
+.company-schedule tbody tr:last-child > * { border-bottom: 0; }
+.company-name { color: var(--accent); padding: 0; text-align: left; font-weight: 700; }
+.company-name:hover { text-decoration: underline; }
+.company-sub { display: block; color: var(--ink-2); font-size: calc(12px * var(--fs, 1)); font-weight: 450; margin-top: 3px; }
+.company-stage { font-size: calc(12px * var(--fs, 1)); padding: 4px 8px; border-radius: 7px; font-weight: 650; text-align: left;
+  background: color-mix(in srgb, var(--stage-color) 14%, var(--surface)); border: 1px solid color-mix(in srgb, var(--stage-color) 45%, var(--line)); }
+.company-stage:hover { border-color: var(--ink-2); }
+.company-date time, .company-compare time, #company-notes time { color: var(--ink); font-variant-numeric: tabular-nums; }
+.due-note { display: block; font-size: calc(11px * var(--fs, 1)); font-weight: 650; color: var(--critical); }
+.company-compare .criterion-col { width: 148px; }
+.company-compare { border: 1px solid var(--line); border-radius: 12px; }
+.company-compare thead th:first-child { border-top-left-radius: 11px; }
+.company-compare thead th:last-child { border-top-right-radius: 11px; }
+.company-compare th + th, .company-compare td { border-left: 1px solid var(--line); }
+.company-compare tbody th { color: var(--ink-2); font-size: calc(13px * var(--fs, 1)); }
+.company-compare tbody td { white-space: pre-line; }
+.company-compare tbody tr:last-child > * { border-bottom: 0; }
+.company-compare .ds-pick, .company-compare .ds-pick-btn { max-width: 100%; }
+.company-compare .ds-pick-btn { background: var(--surface); }
+.company-compare .ds-pick-menu { max-width: min(350px, 75vw); }
+.company-help { margin-top: 9px; }
+#company-dialog { overflow-wrap: anywhere; }
+#company-title { font-size: calc(22px * var(--fs, 1)); }
+.company-board button:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+@container (max-width: 590px) {
+  .company-schedule thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .company-schedule, .company-schedule tbody { display: block; }
+  .company-schedule tbody tr { display: grid; grid-template-columns: minmax(0,1fr) auto; gap: 8px; padding: 12px; align-items: start; }
+  .company-schedule tbody tr + tr { border-top: 1px solid var(--line); }
+  .company-schedule th, .company-schedule td { padding: 0; border: 0; }
+  .company-schedule td:nth-child(2), .company-schedule .company-date { text-align: right; }
+  .company-action { font-size: calc(13px * var(--fs, 1)); }
+  .company-date { font-size: calc(12px * var(--fs, 1)); color: var(--ink-2); }
+  .company-compare .criterion-col { width: 75px; }
+  .company-compare th, .company-compare td { padding: 8px 6px; font-size: calc(13px * var(--fs, 1)); }
+  .company-compare tbody th { font-size: calc(12px * var(--fs, 1)); }
+  .company-compare .ds-pick-btn { padding-inline: 5px; gap: 3px; }
+  .company-compare .ds-pick-menu { min-width: min(180px, 53vw); max-width: 57vw; }
+  #company-track-filter .ds-pick-menu { left: auto; right: 0; }
+}

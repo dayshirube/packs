@@ -1,0 +1,36 @@
+[hidden] { display: none !important; }
+main { max-width: 1020px; margin: 0 auto; }
+.bar, footer { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; }
+.bar { justify-content: space-between; }
+#tabs { margin: 3px 0 14px; flex-wrap: wrap; }
+h2 { margin: 0; font-size: calc(18px * var(--fs, 1)); }
+h3 { margin: 0; font-size: calc(15px * var(--fs, 1)); }
+p { margin: 5px 0; }
+.bar { margin-bottom: 12px; }
+.actions, .tags { display: flex; flex-wrap: wrap; gap: 6px; }
+.sheet { background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: clamp(15px, 3vw, 25px); margin-bottom: 16px; }
+.muted, .empty, time { font-size: calc(13px * var(--fs, 1)); color: var(--ink-2); }
+.empty { padding: 18px 0 4px; }
+.entry { display: grid; grid-template-columns: 7em minmax(0, 1fr) auto; gap: 14px; align-items: baseline; padding: 16px 0; border-top: 1px solid var(--line); overflow-wrap: anywhere; }
+.entry time { color: var(--accent); font-weight: 650; font-variant-numeric: tabular-nums; }
+.entry p { white-space: pre-line; }
+.tags { margin-top: 7px; }
+.entry .ds-tag, summary .count { font-size: calc(12px * var(--fs, 1)); }
+details { padding: 14px 0; border-top: 1px solid var(--line); overflow-wrap: anywhere; }
+summary { cursor: pointer; color: var(--ink); font-weight: 700; }
+summary .count { margin-inline-start: 8px; font-weight: 500; color: var(--ink-2); }
+details ul { padding-left: 20px; }
+details li { margin: 7px 0; }
+dialog { width: min(520px, calc(100% - 24px)); max-height: 90vh; overflow: auto; border: 1px solid var(--line); background: var(--surface); color: var(--ink); border-radius: 18px; padding: 22px; box-shadow: var(--shadow-lg); }
+dialog::backdrop { background: rgba(0,0,0,.35); }
+fieldset { margin: 0; padding: 0; border: 0; min-width: 0; }
+label { display: grid; gap: 4px; margin-top: 12px; font-size: calc(13px * var(--fs, 1)); font-weight: 600; color: var(--ink-2); }
+footer { margin-top: 16px; }
+#feedback:not(:empty) { margin-top: 10px; color: var(--critical); }
+@media (max-width: 560px) {
+  body { padding: 12px; }
+  .entry { grid-template-columns: 1fr auto; gap: 4px 8px; }
+  .entry time { grid-column: 1; }
+  .entry .body { grid-column: 1; }
+  .entry .edit { grid-column: 2; grid-row: 1 / 3; }
+}
