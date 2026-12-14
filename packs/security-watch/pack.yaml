@@ -1,0 +1,15 @@
+id: security-watch
+name: セキュリティ確認
+description: 公開部品の告知を定期取得し、深刻度・影響の図解・対応方法を表示。選んだコードも端末内で点検できます。
+version: "0.2.1"
+author: DayShirube
+author_id: dayshirube   # official name: only catalog maintainers can publish it
+icon: "M12 3l8 3v5c0 4.4-3.1 8.2-8 10-4.9-1.8-8-5.6-8-10V6zM8.5 12l2.4 2.4 4.6-4.6"
+screens:
+  - {route: security-watch, title: セキュリティ確認, file: index.html, group: work}
+permissions: [network]
+optional_permissions: [records, osv-watch]
+network:
+  - https://api.osv.dev
+  - https://api.first.org
+  - https://raw.githubusercontent.com

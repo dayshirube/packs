@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>セキュリティ確認</title>
+  <link rel="stylesheet" href="/pack-ui.css">
+  <link rel="stylesheet" href="security.css">
+  <script defer src="/pack-sdk.js"></script>
+  <script defer src="/pack-ui.js"></script>
+  <script defer src="vendor/cvss.js"></script>
+  <script defer src="guidance.js"></script>
+  <script defer src="model.js"></script>
+  <script defer src="sources.js"></script>
+  <script defer src="code-scan.js"></script>
+  <script defer src="watch.js"></script>
+  <script defer src="screen.js"></script>
+</head>
+<body>
+  <main>
+    <header id="target-header" hidden><p id="context"></p><div class="actions" id="targets"></div></header>
+    <nav id="tabs" aria-label="表示の切り替え"></nav>
+    <p id="notice" role="status" hidden></p>
+    <div id="content" aria-live="polite">記録を読み込んでいます。</div>
+  </main>
+  <dialog id="editor"><div id="editor-body"></div></dialog>
+</body>
+</html>
