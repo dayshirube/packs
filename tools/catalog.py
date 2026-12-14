@@ -49,7 +49,7 @@ SHARING = ("open", "personal")
 KINDS = ("skin", "customization")   # 画面を持たない派生（着せ替え・公式パックの値の派生）
 VER_RE = re.compile(r"^[0-9A-Za-z][0-9A-Za-z.\-+]{0,31}$")
 HIST_HEAD = re.compile(r"^##\s+v?([0-9A-Za-z][0-9A-Za-z.\-+]{0,31})\s*(?:[—–\-:：（(]\s*(\d{4}-\d{2}-\d{2})\s*[)）]?)?\s*$")
-# 公式の名義。使えるのは置き場の管理者（dayshirube の OWNER・MEMBER）の PR だけ（official_gate）。本体の tools/developer_profile.py と同じ
+# 公式の名義。使えるのは置き場の管理者（置き場に書き込める人）の PR だけ（official_gate）。本体の tools/developer_profile.py と同じ
 OFFICIAL_ID = "dayshirube"
 OFFICIAL_NAME = "DayShirube"
 ICON_LIMIT = {64: 32768, 128: 65536}   # アイコンの大きさごとの data URL の上限（本体の tools/developer_profile.py と同じ）
@@ -271,7 +271,7 @@ def _git(*args: str) -> str:
 
 def official_gate() -> list[str]:
     """管理者でない人の PR が、公式の名義のパック・開発者ページを足す・変える・消すのを止める。
-    CI が OFFICIAL_OK（PR の作者が OWNER・MEMBER か）と BASE_SHA（PR の元）を渡す。手元で走らせるときは何もしない"""
+    CI が OFFICIAL_OK（PR の作者が置き場に書き込めるか）と BASE_SHA（PR の元）を渡す。手元で走らせるときは何もしない"""
     import os
     base = os.environ.get("BASE_SHA", "")
     if os.environ.get("OFFICIAL_OK", "true") == "true" or not base:
