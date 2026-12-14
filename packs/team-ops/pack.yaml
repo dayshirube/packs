@@ -1,0 +1,13 @@
+# パック（配れる形）。書き方は本体の docs/packs.md・公式の置き場 github.com/dayshirube/packs の README
+id: team-ops
+name: チーム運営
+description: チーム別のホーム・案件・進捗と分析・議論ボード。目標の推移、仕事の日程と親子関係を確認し、会議やAIとの議論をテーマ別に蓄積し、決定や次の問いを検索して再開する
+version: "0.11.1"
+author: DayShirube
+author_id: dayshirube   # official name: only catalog maintainers can publish it
+icon: "M9 5a3 3 0 1 1 0 6 3 3 0 0 1 0-6ZM3 19v-1a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v1M16 5a3 3 0 0 1 0 6m1 3a4 4 0 0 1 4 4v1"
+screens:
+  - {route: team-ops, title: チーム運営, file: index.html, group: work, key: o}   # サイドバーの「業務」に置き、o で開く
+permissions: [tasks, network]
+optional_permissions: [records]
+network: [https://commons.wikimedia.org, https://upload.wikimedia.org, https://thumb.wikimedia.org]
