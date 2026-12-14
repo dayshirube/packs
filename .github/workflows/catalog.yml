@@ -16,11 +16,19 @@ jobs:
       - uses: actions/setup-python@v5
         with: { python-version: "3.12" }
       - run: pip install pyyaml
+      # 公式の名義（author_id: dayshirube）のパックを変えてよいのは、置き場に書き込める管理者の PR だけ。
+      # 組織のメンバーを非公開にしていると author_association が MEMBER にならないので、リポジトリの権限を API で聞く
+      - id: maintainer
+        if: github.event_name == 'pull_request'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          LOGIN: ${{ github.event.pull_request.user.login }}
+        run: |
+          perm=$(gh api "repos/${{ github.repository }}/collaborators/$LOGIN/permission" --jq .permission 2>/dev/null || echo none)
+          case "$perm" in admin|maintain|write) echo "ok=true" >> "$GITHUB_OUTPUT" ;; *) echo "ok=false" >> "$GITHUB_OUTPUT" ;; esac
       - run: python3 tools/catalog.py validate
         env:
-          # 公式の名義（author_id: dayshirube）のパックを変えてよいのは、置き場の管理者の PR だけ。
-          # 組織のメンバーを非公開にしていると MEMBER にならないので、リポジトリの変数 OFFICIAL_MAINTAINERS（GitHub の login の JSON 配列）でも許す
-          OFFICIAL_OK: ${{ github.event_name != 'pull_request' || contains(fromJSON('["OWNER","MEMBER"]'), github.event.pull_request.author_association) || contains(fromJSON(vars.OFFICIAL_MAINTAINERS || '[]'), github.event.pull_request.user.login) }}
+          OFFICIAL_OK: ${{ github.event_name != 'pull_request' || steps.maintainer.outputs.ok == 'true' }}
           BASE_SHA: ${{ github.event.pull_request.base.sha }}
   build:
     if: github.event_name == 'push'
