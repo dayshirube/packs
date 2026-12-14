@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>キャリア</title>
+  <link rel="stylesheet" href="/pack-ui.css">
+  <link rel="stylesheet" href="career.css">
+  <link rel="stylesheet" href="position.css">
+  <link rel="stylesheet" href="atlas.css">
+  <link rel="stylesheet" href="skills.css">
+  <link rel="stylesheet" href="reflection.css">
+  <link rel="stylesheet" href="companies.css">
+  <script defer src="/pack-sdk.js"></script>
+  <script defer src="/pack-ui.js"></script>
+  <script defer src="position.js"></script>
+  <script defer src="atlas.js"></script>
+  <script defer src="skills.js"></script>
+  <script defer src="journey.js"></script>
+  <script defer src="motivation.js"></script>
+  <script defer src="swot.js"></script>
+  <script defer src="companies.js"></script>
+  <script defer src="editor.js"></script>
+  <script defer src="career.js"></script>
+</head>
+<body>
+<main>
+  <nav id="tabs" aria-label="キャリアの表示"></nav>
+  <p id="status" role="status">読み込み中…</p>
+  <div id="page" hidden></div>
+</main>
+<dialog id="editor" aria-labelledby="editor-title">
+  <h2 id="editor-title"></h2>
+  <fieldset id="fields">
+    <div id="event-fields">
+      <label>年月 <input class="ds-input" id="month" type="month" required></label>
+      <label>経験・出来事 <input class="ds-input" id="title" maxlength="100" placeholder="例：初めて企画を任された" required></label>
+      <label>所属・役割 <input class="ds-input" id="role" maxlength="100" placeholder="例：企画チーム・進行担当"></label>
+      <label>やったこと・結果 <textarea class="ds-input" id="note" maxlength="1500" placeholder="自分が取り組んだこと、変わったこと"></textarea></label>
+      <label>そのときの意欲 <select class="ds-input" id="score"></select></label>
+      <label>その意欲を選んだ理由 <input class="ds-input" id="reason" maxlength="300"></label>
+      <label>使ったスキル（読点で区切る）<input class="ds-input" id="skills" maxlength="300" placeholder="例：調整、資料作成"></label>
+    </div>
+    <div id="company-fields" hidden>
+      <label>会社名 <input class="ds-input" id="name" maxlength="100" required></label>
+      <div class="ds-fields"><label>採用区分 <select class="ds-input" id="company-track"></select></label>
+        <label>募集職種・コース <input class="ds-input" id="company-position" maxlength="140" placeholder="例：総合職、サービス企画"></label></div>
+      <div class="ds-fields"><label>選考状況 <select class="ds-input" id="company-stage"></select></label>
+        <label>次の期日 <input class="ds-input" id="company-due" type="date"></label></div>
+      <label>次にすること <input class="ds-input" id="company-next" maxlength="300" placeholder="例：応募書類を提出する、一次面接で質問する"></label>
+      <label>求人票・採用ページのURL <input class="ds-input" id="company-url" type="url" maxlength="1800" placeholder="https://…"></label>
+      <label>惹かれるところ・志望理由 <textarea class="ds-input" id="interest" maxlength="1000" rows="2"></textarea></label>
+      <label>配属・働き方・待遇 <textarea class="ds-input" id="company-conditions" maxlength="1000" rows="2" placeholder="例：配属や研修、勤務地、働き方、年収帯"></textarea></label>
+      <label>説明会・面接で確かめたいこと <textarea class="ds-input" id="question" maxlength="1000" rows="2"></textarea></label>
+    </div>
+    <div id="rating-fields" hidden>
+      <p class="muted" id="rating-month"></p><h3 id="rating-title"></h3>
+      <fieldset class="rating-scale"><legend>当時の意欲</legend><div id="rating-options"></div></fieldset>
+      <label>そう感じた理由 <textarea class="ds-input" id="rating-reason" maxlength="300" rows="3"></textarea></label>
+    </div>
+    <div id="quadrant-fields" hidden>
+      <p id="quadrant-subject" class="muted"></p>
+      <label><span id="quadrant-prompt"></span><textarea class="ds-input" id="quadrant-text" maxlength="500" rows="5"></textarea></label>
+    </div>
+    <div id="strength-fields" hidden>
+      <label>強みを一言で <input class="ds-input" id="strength-title" maxlength="140" placeholder="例：困っている人の話を聞き、手順を改善する"></label>
+      <fieldset class="evidence-picker"><legend>根拠になった経験</legend><div id="evidence-options"></div></fieldset>
+      <label>力を発揮しやすい条件 <textarea class="ds-input" id="strength-condition" maxlength="500" placeholder="自分の実感、続けたい働き方など"></textarea></label>
+      <details id="import-box"><summary>AIの候補を貼り付ける</summary>
+        <label>チャットから返ったJSON <textarea class="ds-input" id="ai-json" maxlength="12000"></textarea></label>
+        <button type="button" class="ds-btn sm" id="apply-ai">入力欄に反映</button>
+      </details>
+    </div>
+    <div id="target-fields" hidden>
+      <label>結び付ける強み <select class="ds-input" id="target-strength"></select></label>
+      <label>役割・求人名 <input class="ds-input" id="target-title" maxlength="140" placeholder="例：企画・調査担当"></label>
+      <label>気になる会社 <select class="ds-input" id="target-company"></select></label>
+      <label>求人・職業情報のURL <input class="ds-input" id="target-url" type="url" maxlength="1800" placeholder="https://…"></label>
+      <label>この仕事で担うこと <textarea class="ds-input" id="target-work" maxlength="1500"></textarea></label>
+      <label>経験から言えること <textarea class="ds-input" id="target-match" maxlength="1000"></textarea></label>
+      <label>まだ確かめたいこと <textarea class="ds-input" id="target-gap" maxlength="1000"></textarea></label>
+      <details id="swot-fields"><summary>この役割のSWOT</summary>
+        <label>強み <textarea class="ds-input" id="target-s" rows="2" maxlength="500" placeholder="この仕事で活かせる経験"></textarea></label>
+        <label>弱み <textarea class="ds-input" id="target-w" rows="2" maxlength="500" placeholder="自分が難しさを感じていること"></textarea></label>
+        <label>機会 <textarea class="ds-input" id="target-o" rows="2" maxlength="500" placeholder="試せる案件や周囲の支援"></textarea></label>
+        <label>脅威 <textarea class="ds-input" id="target-t" rows="2" maxlength="500" placeholder="募集や環境の変化、外部の制約"></textarea></label>
+      </details>
+      <label>目指す状態 <input class="ds-input" id="target-goal" maxlength="300" placeholder="例：調査から改善案までを一人で担当できる"></label>
+      <label>次に試したい一手 <input class="ds-input" id="target-next" maxlength="300" placeholder="例：次の調査で、聞く相手と質問案を決める"></label>
+    </div>
+    <div id="step-fields" hidden>
+      <label>試すこと <input class="ds-input" id="step-action" maxlength="300"></label>
+      <label>取り組む役割 <select class="ds-input" id="step-target"></select></label>
+      <div class="ds-fields">
+        <label>振り返る日 <input class="ds-input" id="step-due" type="date"></label>
+        <label>状態 <select class="ds-input" id="step-status"><option value="planned">予定</option><option value="active">実行中</option><option value="done">完了</option></select></label>
+      </div>
+      <label>何を確かめるか <textarea class="ds-input" id="step-check" maxlength="700"></textarea></label>
+      <label>試して分かったこと <textarea class="ds-input" id="step-result" maxlength="1000"></textarea></label>
+    </div>
+    <p id="feedback" role="alert"></p>
+    <footer><button class="ds-btn danger" id="remove">削除</button><span class="ds-spacer"></span><button class="ds-btn" id="cancel">閉じる</button><button class="ds-btn primary" id="save">保存</button></footer>
+  </fieldset>
+</dialog>
+<dialog id="company-dialog" aria-labelledby="company-title">
+  <p id="company-subtitle" class="muted"></p><h2 id="company-title"></h2>
+  <div id="company-notes"></div>
+  <footer><button class="ds-btn" data-company-edit>会社メモを編集</button><button class="ds-btn" data-company-ai>AIと質問を考える</button><span class="ds-spacer"></span><button class="ds-btn" autofocus>閉じる</button></footer>
+</dialog>
+<dialog id="skill-dialog" aria-labelledby="skill-dialog-title">
+  <h2 id="skill-dialog-title">スキルの名前を変える</h2>
+  <p class="muted" id="skill-dialog-note"></p>
+  <label>新しい名前 <input class="ds-input" id="skill-new" list="skill-names" maxlength="60" autocomplete="off"></label>
+  <datalist id="skill-names"></datalist>
+  <p id="skill-feedback" role="alert"></p>
+  <footer><span class="ds-spacer"></span><button class="ds-btn" id="skill-cancel">閉じる</button><button class="ds-btn primary" id="skill-save">変更</button></footer>
+</dialog>
+<dialog id="evidence-dialog" aria-labelledby="evidence-title">
+  <p class="muted" id="evidence-date"></p><h2 id="evidence-title"></h2>
+  <div id="evidence-body"></div>
+  <footer><button class="ds-btn" id="evidence-edit">経歴を編集</button><button class="ds-btn" id="from-evidence">この経験から強みを登録</button><span class="ds-spacer"></span><button class="ds-btn" id="evidence-close" autofocus>閉じる</button></footer>
+</dialog>
+</body></html>
