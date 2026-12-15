@@ -11,7 +11,7 @@
       "author_id": "creo",
       "permissions": [],
       "source": "dayshirube/packs/packs/career",
-      "ref": "0abeffccf68d6bba1c71a59d797270d3b47f2ef2",
+      "ref": "3d2a39c3908ebbb85d6cd5c2551d08145f26986f",
       "sha256": "68c8fa3e1479b5e92c4a289e785555c39e260c3e88e55ecbfea78d3f44864760",
       "sharing": "personal",
       "history": [
@@ -33,7 +33,7 @@
       "author_id": "creo",
       "permissions": [],
       "source": "dayshirube/packs/packs/dawn-sea",
-      "ref": "0abeffccf68d6bba1c71a59d797270d3b47f2ef2",
+      "ref": "3d2a39c3908ebbb85d6cd5c2551d08145f26986f",
       "sha256": "51f1d9f55e71eee96457f86ae7ca6edd3027b6f2443de20797ae9b3cc7396d10",
       "kind": "skin",
       "sharing": "personal",
@@ -64,7 +64,7 @@
         "tasks"
       ],
       "source": "dayshirube/packs/packs/focus-timer",
-      "ref": "0abeffccf68d6bba1c71a59d797270d3b47f2ef2",
+      "ref": "3d2a39c3908ebbb85d6cd5c2551d08145f26986f",
       "sha256": "366fd1ca854458c3ef6502e5d11269db5ab90cf8b059401e0c694897fcd2dd1f",
       "sharing": "open",
       "history": [
@@ -96,7 +96,7 @@
         "tasks"
       ],
       "source": "dayshirube/packs/packs/hello",
-      "ref": "0abeffccf68d6bba1c71a59d797270d3b47f2ef2",
+      "ref": "3d2a39c3908ebbb85d6cd5c2551d08145f26986f",
       "sha256": "cfa8b7eae837403d9fe80077e7d30e8f98c4b5d5d7522247f6a1ebfa4604935e",
       "sharing": "open",
       "history": [
@@ -124,7 +124,7 @@
       "author": "Creo",
       "permissions": [],
       "source": "dayshirube/packs/packs/sample-reading-list",
-      "ref": "0abeffccf68d6bba1c71a59d797270d3b47f2ef2",
+      "ref": "3d2a39c3908ebbb85d6cd5c2551d08145f26986f",
       "sha256": "717141ff880972cb6091758b9016dba58163672de17b351add3a6fbc5268bc14",
       "sharing": "personal",
       "history": [
@@ -148,7 +148,7 @@
         "network"
       ],
       "source": "dayshirube/packs/packs/security-watch",
-      "ref": "0abeffccf68d6bba1c71a59d797270d3b47f2ef2",
+      "ref": "3d2a39c3908ebbb85d6cd5c2551d08145f26986f",
       "sha256": "9f1b93f84b0073897e39a80c0ec34eabc38e6eea80ffc734ef1e5560484b1c85",
       "sharing": "open",
       "history": [
@@ -173,7 +173,7 @@
         "network"
       ],
       "source": "dayshirube/packs/packs/team-ops",
-      "ref": "0abeffccf68d6bba1c71a59d797270d3b47f2ef2",
+      "ref": "3d2a39c3908ebbb85d6cd5c2551d08145f26986f",
       "sha256": "3b94891b772717611f4452f887abb30434ea4a819e26a6459ba9b91f3f11cc1b",
       "sharing": "open",
       "history": [
