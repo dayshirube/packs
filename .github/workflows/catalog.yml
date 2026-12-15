@@ -38,10 +38,11 @@ jobs:
       contents: write
     steps:
       - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }   # each pack's ref is the last commit that changed it (tools/catalog.py pack_ref)
       - uses: actions/setup-python@v5
         with: { python-version: "3.12" }
       - run: pip install pyyaml
-      # ref は今のコミット（パックの中身はこのコミットのもの。一覧だけを直すコミットではパックは変わらない）
+      # ref はパックごとに、そのフォルダを最後に変えたコミット。パック・取り下げ・開発者ページが変わらなければ一覧も変わらず、署名し直さなくてよい
       - run: python3 tools/catalog.py build --ref "${GITHUB_SHA}"
       - name: 変わっていればコミット
         run: |

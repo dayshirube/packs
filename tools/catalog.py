@@ -1,7 +1,7 @@
 """DayShirube の公式の置き場: パックの検査と、一覧（catalog.json）の作成。
 
   python3 tools/catalog.py validate              packs/*/ と developers/*.json を検査する（PR ごとに CI が走らせる）
-  python3 tools/catalog.py build [--ref <commit>] catalog.json を作り直す（main に入ったら CI が走らせる）
+  python3 tools/catalog.py build [--ref <commit>] catalog.json を作り直す（main に入ったら CI が走らせる。中身が変わったときだけ serial を1つ上げる）
   python3 tools/catalog.py sign --key <秘密鍵>     catalog.json の署名 catalog.json.sig を作る（一覧が変わったら管理者が手元で）
   python3 tools/catalog.py verify                 catalog.json.sig が今の catalog.json に合うか確かめる
 
@@ -625,6 +625,24 @@ def validate() -> int:
     return 1 if bad else 0
 
 
+def pack_ref(d: Path, fallback: str = "") -> str:
+    """The last commit that changed this pack, so other commits (docs, other packs) leave its entry alone."""
+    try:
+        return _git("log", "-1", "--format=%H", "--", str(d.relative_to(ROOT))).strip() or fallback
+    except (subprocess.CalledProcessError, OSError):
+        return fallback
+
+
+def with_serial(new: dict, old: dict | None) -> dict | None:
+    """Number the catalog: the app refuses a signed catalog older than one it has seen (no rollback to before a revocation).
+    None when nothing but the number would change (nothing to rebuild or sign)."""
+    old = old if isinstance(old, dict) else {}
+    prev = old.get("serial") if isinstance(old.get("serial"), int) else 0
+    if {k: v for k, v in old.items() if k != "serial"} == new and prev:
+        return None
+    return {"serial": prev + 1, **new}
+
+
 def build(ref: str = "") -> dict:
     out = {"name": "DayShirube 公式の置き場", "repo": f"https://github.com/{REPO}", "packs": []}
     for d in sorted(p for p in PACKS.iterdir() if p.is_dir()):
@@ -636,7 +654,7 @@ def build(ref: str = "") -> dict:
         out["packs"].append({
             "id": d.name, "name": str(m["name"]), "description": str(m["description"]), "version": str(m["version"]),
             "author": str(m.get("author") or ""), **({"author_id": m["author_id"]} if m.get("author_id") else {}), "permissions": [str(x) for x in m.get("permissions") or []],
-            "source": f"{REPO}/packs/{d.name}", "ref": ref, "sha256": tree_hash(d),
+            "source": f"{REPO}/packs/{d.name}", "ref": pack_ref(d, ref), "sha256": tree_hash(d),
             **({"kind": m["kind"]} if m.get("kind") in KINDS else {}),
             **({"based_on": based_on(m)} if m.get("based_on") else {}),
             "sharing": sharing(m), "history": history(d),
@@ -698,8 +716,16 @@ def main(argv: list[str]) -> int:
         return validate()
     if argv[:1] == ["build"]:
         ref = argv[argv.index("--ref") + 1] if "--ref" in argv else ""
-        (ROOT / "catalog.json").write_text(json.dumps(build(ref), ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-        print("catalog.json を作りました")
+        try:
+            prev = json.loads(CATALOG.read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            prev = None
+        out = with_serial(build(ref), prev)
+        if out is None:
+            print("catalog.json は変わりません")
+            return 0
+        CATALOG.write_text(json.dumps(out, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+        print(f"catalog.json を作りました（serial {out['serial']}）")
         return 0
     if argv[:1] == ["sign"] and "--key" in argv:
         return sign(Path(argv[argv.index("--key") + 1]).expanduser())
