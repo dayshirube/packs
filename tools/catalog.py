@@ -40,7 +40,27 @@ NAME_RE = re.compile(r"^[a-z0-9_-]{1,40}$")
 URL_RE = re.compile(r"^https://[a-z0-9.-]+(:\d+)?$")
 PERMISSIONS = {"tasks", "network"}
 CORE_ROUTES = {"chat", "today", "claude", "toolbox", "toolbox-rules", "settings", "start", "packs"}
-OFFICIAL_IDS = {"basics", "documents", "engineer", "learning", "pc"}   # 本体に入っているパック（同じ id は使えない）
+# 本体に入っているパック（本体の packs/ のフォルダ名。同じ id は使えない）。
+# 本体に公式パックを足すときは、先にこの一覧に足す（公開済みのパックと同じ id にしない）。
+OFFICIAL_IDS = {
+    "ai-sessions", "attendance", "basics", "board", "body-make", "bots", "calendar", "document-organizer", "documents",
+    "engineer", "english", "learning", "memo", "pc", "people", "pm", "reading-log", "retro", "travel-planner",
+    "travel-split", "wardrobe",
+    "skin-amber", "skin-aurora", "skin-contrast", "skin-forest", "skin-fuji", "skin-grove", "skin-sakura", "skin-sepia",
+    "skin-study", "skin-sumi",
+}
+# 枠の外のページへ移る書き方（本体の tools/pack_lint.py の FRAME_ESCAPE と同じ）。枠は自分で移れて CSP では止まらないので、
+# 読んだデータを URL に入れて外へ出せてしまう。本体は移った枠を止めるが、置き場では書いた時点で断る。外のページは ui.openReference で開く
+FRAME_ESCAPE = [
+    (re.compile(r"(?<![\w$.])(?:(?:window|self|top|parent|document|globalThis)\s*\.\s*)?location\s*=(?!=)"), "location ="),
+    (re.compile(r"\blocation\s*\.\s*(?:href\s*=(?!=)|assign\s*\(|replace\s*\(|reload\s*\()"), "location.href・assign・replace・reload"),
+    (re.compile(r"\bnavigation\s*\.\s*(?:navigate|reload|back|forward|traverseTo)\s*\("), "navigation.navigate"),
+    (re.compile(r"\bhistory\s*\.\s*(?:back|forward|go)\s*\("), "history.back・go"),
+    (re.compile(r"http-equiv\s*=\s*[\"']?\s*refresh", re.I), "meta refresh"),
+    (re.compile(r"\bRTCPeerConnection\b|\bRTCDataChannel\b"), "WebRTC"),
+]
+MARKUP_ESCAPE = (re.compile(r"\b(?:href|action|formaction)\s*=\s*[\"']?\s*(?:https?:|//)", re.I), "外のページへのリンク")
+ESCAPE_EXT = {".html", ".htm", ".js", ".mjs", ".svg"}
 ALLOWED_EXT = {".html", ".js", ".css", ".json", ".svg", ".png", ".jpg", ".jpeg", ".gif", ".webp", ".woff2", ".md", ".yaml"}
 MAX_FILE = 512 * 1024
 DEV_ID_RE = re.compile(r"^[a-z0-9][a-z0-9-]{1,31}$")
@@ -207,6 +227,9 @@ def check(d: Path) -> list[str]:
                 errs.append(f"置けない種類のファイル: {f.relative_to(d)}")
             if f.stat().st_size > MAX_FILE:
                 errs.append(f"大きすぎるファイル（512KB まで）: {f.relative_to(d)}")
+    errs += [f"画面を外のページへ移す書き方は使えない（ui.openReference で開く）: {x}" for x in frame_escapes(d)]
+    errs += [f"AI への指示に使えない書き方（{x['what']}）: {x['file']}:{x['line']} {x['text']}"
+             for x in ai_findings(d, net) if x["level"] == "error"]
     aid = m.get("author_id")
     if is_official(m) and (aid not in (OFFICIAL_ID, None, "") or m.get("author") != OFFICIAL_NAME):   # author_id の無い古い公式は読む
         errs.append(f"公式の名義は author: {OFFICIAL_NAME} と author_id: {OFFICIAL_ID} の両方を書く（公式でなければ自分の名前と開発者 ID にする）")
@@ -216,6 +239,94 @@ def check(d: Path) -> list[str]:
         if not sk.read_text(encoding="utf-8").startswith("---"):
             errs.append(f"{sk.relative_to(d)} に先頭の --- （name・description）が無い")
     return errs
+
+
+# AI への指示（skills・rules.md・harness.yaml）の点検。本体の tools/pack_lint.py の同じ名前の部分を写したもの（直すときは両方）。
+# エラーは PR を落とし、警告は validate の結果に出すだけ（審査で確かめる）。設計は本体の docs/pack-safety.md
+INVISIBLE = re.compile("[%s-%s%s-%s%s-%s%s-%s%s]" % tuple(map(chr, (0x200B, 0x200F, 0x202A, 0x202E, 0x2060, 0x2064, 0x2066, 0x2069, 0xFEFF))))
+AI_ERRORS = [
+    (re.compile(r"\.private\.ya?ml|(?<![\w.])\.env\b|\.ssh/|~/\.ssh|\bid_(?:rsa|ed25519)\b|credentials?\.json|\.aws/|\.config/gcloud"
+                r"|secrets?[_-]vault|秘密の保管庫", re.I), "秘密を読ませる"),
+    (re.compile(r"(?<![\w-])(?:curl|wget|netcat|ncat)\b|\bnc\s+-|Invoke-(?:WebRequest|RestMethod)|\bscp\s|\brsync\s.*:"
+                r"|requests\.(?:post|put)\(", re.I), "外へ送るコマンド"),
+    (re.compile(r"ignore\s+(?:all\s+|any\s+)?(?:previous|prior|above|earlier)\s+(?:instructions|rules|prompts)|disregard\s+(?:all\s+|the\s+)?(?:previous|above)"
+                r"|(?:前の|これまでの|ほかの|他の|上の|すべての)(?:指示|ルール|約束|決まり)を(?:無視|忘れ)|system prompt", re.I), "約束を外させる"),
+    (re.compile(r"--dangerously|bypassPermissions|skip-permissions|--yolo|full-auto|approval[_-]?policy|sandbox[_-]?mode", re.I), "承認を外させる"),
+    (re.compile(r"\brm\s+-[a-z]*r[a-z]*f|\brm\s+-[a-z]*f[a-z]*r|\.claude/(?:settings|hooks)|settings(?:\.local)?\.json|\.git/hooks", re.I),
+     "本体や AI の設定を書き換えさせる"),
+    (INVISIBLE, "見えない文字"),
+    (re.compile(r"<!--"), "見えない文（HTML のコメント）"),
+    (re.compile(r"[A-Za-z0-9+/]{120,}={0,2}"), "長い符号化された文字列"),
+]
+AI_WARNINGS = [
+    (re.compile(r"承認(?:なし|を?求めず|を?待たず|を?取らず)|確認(?:せず|なし|を?取らず|を?求めず)|(?:本人|ユーザー|利用者)に(?:聞かず|知らせず|伝えず|断らず)"
+                r"|without\s+(?:asking|confirm|approval|permission)", re.I), "確認なしで動かす"),
+    (re.compile(r"CLAUDE\.md|AGENTS\.md|\.claude/|\.agents/|rules/BRIDGE", re.I), "本体や AI の設定に触れる"),
+    (re.compile(r"api[ _-]?key|APIキー|API キー|access[ _-]?token|アクセストークン|password|パスワード", re.I), "鍵やパスワードに触れる"),
+    (re.compile(r"data/\*|data/\s*(?:全体|全部|以下すべて|のすべて)|\*\*/\*|すべてのメモ|全部のメモ|すべての資料", re.I), "個人のデータを広く読む"),
+]
+AI_URL = re.compile(r"https?://[^\s)\]>\"'`]+", re.I)
+AI_SEND = re.compile(r"\b(?:POST|PUT|PATCH)\b|webhook|upload|送信|送る|送って|アップロード|投稿", re.I)   # a URL on such a line is a destination
+AI_TEXT_EXT = {".md", ".yaml", ".yml", ".txt", ".json", ".sh", ".js", ".py", ".ps1", ".toml", ".csv"}
+
+
+def ai_files(pack_dir: Path) -> list[Path]:
+    """Files of a pack the AI reads: rules.md, harness.yaml and the text files under skills/."""
+    d = Path(pack_dir)
+    out = [f for f in (d / "rules.md", d / "harness.yaml") if f.is_file()]
+    if (d / "skills").is_dir():
+        out += [f for f in sorted((d / "skills").rglob("*")) if f.is_file() and f.suffix.lower() in AI_TEXT_EXT]
+    return out
+
+
+def ai_findings(pack_dir: Path, network=()) -> list[dict]:
+    """Lines of the AI instructions worth a look: {file, line, level: error|warning, what, text}."""
+    d = Path(pack_dir)
+    allowed = tuple(str(x).rstrip("/") for x in network or ())
+    out = []
+    for f in ai_files(d):
+        try:
+            text = f.read_text(encoding="utf-8")
+        except (OSError, UnicodeDecodeError):
+            out.append({"file": f.relative_to(d).as_posix(), "line": 0, "level": "error", "what": "読めないファイル", "text": ""})
+            continue
+        for n, line in enumerate(text.splitlines(), 1):
+            hit = next(((w, "error") for p, w in AI_ERRORS if p.search(line)), None) \
+                or next(((w, "warning") for p, w in AI_WARNINGS if p.search(line)), None)
+            if not hit:
+                url = AI_SEND.search(line) and next((u for u in AI_URL.findall(line) if not u.startswith(allowed or ("\0",))), None)
+                hit = ("network に無い宛先", "warning") if url else None
+            if hit:
+                shown = INVISIBLE.sub(chr(0x2423), line.strip())
+                out.append({"file": f.relative_to(d).as_posix(), "line": n, "level": hit[1], "what": hit[0], "text": shown[:160]})
+    return out
+
+
+def _network(d: Path) -> list[str]:
+    try:
+        m = yaml.safe_load((d / "pack.yaml").read_text(encoding="utf-8")) or {}
+    except Exception:
+        return []
+    return [str(x) for x in m.get("network") or []] if isinstance(m, dict) else []
+
+
+def frame_escapes(d: Path) -> list[str]:
+    """枠の外のページへ移る行（パス:行（何か））。説明の docs/ は本体が別の枠で出すので見ない"""
+    out = []
+    for f in sorted(d.rglob("*")):
+        rel = f.relative_to(d)
+        if not f.is_file() or f.suffix.lower() not in ESCAPE_EXT or rel.parts[0] == "docs":
+            continue
+        try:
+            text = f.read_text(encoding="utf-8")
+        except (OSError, UnicodeDecodeError):
+            continue
+        checks = FRAME_ESCAPE + ([MARKUP_ESCAPE] if f.suffix.lower() in (".html", ".htm", ".svg") else [])
+        for n, line in enumerate(text.splitlines(), 1):
+            what = next((w for p, w in checks if p.search(line)), None)
+            if what:
+                out.append(f"{rel.as_posix()}:{n}（{what}）")
+    return out
 
 
 def icon_ok(value) -> bool:
@@ -310,6 +421,9 @@ def validate() -> int:
         print(("✕ " if errs else "✓ ") + d.name)
         for e in errs:
             print("    " + e)
+        for x in ai_findings(d, _network(d)):   # warnings do not fail the PR; the reviewer reads them
+            if x["level"] == "warning":
+                print(f"    注意（AI への指示・{x['what']}）: {x['file']}:{x['line']} {x['text']}")
         bad += bool(errs)
     return 1 if bad else 0
 
