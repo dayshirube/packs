@@ -1,0 +1,48 @@
+# パックの通報。DayShirube の「マイパック → …→ 問題を知らせる」から、パックの情報を入れた状態で開く
+# 欄の id は本体の app/js/features/pack-flag.js が URL で埋める（pack・version・sha256・source・kind・details）
+name: パックの問題を知らせる
+description: 危ない動き・不適切な内容・権利の侵害・動かないパックを、置き場の管理者に知らせます
+title: "[通報] "
+labels: ["report"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        ここに書いたことは公開されます。タスク・名前・ファイルの場所など、自分の情報は書かないでください。
+        管理者が確かめ、必要ならパックを取り下げます（取り下げると、入れた人の手元で止まります）。
+  - type: input
+    id: pack
+    attributes:
+      label: パックの id
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: 版
+  - type: input
+    id: sha256
+    attributes:
+      label: 中身のハッシュ（SHA-256）
+      description: 同じ中身をほかの出どころから入れた人も止められるように使います
+  - type: input
+    id: source
+    attributes:
+      label: 出どころ
+      description: 置き場の一覧・GitHub・ファイルのどれから入れたか
+  - type: dropdown
+    id: kind
+    attributes:
+      label: 種類
+      options:
+        - 危ない動き
+        - 不適切な内容
+        - 権利の侵害
+        - 動かない
+    validations:
+      required: true
+  - type: textarea
+    id: details
+    attributes:
+      label: 気づいたこと
+      description: どの画面・どの指示で何が起きたか

@@ -1,0 +1,5 @@
+# 禁止語・名乗れない名前の例外（本体の docs/pack-safety.md ②）。変えられるのは置き場の管理者の PR だけ（CI が止める）。
+# - target: パックの id か developers/<id>
+#   word: 通す語（ng-words.txt・reserved-names.txt に書いたとおり）
+#   reason: 通す理由
+[]

@@ -9,6 +9,7 @@
   - server.py・scripts・styles は使えない（サーバーのコードは動かさず、画面は screens の枠の中だけ）
   - permissions は tasks・network だけ。network の宛先は https
   - harness.yaml は never・protect だけ（コマンドを走らせるものは書かない）
+言葉の点検: 名前・説明・作者・版の履歴・開発者ページに tools/ng-words.txt の禁止語と tools/reserved-names.txt の名前があるとエラー（例外は tools/ng-allow.yaml）
 一覧の各パックには、取り込んだコミット（ref）と中身のハッシュ（sha256）を書く。本体はこれで改ざんを見分ける。
 開発者ページの中身は developers/<id>.json（id・name・icon・bio・links）。パックは pack.yaml の author_id でその人を指す。
 系譜（本体の tools/pack_lineage.py と同じ形。本体のパックの説明の「版の履歴」「派生」に出る）:
@@ -235,6 +236,7 @@ def check(d: Path) -> list[str]:
         errs.append(f"公式の名義は author: {OFFICIAL_NAME} と author_id: {OFFICIAL_ID} の両方を書く（公式でなければ自分の名前と開発者 ID にする）")
     if aid not in (None, "") and not (isinstance(aid, str) and DEV_ID_RE.match(aid) and (DEVELOPERS / f"{aid}.json").is_file()):
         errs.append(f"author_id（{aid}）の developers/{aid}.json が無い")
+    errs += [ng_message(x) for x in pack_ng(d, m) if x["level"] == "error"]
     for sk in (d / "skills").glob("*/SKILL.md") if (d / "skills").is_dir() else []:
         if not sk.read_text(encoding="utf-8").startswith("---"):
             errs.append(f"{sk.relative_to(d)} に先頭の --- （name・description）が無い")
@@ -329,6 +331,100 @@ def frame_escapes(d: Path) -> list[str]:
     return out
 
 
+# ---------- 言葉の点検（禁止語・名乗れない名前。本体の docs/pack-safety.md ②） ----------
+# 一覧やカードに出るもの（名前・説明・作者・版の履歴、開発者ページの name・bio）はエラー、本文（README・スキル・画面）は注意
+NG_WORDS = Path(__file__).with_name("ng-words.txt")
+RESERVED_NAMES = Path(__file__).with_name("reserved-names.txt")
+NG_ALLOW = Path(__file__).with_name("ng-allow.yaml")
+NG_TEXT_EXT = {".md", ".html", ".yaml", ".json", ".js", ".svg", ".css"}
+OFFICIAL_WORDS = re.compile(r"公式|official", re.I)
+
+
+def _norm(text: str, flat: bool) -> str:
+    """Width, case and kana folded; whitespace and invisible characters dropped when flat."""
+    import unicodedata
+    t = unicodedata.normalize("NFKC", str(text or "")).casefold()
+    t = "".join(chr(ord(c) + 0x60) if "ぁ" <= c <= "ゖ" else c for c in t)
+    t = INVISIBLE.sub("", t)
+    return re.sub(r"\s+", "" if flat else " ", t)
+
+
+def _terms(f: Path) -> list[tuple[str, re.Pattern | str, list[str]]]:
+    """(word as written, matcher, excluded longer words). ASCII words match whole words, others match anywhere."""
+    out = []
+    for line in f.read_text(encoding="utf-8").splitlines() if f.is_file() else []:
+        line = "" if line.lstrip().startswith("#") else line.strip()
+        if not line:
+            continue
+        word, _, rest = (x.strip() for x in line.partition("|"))
+        excl = [_norm(x, True) for x in rest.split(",") if x.strip()]
+        out.append((word, re.compile(rf"(?<![a-z0-9]){re.escape(_norm(word, False))}(?![a-z0-9])") if word.isascii() else _norm(word, True), excl))
+    return out
+
+
+def _hits(text: str, terms) -> list[str]:
+    flat, spaced = _norm(text, True), _norm(text, False)
+    found = []
+    for word, m, excl in terms:
+        if isinstance(m, str):
+            t = flat
+            for x in excl:
+                t = t.replace(x, " ")
+            if m in t:
+                found.append(word)
+        elif m.search(spaced):
+            found.append(word)
+    return found
+
+
+def _allowed(target: str) -> set[str]:
+    try:
+        items = yaml.safe_load(NG_ALLOW.read_text(encoding="utf-8")) if NG_ALLOW.is_file() else []
+    except yaml.YAMLError:
+        return set()
+    return {str(x.get("word")) for x in items or [] if isinstance(x, dict) and str(x.get("target")) == target and x.get("reason")}
+
+
+def ng_findings(fields: dict, target: str, d: Path | None = None, official: bool = False) -> list[dict]:
+    """Inappropriate words and borrowed names. fields: what the catalog and cards show ({label: text});
+    d: the pack folder whose other text is only a warning. Returns {level, where, word}."""
+    words, names, allow = _terms(NG_WORDS), _terms(RESERVED_NAMES), _allowed(target)
+    out = []
+    for label, text in fields.items():
+        out += [{"level": "error", "where": label, "word": w} for w in _hits(text, words) if w not in allow]
+        if label in ("author", "name（開発者）") and not official:
+            out += [{"level": "error", "where": label, "word": w, "name": True} for w in _hits(text, names) if w not in allow]
+    shown = {x["word"] for x in out}   # pack.yaml lines repeat the fields above
+    if d is not None:
+        for f in sorted(x for x in d.rglob("*") if x.is_file() and x.suffix.lower() in NG_TEXT_EXT and x.name != "CHANGELOG.md"):
+            try:
+                lines = f.read_text(encoding="utf-8").splitlines()
+            except (OSError, UnicodeDecodeError):
+                continue
+            for i, line in enumerate(lines, 1):
+                out += [{"level": "warning", "where": f"{f.relative_to(d)}:{i}", "word": w} for w in _hits(line, words)
+                        if w not in allow and not (f.name == "pack.yaml" and w in shown)]
+    return out
+
+
+def ng_message(x: dict) -> str:
+    if x.get("official"):
+        return f"{x['where']} に「公式」「official」は使えない（公式のパックは置き場の管理者が出す）"
+    if x.get("name"):
+        return f"{x['where']} に、ほかの会社・団体の名前（{x['word']}）は使えない（頼まれて使うときは管理者が ng-allow.yaml で通す）"
+    return f"{x['where']} に使えない言葉（{x['word']}）がある（誤りなら管理者が ng-allow.yaml で通す）"
+
+
+def pack_ng(d: Path, m: dict) -> list[dict]:
+    fields = {k: str(m.get(k) or "") for k in ("name", "description", "author")}
+    for h in history(d):
+        fields[f"CHANGELOG.md の {h.get('version')}"] = " ".join(h.get("notes") or [])
+    out = ng_findings(fields, d.name, d, is_official(m))
+    if not is_official(m) and OFFICIAL_WORDS.search(str(m.get("name") or "")) and "公式" not in _allowed(d.name):
+        out.append({"level": "error", "where": "name", "word": "公式", "official": True})
+    return out
+
+
 def icon_ok(value) -> bool:
     """正方形の PNG（64px か 128px）の data URL"""
     head = "data:image/png;base64,"
@@ -361,6 +457,9 @@ def check_developer(f: Path) -> list[str]:
         errs.append("name は1〜60文字")
     if d.get("icon") and not icon_ok(d["icon"]):
         errs.append("icon は 128px か 64px の正方形 PNG の data URL（設定の「置き場用にコピー」の値）")
+    if isinstance(name, str) and isinstance(d.get("bio", ""), str):
+        errs += [ng_message(x) for x in ng_findings({"name（開発者）": name, "bio": d.get("bio", "")}, f"developers/{f.stem}",
+                                                    official=f.stem == OFFICIAL_ID)]
     if not isinstance(d.get("bio", ""), str) or len(d.get("bio", "")) > 160:
         errs.append("bio は160文字まで")
     links = d.get("links") or []
@@ -388,7 +487,11 @@ def official_gate() -> list[str]:
     if os.environ.get("OFFICIAL_OK", "true") == "true" or not base:
         return []
     errs = []
-    changed = [x for x in _git("diff", "--name-only", base, "HEAD", "--", "packs", "developers").splitlines() if x]
+    changed = [x for x in _git("diff", "--name-only", base, "HEAD", "--", "packs", "developers", "revoked.yaml", "tools/ng-allow.yaml").splitlines() if x]
+    if "tools/ng-allow.yaml" in changed:
+        errs.append("tools/ng-allow.yaml（禁止語の例外）は置き場の管理者だけが変えられる。誤って引っかかったときは PR に書く")
+    if "revoked.yaml" in changed:
+        errs.append("revoked.yaml（取り下げ）は置き場の管理者だけが変えられる。問題のあるパックは通報（issue）で知らせる")
     if f"developers/{OFFICIAL_ID}.json" in changed:
         errs.append(f"developers/{OFFICIAL_ID}.json は置き場の管理者だけが変えられる")
     for pid in sorted({x.split("/")[1] for x in changed if x.startswith("packs/") and x.count("/") >= 2}):
@@ -403,6 +506,88 @@ def official_gate() -> list[str]:
     return errs
 
 
+# ---------- 取り下げ（revoked.yaml → catalog.json の revoked。本体の docs/pack-safety.md ③） ----------
+# 本体は署名を確かめた一覧の revoked を読み、当たるパックを手元で止める（stop）か知らせる（warn）。形は本体の tools/pack_revoke.py と同じ
+REVOKED = ROOT / "revoked.yaml"
+REVOKE_ACTIONS = ("stop", "warn")
+REVOKE_REASONS = ("data-exfiltration", "malicious-instruction", "inappropriate", "license", "author-request")
+SHA_RE = re.compile(r"^[0-9a-f]{64}$")
+DATE_RE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
+
+
+def revoked_entries() -> list:
+    if not REVOKED.is_file():
+        return []
+    data = yaml.safe_load(REVOKED.read_text(encoding="utf-8"))
+    return data if isinstance(data, list) else [data]
+
+
+def check_revoked(entries: list | None = None) -> list[str]:
+    errs = []
+    try:
+        entries = revoked_entries() if entries is None else entries
+    except yaml.YAMLError as ex:
+        return [f"revoked.yaml を読めない: {ex}"]
+    for i, e in enumerate(entries, 1):
+        where = f"revoked.yaml の {i} 件目"
+        if not isinstance(e, dict):
+            errs.append(f"{where}: id・versions か sha256・action・reason・date を書く")
+            continue
+        if not ID_RE.match(str(e.get("id") or "")):
+            errs.append(f"{where}: id が不正")
+        versions, hashes = e.get("versions"), e.get("sha256") or []
+        if versions not in (None, "*") and not (isinstance(versions, list) and all(VER_RE.match(str(v)) for v in versions)):
+            errs.append(f"{where}: versions は版の並びか \"*\"（すべての版）")
+        if not (isinstance(hashes, list) and all(SHA_RE.match(str(h)) for h in hashes)):
+            errs.append(f"{where}: sha256 は中身のハッシュ（64 文字の16進）の並び")
+        if not versions and not hashes:
+            errs.append(f"{where}: versions か sha256 のどちらかが要る")
+        if e.get("action") not in REVOKE_ACTIONS:
+            errs.append(f"{where}: action は stop（止める）か warn（知らせる）")
+        if e.get("reason") not in REVOKE_REASONS:
+            errs.append(f"{where}: reason は {'・'.join(REVOKE_REASONS)} のどれか")
+        if not isinstance(e.get("note", ""), str) or len(e.get("note", "")) > 200:
+            errs.append(f"{where}: note は 200 字までの一言")
+        if not DATE_RE.match(str(e.get("date") or "")):
+            errs.append(f"{where}: date は YYYY-MM-DD")
+    return errs
+
+
+def revoked_catalog() -> list[dict]:
+    out = []
+    for e in revoked_entries():
+        out.append({"id": str(e["id"]), "versions": "*" if e.get("versions") == "*" else [str(v) for v in e.get("versions") or []],
+                    "sha256": [str(h) for h in e.get("sha256") or []], "action": e["action"], "reason": e["reason"],
+                    "note": str(e.get("note") or ""), "date": str(e["date"])})
+    return out
+
+
+def revoke(argv: list[str]) -> int:
+    """python3 tools/catalog.py revoke <id> [--versions 1.0.0,1.0.1|*] [--sha256 <hash>] [--action stop|warn] --reason <理由> [--note <一言>]
+    revoked.yaml に1件足す。版もハッシュも書かず packs/<id>/ があるときは、そのハッシュを入れる"""
+    import datetime
+    if not argv or argv[0].startswith("-"):
+        print(revoke.__doc__)
+        return 1
+    opt = lambda k, d="": argv[argv.index(k) + 1] if k in argv and argv.index(k) + 1 < len(argv) else d
+    pid, versions = argv[0], opt("--versions")
+    entry = {"id": pid, "versions": "*" if versions == "*" else [v for v in versions.split(",") if v],
+             "sha256": [opt("--sha256")] if opt("--sha256") else [], "action": opt("--action", "stop"),
+             "reason": opt("--reason"), "note": opt("--note"), "date": datetime.date.today().isoformat()}
+    if not entry["versions"] and not entry["sha256"] and (PACKS / pid).is_dir():
+        entry["sha256"] = [tree_hash(PACKS / pid)]
+    entries = revoked_entries() + [{k: v for k, v in entry.items() if v not in ("", [])}]
+    errs = check_revoked(entries)
+    for e in errs:
+        print("✕ " + e)
+    if errs:
+        return 1
+    REVOKED.write_text("# 取り下げたパック（本体の docs/pack-safety.md ③）。CI が catalog.json の revoked に写し、署名した一覧で手元に届く\n"
+                       + yaml.safe_dump(entries, allow_unicode=True, sort_keys=False), encoding="utf-8")
+    print(f"revoked.yaml に {pid} を足しました。コミットして push し、CI が作り直した catalog.json に署名してください")
+    return 0
+
+
 def validate() -> int:
     bad = 0
     gate = official_gate()
@@ -410,6 +595,11 @@ def validate() -> int:
     for e in gate:
         print("    " + e)
     bad += bool(gate)
+    rev = check_revoked()
+    print(("✕ " if rev else "✓ ") + "revoked.yaml")
+    for e in rev:
+        print("    " + e)
+    bad += bool(rev)
     for f in developer_files():
         errs = check_developer(f)
         print(("✕ " if errs else "✓ ") + "developers/" + f.name)
@@ -421,6 +611,13 @@ def validate() -> int:
         print(("✕ " if errs else "✓ ") + d.name)
         for e in errs:
             print("    " + e)
+        try:
+            m = yaml.safe_load((d / "pack.yaml").read_text(encoding="utf-8")) or {}
+        except Exception:
+            m = {}
+        for x in pack_ng(d, m if isinstance(m, dict) else {}):
+            if x["level"] == "warning":
+                print(f"    注意（言葉）: {x['where']} に「{x['word']}」")
         for x in ai_findings(d, _network(d)):   # warnings do not fail the PR; the reviewer reads them
             if x["level"] == "warning":
                 print(f"    注意（AI への指示・{x['what']}）: {x['file']}:{x['line']} {x['text']}")
@@ -447,6 +644,8 @@ def build(ref: str = "") -> dict:
     devs = [json.loads(f.read_text(encoding="utf-8")) for f in developer_files() if not check_developer(f)]
     if devs:
         out["developers"] = [{k: d[k] for k in ("id", "name", "icon", "bio", "links") if d.get(k)} for d in devs]
+    if not check_revoked() and revoked_entries():
+        out["revoked"] = revoked_catalog()
     return out
 
 
@@ -504,6 +703,8 @@ def main(argv: list[str]) -> int:
         return 0
     if argv[:1] == ["sign"] and "--key" in argv:
         return sign(Path(argv[argv.index("--key") + 1]).expanduser())
+    if argv[:1] == ["revoke"]:
+        return revoke(argv[1:])
     if argv[:1] == ["verify"]:
         ok = verify_sig()
         print("署名は今の catalog.json に合っています" if ok else "署名が catalog.json に合いません（sign で作り直してください）")

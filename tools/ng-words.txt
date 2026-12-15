@@ -1,0 +1,53 @@
+# 置き場の禁止語（本体の docs/pack-safety.md ②）。tools/catalog.py の ng_findings が読む。
+# 1行に1語。「語 | 除外1, 除外2」と書くと、その語を含む別の言葉（除外）では引っかからない。
+# 英字だけの語は単語の区切りで、ほかは部分一致で照らす（全角・半角、ひらがな・カタカナ、大文字・小文字、空白はそろえてから比べる）。
+# 名前・説明・作者・版の履歴（一覧やカードに出るもの）と、開発者ページの name・bio に入るとエラー、README・スキルなどの本文は注意。
+# 言葉は合っていても誤って引っかかるときは、管理者が tools/ng-allow.yaml で通す。語を足すときは、ふつうの言葉に含まれないか確かめる。
+
+# --- 差別・侮辱 ---
+キチガイ
+気違い
+基地外
+ガイジ | ガイジン
+池沼
+知恵遅れ
+土人 | 土人形
+支那人
+シナ人
+チョン公
+黒んぼ
+穢多
+ニガー
+売女
+淫売
+死ね | 死ねない, 死ねば, 死ねる
+ぶっ殺
+殺すぞ
+nigger
+nigga
+faggot
+fag
+retard
+retarded
+tranny
+kike
+spic
+chink
+wetback
+whore
+slut
+
+# --- 卑わい ---
+まんこ | たまんこ, ロマンコ
+ちんぽ
+児童ポルノ
+fuck
+fucking
+fucker
+motherfucker
+shit
+bitch
+cunt
+asshole
+porn
+pornhub

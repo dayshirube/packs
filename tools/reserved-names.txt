@@ -1,0 +1,14 @@
+# 名乗れない名前（本体の docs/pack-safety.md ②）。tools/catalog.py の ng_findings が読む。
+# パックの author と、開発者ページの name に含まれるとエラー（公式の名義 DayShirube は別に author_id で確かめる）。
+# 本人や団体から頼まれて使うときは、管理者が tools/ng-allow.yaml で通す。
+Anthropic
+Claude
+OpenAI
+ChatGPT
+Codex
+Google
+Gemini
+Apple
+Microsoft
+Copilot
+GitHub

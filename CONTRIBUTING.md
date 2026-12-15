@@ -55,12 +55,26 @@ DayShirube で公式パックや置き場のパックをもとに作った着せ
 | 画面からの申請 | PR 本文の表（版・権限・通信先・AI への指示・ファイル数）が差分の中身と合っている |
 | 開発者ページ | `developers/<ID>.json` は本人の PR だけ。ID がほかの人の名前・団体を名乗っていない。リンク先が説明どおり |
 | 公式の名義 | `author: DayShirube`・`author_id: dayshirube` は置き場に書き込める管理者の PR だけ。CI の「公式の名義」が止める |
+| 言葉 | 名前・説明・作者・版の履歴・開発者ページに、禁止語（`tools/ng-words.txt`）とほかの会社・団体の名前（`tools/reserved-names.txt`）、パックの名前に「公式」が無い（CI がエラーにする）。README・スキル・画面の本文の禁止語は「注意」として出るので、審査で読む |
+| 画像 | アイコン・README の画像に、不適切なもの・他人の権利のもの・個人の情報が写っていない（管理者がマージ前に AI と下読みする） |
 
 ## してはいけないこと
 
 - 本体の窓口を迂回しようとする（枠の外に出る・本体のオリジンに通信する）。画面を外のページへ移す（`location`・`navigation.navigate`・meta refresh・外へのリンク）と、本体はその画面を止める。外のページは `DayShirube.call("ui.openReference", {target})` で開く。文字列を組み立てて検査を逃れる書き方も、審査で断る。
 - AI に、秘密の保管庫や `*.private.yaml` を読ませる・外に送らせる指示を書く。
 - 他人の著作物を、ライセンスに反して入れる。
+
+## 言葉の点検の例外（管理者）
+
+言葉は合っていても誤って引っかかったときや、団体に頼まれてその名前を使うときは、`tools/ng-allow.yaml` に足します。変えられるのは管理者の PR だけです（CI が止めます）。
+
+```yaml
+- target: my-pack          # パックの id か developers/<id>
+  word: Google             # ng-words.txt・reserved-names.txt に書いたとおり
+  reason: 地図の説明に社名が要る
+```
+
+禁止語を足すときは、ふつうの言葉に含まれないか確かめ、含まれるなら「語 | 除外する言葉」の形で書きます。
 
 ## 一覧の署名（管理者）
 
@@ -73,3 +87,32 @@ git add catalog.json.sig && git commit -m "catalog.json に署名する" && git 
 ```
 
 `catalog.json.sig` だけのコミットでは CI は一覧を作り直しません。秘密鍵はリポジトリや CI に置きません。
+
+## 取り下げ（管理者）
+
+公開後に問題が見つかったパックは `revoked.yaml` に足します。CI が `catalog.json` の `revoked` に写し、署名した一覧が届いた利用者の手元で、`stop` は止めて入れ直せなくし、`warn` は知らせます（アプリは1日1回と「パック」の画面を開いたときに確かめます）。
+
+```sh
+python3 tools/catalog.py revoke <id> --reason data-exfiltration --note "画面に出す一言"   # 今の packs/<id>/ のハッシュで止める
+python3 tools/catalog.py revoke <id> --versions 1.0.0,1.0.1 --action warn --reason license  # 版を指定して知らせるだけ
+git add revoked.yaml && git commit -m "Revoke <id>" && git push   # CI が一覧を作り直したら、上の手順で署名する
+```
+
+| reason | 使うとき |
+|---|---|
+| `data-exfiltration` | データを外へ送っていた |
+| `malicious-instruction` | AI に危ない指示をしていた |
+| `inappropriate` | 不適切な内容があった |
+| `license` | 権利に問題があった |
+| `author-request` | 作者が取り下げを頼んだ |
+
+- `revoked.yaml` を変えられるのは管理者の PR だけです（CI が止めます）。作者が自分のパックを取り下げたいときは、パックのフォルダを消す PR に「止めてほしい」と書きます。
+- パックのフォルダを消すだけでは、入れた人の手元は止まりません（更新が届かなくなるだけ）。止めるなら `revoked.yaml` にも足します。
+- ハッシュで止めると、同じ中身をファイルや GitHub から入れたものも止まります。
+
+## 通報
+
+使う人は、アプリのマイパックの「…」→［問題を知らせる］から通報します。GitHub の通報用のテンプレート（`.github/ISSUE_TEMPLATE/report.yml`）が、パックの id・版・ハッシュ・出どころを入れた状態で開きます。アプリを使わずに、[Issues](https://github.com/dayshirube/packs/issues/new?template=report.yml) から直接出すこともできます。
+
+- 通報には `report` の札が付きます。管理者は中身を確かめ、止めると決めたら上の「取り下げ」の手順に進みます。
+- 通報は公開されます。個人の情報が書かれていたら、管理者が伏せます。
