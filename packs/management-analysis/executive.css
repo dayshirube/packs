@@ -1,0 +1,76 @@
+.exec{container-type:inline-size;font-size:calc(14px * var(--fs,1));color:var(--ink);font-variant-numeric:tabular-nums}
+.exec,.ex-results,.exec section{display:grid;gap:16px;grid-template-columns:minmax(0,1fr)}
+.exec .ex-title,.ex-legend,.ex-metrics,.exec label{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.exec>.ex-title strong{font-size:1.45em;margin-right:16px}
+.exec strong{font-size:1.1em}
+.exec small{color:var(--ink-2);font-size:.87em;line-height:1.6}
+.exec section{border:1px solid var(--line);border-radius:16px;padding:18px;background:var(--surface);align-content:start;overflow-wrap:anywhere}
+.exec .ex-head{background:linear-gradient(115deg,var(--accent-soft),var(--surface));border-color:color-mix(in srgb,var(--accent) 30%,var(--line))}
+.ex-grid,.ex-pair,.ex-chart{display:grid;gap:14px;grid-template-columns:repeat(2,minmax(0,1fr))}
+.ex-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+.ex-head .ex-grid,.ex-plan .ex-grid{grid-template-columns:repeat(5,minmax(0,1fr))}
+.ex-grid b{display:block;font-size:1.22em;margin-top:4px}
+.ex-head b{font-size:1.55em}
+.exec .positive{color:var(--good,#148267)}
+.exec .negative{color:var(--critical)}
+.ex-project strong:before,.ex-legend span:before{content:"";display:inline-block;background:var(--c,var(--accent));border-radius:3px;width:10px;height:10px;margin-right:7px}
+.exec .c0{--c:var(--accent)}.exec .c1{--c:#138979}.exec .c2{--c:#c96f1a}.exec .c3{--c:#8b5cc7}
+.exec .c4{--c:#c2437a}.exec .c5{--c:#4f7f1f}.exec .c6{--c:#1b86ad}.exec .c7{--c:#7b6b57}
+.ex-legend{justify-content:start;gap:16px;font-size:.93em}
+.ex-legend small{margin-left:auto}
+.ex-metrics{background:var(--surface-2);border-radius:10px;gap:2px;padding:3px}
+.ex-metrics button,.ex-chart button{font:inherit;font-size:.9em;background:transparent;border:0;color:var(--ink-2);border-radius:8px;cursor:pointer;padding:6px 10px}
+.ex-metrics button[aria-pressed=true]{background:var(--accent);color:white}
+.ex-chart{grid-template-columns:repeat(6,minmax(0,1fr));gap:3px}
+.ex-chart button{padding:10px 1px;display:grid;gap:4px;text-align:center;overflow-wrap:anywhere}
+.ex-chart button[aria-pressed=true],.ex-chart button:hover,.ex-metrics button:hover{background:var(--accent-soft);color:var(--ink)}
+.ex-bars{height:127px;position:relative;background:repeating-linear-gradient(to top,var(--line) 0 1px,transparent 1px 25%)}
+.ex-bars{display:flex;justify-content:center;gap:3px;padding:0 6px}
+.ex-bars div{flex:0 1 32px;position:relative;height:100%}
+.ex-bars i{position:absolute;inset:auto 0 0;background:var(--c);border-radius:4px 4px 0 0}
+.signed i{bottom:50%}
+.signed i.minus{bottom:auto;top:50%;border-radius:0 0 4px 4px}
+.ex-chart span{color:color-mix(in srgb,var(--c,var(--ink-2)) 78%,var(--ink))}
+.ex-track{height:6px;background:var(--surface-2);border-radius:6px;overflow:hidden}
+.ex-track i{display:block;height:100%;background:var(--accent)}
+.exec p{margin:0}
+.exec output{font-weight:bold;color:var(--accent)}
+.exec input[type=range]{accent-color:var(--accent);flex:1;min-width:130px}
+@container (max-width:850px){
+.ex-pair{grid-template-columns:minmax(0,1fr)}
+.ex-head .ex-grid,.ex-plan .ex-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+.ex-head b{font-size:1.3em}
+}
+@container (max-width:560px){
+.exec section{padding:12px;gap:12px}
+.exec .ex-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+.ex-chart{grid-template-columns:repeat(3,minmax(0,1fr))}
+.ex-bars{height:74px}
+.ex-legend small{margin-left:0}
+.ex-metrics button{padding:6px}
+}
+
+#managementViews{padding:16px 0;display:flex;gap:8px}
+#managementViews[hidden]{display:none}
+#managementViews a{padding:8px 14px;border-radius:10px;color:var(--ink);text-decoration:none}
+#managementViews [aria-current]{background:var(--accent-soft);color:var(--accent);font-weight:700}
+.ex-plan{display:grid;gap:14px;min-width:0;padding-bottom:24px}
+.exec .cc-neg{color:var(--critical)}
+.exec .cc-pos{color:var(--good)}
+.exec .cc-scroll{max-width:100%;overflow:auto}
+.exec .ds-switch{justify-content:start}
+.exec .cc-steppers { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px 16px; }
+.exec .cc-steppers > div > div { font-size: calc(12px * var(--fs, 1)); color: var(--ink-2); font-weight: 600; margin-bottom: 4px; }
+.exec .cc-opts { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; margin-top: 12px; }
+.exec .cc-biz-need { margin:12px 0 0; font-size:calc(14px * var(--fs,1)) }
+.exec .cc-biz-need b { font-size:calc(18px * var(--fs,1)); color:var(--accent) }
+.exec .cc-biz-need .ds-muted { margin-left:8px; font-size:calc(12.5px * var(--fs,1)) }
+
+.exec .cc-biz-kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(135px,100%),1fr))}
+.exec .cc-sub{min-width:0}
+.exec .cc-sub summary{cursor:pointer}
+.exec .ds-card .ds-h{flex-wrap:wrap}
+.exec>.ex-title{position:relative;z-index:2}
+#execMonth .ds-pick{position:static}
+#execMonth .ds-pick-menu{left:auto;right:0;width:min(268px,86vw)}
+#execMonth .ds-month-grid{width:100%}
