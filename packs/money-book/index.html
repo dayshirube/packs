@@ -1,0 +1,412 @@
+<!doctype html>
+<html lang="ja">
+<meta charset="utf-8">
+<link rel="stylesheet" href="/pack-ui.css">
+<link rel="stylesheet" href="analysis.css">
+<link rel="stylesheet" href="category-stack.css">
+<script src="/pack-sdk.js"></script>
+<script src="/pack-ui.js"></script>
+<style>
+  .entry { display: grid; gap: 12px; container-type: inline-size; }
+  .entry-top { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+  .entry-main { display: grid; grid-template-columns: minmax(140px, 200px) minmax(0, 1fr); gap: 10px; align-items: center; }
+  .entry-picks { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+  .entry-sub { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 10px; align-items: center; }
+  .days { display: inline-flex; gap: 4px; align-items: center; }
+  .days .ds-input { padding: 6px 10px; font-size: calc(13px * var(--fs, 1)); width: 140px; }
+  .arrow { color: var(--ink-3); }
+  .editing-note { font-size: calc(12px * var(--fs, 1)); color: var(--accent); font-weight: 600; }
+  .settings { position: fixed; inset: 0; z-index: 80; background: rgba(10, 10, 10, .3); backdrop-filter: blur(4px); display: grid; place-items: center; }
+  .settings > div { width: min(760px, calc(100vw - 32px)); max-height: calc(100vh - 40px); overflow: auto; background: var(--surface); border-radius: 22px; padding: 22px; box-shadow: var(--shadow-lg); display: grid; gap: 14px; }
+  .settings h3 { margin: 0; font-size: calc(16px * var(--fs, 1)); }
+  .settings .cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; }
+  .settings label { display: grid; gap: 6px; font-size: calc(12px * var(--fs, 1)); font-weight: 600; color: var(--ink-2); }
+  .settings textarea { min-height: 150px; resize: vertical; font-size: calc(13px * var(--fs, 1)); line-height: 1.6; }
+  .acc { display: flex; justify-content: space-between; font-size: calc(13px * var(--fs, 1)); margin: 5px 0; }
+  .today-left { font-size: calc(12px * var(--fs, 1)); color: var(--ink-2); margin-top: 6px; }
+  .today-left b { color: var(--ink); }
+  .entry-tools, .template-list, .saved-actions { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+  .entry-tools { border-top: 1px solid var(--line); padding-top: 8px; }
+  .template-list strong { font-size: calc(12px * var(--fs, 1)); color: var(--ink-2); margin-right: 4px; }
+  .repeat-row { display: flex; align-items: center; gap: 12px; padding: 9px 0; border-top: 1px solid var(--line); }
+  .repeat-row:first-child { border: 0; }
+  .repeat-title { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+  .repeat-title strong, .repeat-title small { display: block; }
+  .repeat-title small { color: var(--ink-2); font-size: calc(12px * var(--fs, 1)); }
+  .repeat-row .ds-btn { flex-shrink: 0; }
+  .entry-dialog { width: min(390px, calc(100% - 28px)); padding: 20px; border: 1px solid var(--line); border-radius: var(--r); background: var(--surface); color: var(--ink); }
+  .entry-dialog::backdrop { background: rgba(10,10,10,.3); }
+  .entry-dialog h2 { margin: 0; font-size: calc(17px * var(--fs, 1)); }
+  .entry-dialog label { display: grid; gap: 4px; margin: 12px 0; font-weight: 600; }
+  .entry-dialog p { font-size: calc(13px * var(--fs, 1)); color: var(--ink-2); }
+  #savedError:empty { display: none; }
+  .saved-actions { justify-content: flex-end; }
+  @container (max-width: 540px) {
+    .entry-sub, .entry-main { grid-template-columns: minmax(0, 1fr); }
+    .entry-sub > div:last-child { justify-self: end; }
+    .days, .repeat-row { flex-wrap: wrap; }
+  }
+  [hidden] { display: none !important; }
+</style>
+
+<div class="ds-bar" inert>
+  <div id="ledgerView" aria-label="家計簿の表示"></div>
+  <div id="month"></div>
+  <div id="scope"></div>
+  <span class="ds-spacer"></span>
+  <button type="button" class="ds-btn ghost sm" id="openSettings">設定</button>
+</div>
+
+<div class="ds-grid" id="ledger">
+  <div>
+    <section class="ds-card entry" aria-label="記録する">
+      <div class="template-list" id="templates" hidden></div>
+      <div class="entry-top"><div id="kind"></div><label class="ds-check" id="bizWrap"><input type="checkbox" id="biz">事業</label><span class="ds-spacer"></span><span class="editing-note" id="editNote"></span></div>
+      <div class="entry-main">
+        <input class="ds-input big ds-num" id="amt" type="number" min="1" step="1" inputmode="numeric" placeholder="¥ 金額" aria-label="金額">
+        <div class="entry-picks"><div id="cat"></div><div id="acc"></div><span class="arrow" id="toArrow" hidden>→</span><div id="to" hidden></div></div>
+      </div>
+      <div class="entry-sub">
+        <div class="days"><div id="dayQuick"></div><input class="ds-input" type="date" id="date" aria-label="日付"></div>
+        <input class="ds-input" id="memo" placeholder="メモ（店・内容）">
+        <div style="display:flex;gap:6px"><button type="button" class="ds-btn ghost" id="cancelEdit" hidden>やめる</button><button type="button" class="ds-btn danger" id="del" hidden>消す</button><button type="button" class="ds-btn primary" id="submit">登録</button></div>
+      </div>
+      <div class="entry-tools">
+        <button type="button" class="ds-btn ghost sm" id="makeTemplate">入力の型に保存</button>
+        <button type="button" class="ds-btn ghost sm" id="makeRecurring">毎月の定期支出にする</button>
+      </div>
+    </section>
+    <section class="ds-card" id="recurringCard" hidden>
+      <h2 class="ds-h">今月の定期支出 <small id="repeatCount"></small></h2>
+      <div id="recurring"></div>
+    </section>
+    <section class="ds-card"><h2 class="ds-h">一覧 <small id="count"></small></h2><div id="list"></div></section>
+  </div>
+  <div>
+    <section class="ds-card"><h2 class="ds-h">この月</h2>
+      <div class="ds-kpis"><div class="ds-kpi"><span>収入</span><b class="ds-in" id="kIn"></b></div><div class="ds-kpi"><span>支出</span><b class="ds-out" id="kOut"></b></div><div class="ds-kpi"><span>差額</span><b id="kNet"></b></div></div>
+    </section>
+    <section class="ds-card" id="budgetCard"><h2 class="ds-h">予算 <small>私用の支出</small></h2><div id="budget"></div><div class="today-left" id="todayLeft"></div></section>
+    <section class="ds-card"><h2 class="ds-h">カテゴリ別の支出</h2><div id="cats"></div></section>
+    <section class="ds-card"><h2 class="ds-h">口座の残高 <small>月末時点</small></h2><div id="accs"></div></section>
+  </div>
+</div>
+
+<section id="analysis" aria-labelledby="analysisTitle" hidden>
+  <header class="analysis-header">
+    <h1 id="analysisTitle"></h1>
+    <p id="analysisPeriod"></p>
+  </header>
+  <div id="analysisTotals" class="analysis-totals"></div>
+  <div class="analysis-panels">
+    <section class="ds-card analysis-card">
+      <header><h2>直近6か月の推移</h2><div id="trendMode"></div></header>
+      <div id="flowTrend">
+      <div class="chart-legend"><span class="income-key">収入</span><span class="expense-key">支出</span></div>
+      <div id="monthlyChart"></div>
+      <p id="chartDetail" aria-live="polite"></p>
+      </div>
+      <div id="categoryTrend" hidden></div>
+    </section>
+    <section class="ds-card analysis-card">
+      <header><h2>支出の内訳</h2><span>金額順</span></header>
+      <p id="categoryFinding"></p>
+      <div id="categoryChart"></div>
+    </section>
+  </div>
+  <section class="ds-card analysis-card recurring-analysis" id="observedRecurring" hidden>
+    <header><h2>毎月1回の支払い</h2></header>
+    <p class="stack-note">月末まで集計した月を対象に、直近の3か月以上で毎月1回ある支払いを表示します。</p>
+    <ul id="observedRows"></ul>
+  </section>
+</section>
+
+<dialog id="categoryDetail" aria-labelledby="detailTitle">
+  <header class="detail-header">
+    <div><p id="detailScope"></p><h2 id="detailTitle"></h2></div>
+    <button type="button" class="ds-btn sm" id="closeCategory" autofocus>閉じる</button>
+  </header>
+  <div id="detailComparison"></div>
+  <div class="detail-lists" id="detailLists"></div>
+</dialog>
+
+<div class="settings" id="settings" hidden>
+  <div role="dialog" aria-modal="true" aria-labelledby="sTitle">
+    <h3 id="sTitle">家計簿の設定</h3>
+    <p class="ds-muted" style="margin:0;font-size:13px">1行に1つ。消した行は選べなくなります（記録は残ります）。</p>
+    <div class="cols">
+      <label>支出のカテゴリ<textarea class="ds-input" id="sOut"></textarea></label>
+      <label>事業の経費のカテゴリ<textarea class="ds-input" id="sBiz"></textarea></label>
+      <label>収入のカテゴリ<textarea class="ds-input" id="sIn"></textarea></label>
+      <label>口座（名前=初期残高）<textarea class="ds-input" id="sAcc"></textarea></label>
+      <label>月の予算（合計=額、カテゴリ=額）<textarea class="ds-input" id="sBudget"></textarea></label>
+    </div>
+    <section id="savedSettings" hidden><h3>入力の型・定期支出の管理</h3><div id="savedList"></div></section>
+    <div style="display:flex;justify-content:flex-end;gap:8px"><button type="button" class="ds-btn" id="closeSettings">閉じる</button><button type="button" class="ds-btn primary" id="saveSettings">保存</button></div>
+  </div>
+</div>
+
+<dialog class="entry-dialog" id="savedDialog" aria-labelledby="savedTitle">
+  <h2 id="savedTitle"></h2>
+  <p id="savedSummary"></p>
+  <label>名前<input class="ds-input" id="savedName" maxlength="60" required></label>
+  <div id="scheduleFields">
+    <label>開始月<input class="ds-input" id="firstMonth" type="month" required></label>
+    <label>毎月の支払日<input class="ds-input" id="payDay" type="number" min="1" max="31" step="1" required></label>
+    <p>その日がない月は月末に表示します。支払いを確認したら「記録する」を押してください。</p>
+  </div>
+  <div class="saved-actions"><button type="button" class="ds-btn" id="dismissSaved">やめる</button><button type="button" class="ds-btn primary" id="confirmSaved">保存</button></div>
+  <p id="savedError" role="alert" style="color:var(--critical);margin-bottom:0"></p>
+</dialog>
+
+<script src="saved-entries.js"></script>
+<script src="category-detail.js"></script>
+<script src="category-stack.js"></script>
+<script src="analysis.js"></script>
+<script>
+const { esc, yen } = DSUI;
+const $ = (s) => document.querySelector(s);
+const DEF = {
+  out: ["食費", "外食", "日用品", "住居", "水道光熱", "通信", "交通", "衣服・美容", "医療", "保険", "税・社会保険", "教育・書籍", "趣味・娯楽", "交際費", "特別な支出", "その他"],
+  biz: ["通信費", "旅費交通費", "消耗品費", "接待交際費", "新聞図書費", "地代家賃", "水道光熱費", "外注費", "支払手数料", "雑費"],
+  in: ["給与", "賞与", "事業の売上", "副収入", "臨時収入", "その他"],
+};
+const NOTE = { 通信費: "AI・クラウド・回線など", 消耗品費: "10万円未満の機器・文具", 外注費: "作業の依頼", 住居: "家賃・管理費", 特別な支出: "家電・旅行など、たまの大きな出費" };
+let db = { v: 1, accounts: [{ id: "a1", name: "財布", open: 0 }, { id: "a2", name: "銀行", open: 0 }, { id: "a3", name: "カード", open: 0 }],
+  categories: { ...DEF }, budgets: { default: { total: 0, cat: {} } }, items: [], last: {}, templates: [], recurring: [] };
+let editing = null;
+let stored, saving = false;
+const lines = (t) => t.split("\n").map((x) => x.trim()).filter(Boolean);
+const accName = (id) => db.accounts.find((a) => a.id === id)?.name || "（消した口座）";
+const WD = "日月火水木金土";
+const dayLabel = (d) => { const t = new Date(d + "T00:00"); return `${t.getMonth() + 1}月${t.getDate()}日（${WD[t.getDay()]}）`; };
+const addDays = (d, n) => { const t = new Date(d + "T00:00"); t.setDate(t.getDate() + n); return new Date(t - t.getTimezoneOffset() * 60000).toISOString().slice(0, 10); };
+
+async function save(changes) {
+  if (saving) return false;
+  saving = true;
+  const next = { ...db, ...changes, v: 2 };
+  try {
+    // expected を受け取らない旧版の本体でも、先に済んだ別画面の変更を検出する。
+    const latest = await DayShirube.call("store.get");
+    if (JSON.stringify(latest) !== JSON.stringify(stored)) {
+      throw new Error("家計簿が別の画面で更新されています。開き直してから保存してください");
+    }
+    await DayShirube.call("store.set", { value: next, expected: stored });
+    db = stored = next;
+    return true;
+  }
+  catch (e) {
+    const message = "保存できませんでした。" + e.message;
+    if ($("#savedDialog").open) $("#savedError").textContent = message;
+    else DSUI.toast(message);
+    return false;
+  }
+  finally { saving = false; }
+}
+
+// ---------- 部品 ----------
+const ledgerView = DSUI.seg($("#ledgerView"), { items: [{ value: "ledger", label: "記録" }, { value: "analysis", label: "分析" }], onChange: () => render() });
+const month = DSUI.month($("#month"), { onChange: () => render() });
+const trendMode = DSUI.pick($("#trendMode"), {
+  cap: "推移の表示", right: true,
+  items: [{ value: "flow", name: "収入と支出" }, { value: "category", name: "カテゴリ別支出" }],
+  onChange: renderAnalysis,
+});
+const scope = DSUI.seg($("#scope"), { items: [{ value: "all", label: "全部" }, { value: "home", label: "私用" }, { value: "biz", label: "事業" }], onChange: () => render() });
+const kind = DSUI.seg($("#kind"), { items: [{ value: "out", label: "支出" }, { value: "in", label: "収入" }, { value: "move", label: "振替" }], onChange: () => kindChanged() });
+const dayQuick = DSUI.seg($("#dayQuick"), { items: [{ value: "0", label: "今日" }, { value: "-1", label: "昨日" }], value: "0",
+  onChange: (v) => { $("#date").value = addDays(DSUI.today(), Number(v)); } });
+const catPick = DSUI.pick($("#cat"), { cap: "カテゴリ", items: [] });
+const accPick = DSUI.pick($("#acc"), { cap: "口座", items: [] });
+const toPick = DSUI.pick($("#to"), { cap: "振替先", items: [] });
+
+function catList() { return kind.value === "in" ? db.categories.in : $("#biz").checked ? db.categories.biz : db.categories.out; }
+function fillCats(sel) {
+  const list = catList(), items = (sel && !list.includes(sel) ? [...list, sel] : list).map((c) => ({ value: c, name: c, note: NOTE[c] || "" }));
+  catPick.set(sel || db.last[kind.value + ($("#biz").checked ? "b" : "")] || list[0], items);
+}
+function fillAccs(acc, to) {
+  const items = db.accounts.map((a) => ({ value: a.id, name: a.name }));
+  const a = acc || items.find((x) => x.value === db.last.acc)?.value || items[0]?.value;
+  accPick.set(a, items); toPick.set(to || items.find((x) => x.value !== a)?.value, items);
+}
+function kindChanged(sel) {
+  const move = kind.value === "move";
+  $("#bizWrap").hidden = move; $("#cat").hidden = move; $("#to").hidden = !move; $("#toArrow").hidden = !move;
+  $("#makeRecurring").hidden = kind.value !== "out";
+  fillCats(sel);
+}
+function syncDayQuick() { const d = $("#date").value, t = DSUI.today(); dayQuick.set(d === t ? "0" : d === addDays(t, -1) ? "-1" : null); }
+
+function resetForm() {
+  editing = null; $("#amt").value = ""; $("#memo").value = "";
+  $("#submit").textContent = "登録"; $("#editNote").textContent = "";
+  $("#cancelEdit").hidden = true; $("#del").hidden = true;
+  fillAccs(); fillCats(); render();
+}
+function fillEntry(x, date) {
+  $("#biz").checked = !!x.biz; kind.set(x.k); kindChanged(x.cat);
+  $("#amt").value = x.amt; $("#date").value = date; $("#memo").value = x.memo || ""; syncDayQuick();
+  fillAccs(x.acc, x.to);
+}
+function startEdit(id) {
+  const x = db.items.find((i) => i.id === id); if (!x) return;
+  editing = id; fillEntry(x, x.d);
+  $("#submit").textContent = "直す"; $("#editNote").textContent = "記録を直しています";
+  $("#cancelEdit").hidden = false; $("#del").hidden = false;
+  render(); $("#amt").focus();
+}
+
+function entryValues() {
+  const amt = Math.round(Number($("#amt").value)), k = kind.value;
+  if (!Number.isSafeInteger(amt) || amt <= 0) { $("#amt").focus(); DSUI.toast("金額を入れてください"); return; }
+  if (!db.accounts.some(a => a.id === accPick.value) || (k === "move" && !db.accounts.some(a => a.id === toPick.value))) {
+    DSUI.toast("設定にある口座を選んでください"); return;
+  }
+  if (k === "move" && accPick.value === toPick.value) { DSUI.toast("振替元と振替先が同じです"); return; }
+  return { k, amt,
+    cat: k === "move" ? "" : catPick.value, acc: accPick.value, to: k === "move" ? toPick.value : null,
+    biz: k !== "move" && $("#biz").checked, memo: $("#memo").value.trim() };
+}
+async function commit() {
+  const values = entryValues(); if (!values) return;
+  const original = db.items.find(i => i.id === editing);
+  const x = { ...original, ...values, id: editing || crypto.randomUUID(), d: $("#date").value || DSUI.today() };
+  if (x.k !== "out") { delete x.repeatId; delete x.repeatMonth; }
+  const items = original ? db.items.map(i => i.id === editing ? x : i) : [...db.items, x];
+  const last = { ...db.last, acc: x.acc, [x.k + (x.biz ? "b" : "")]: x.cat };
+  if (!(await save({items, last}))) return;
+  month.set(x.d.slice(0, 7));
+  DSUI.toast(original ? "直しました" : `${x.k === "in" ? "収入" : x.k === "out" ? "支出" : "振替"} ${yen(x.amt)} を記録しました`);
+  resetForm(); $("#amt").focus();
+}
+
+// ---------- 表示 ----------
+const inScope = (x) => scope.value === "all" || (scope.value === "biz" ? x.biz : !x.biz);
+function render() {
+  const analyzing = ledgerView.value === "analysis";
+  $("#ledger").hidden = analyzing;
+  $("#analysis").hidden = !analyzing;
+  $("#openSettings").hidden = analyzing;
+  if (analyzing) {
+    renderAnalysis();
+    return;
+  }
+  const mo = month.value;
+  const items = db.items.filter((x) => x.d.startsWith(mo) && (x.k === "move" ? scope.value === "all" : inScope(x)))
+    .sort((a, b) => b.d.localeCompare(a.d) || b.id.localeCompare(a.id));
+  const sum = (k) => items.filter((x) => x.k === k).reduce((s, x) => s + x.amt, 0);
+  const tin = sum("in"), tout = sum("out");
+  $("#kIn").textContent = yen(tin); $("#kOut").textContent = yen(tout);
+  $("#kNet").textContent = yen(tin - tout); $("#kNet").className = tin - tout < 0 ? "ds-out" : "";
+  $("#count").textContent = items.length ? `${items.length}件` : "";
+  renderSavedEntries();
+
+  let last = "", rows = "";
+  for (const x of items) {
+    if (x.d !== last) { rows += `<tr class="ds-day"><td colspan="4">${dayLabel(x.d)}</td></tr>`; last = x.d; }
+    const sign = x.k === "in" ? "+" : x.k === "out" ? "-" : "";
+    rows += `<tr data-id="${esc(x.id)}"${x.id === editing ? ' class="on"' : ""}>
+      <td>${x.k === "move" ? '<span class="ds-tag">振替</span>' : esc(x.cat)}${x.biz ? ' <span class="ds-tag warn">事業</span>' : ""}</td>
+      <td>${esc(x.memo || "")}</td>
+      <td class="ds-muted">${esc(accName(x.acc))}${x.k === "move" ? " → " + esc(accName(x.to)) : ""}</td>
+      <td class="ds-num ${x.k === "in" ? "ds-in" : x.k === "out" ? "ds-out" : "ds-muted"}">${sign}${yen(x.amt)}</td></tr>`;
+  }
+  $("#list").innerHTML = items.length ? `<table class="ds-table"><tbody>${rows}</tbody></table>`
+    : `<div class="ds-empty">この月の記録はまだありません。<br>金額を入れて Enter か「登録」</div>`;
+
+  const byCat = {};
+  for (const x of items) if (x.k === "out") byCat[x.cat] = (byCat[x.cat] || 0) + x.amt;
+  const cats = Object.entries(byCat).sort((a, b) => b[1] - a[1]), max = cats[0]?.[1] || 1;
+  $("#cats").innerHTML = cats.map(([c, v]) => `<div class="ds-row"><span>${esc(c)}</span><span class="ds-track"><i style="width:${(v / max * 100).toFixed(1)}%"></i></span><span class="ds-num">${yen(v)}</span></div>`).join("")
+    || `<div class="ds-muted" style="font-size:13px">まだありません</div>`;
+
+  const b = db.budgets[mo] || db.budgets.default || { total: 0, cat: {} };
+  const budgetOn = scope.value !== "biz" && (b.total > 0 || Object.keys(b.cat || {}).length);
+  $("#budgetCard").hidden = !budgetOn;
+  if (budgetOn) {
+    const home = db.items.filter((x) => x.d.startsWith(mo) && x.k === "out" && !x.biz), spent = home.reduce((s, x) => s + x.amt, 0);
+    const row = (name, used, cap) => `<div class="ds-row"><span>${esc(name)}</span><span class="ds-track"><i class="${used > cap ? "over" : ""}" style="width:${Math.min(100, used / cap * 100).toFixed(1)}%"></i></span><span class="ds-num ${used > cap ? "ds-out" : ""}">残り ${yen(cap - used)}</span></div>`;
+    $("#budget").innerHTML = (b.total ? row("合計", spent, b.total) : "") + Object.entries(b.cat || {}).map(([c, cap]) => row(c, home.filter((x) => x.cat === c).reduce((s, x) => s + x.amt, 0), cap)).join("");
+    const t = DSUI.today(), [y, m] = mo.split("-").map(Number), days = new Date(y, m, 0).getDate(), left = b.total - spent;
+    $("#todayLeft").innerHTML = b.total && t.startsWith(mo) && left > 0 ? `今日から1日 <b>${yen(left / (days - Number(t.slice(8)) + 1))}</b> まで使えます` : "";
+  }
+
+  const end = mo + "-31";
+  $("#accs").innerHTML = db.accounts.map((a) => {
+    let bal = Number(a.open) || 0;
+    for (const x of db.items) {
+      if (x.d > end) continue;
+      if (x.k === "in" && x.acc === a.id) bal += x.amt;
+      if (x.k === "out" && x.acc === a.id) bal -= x.amt;
+      if (x.k === "move") { if (x.acc === a.id) bal -= x.amt; if (x.to === a.id) bal += x.amt; }
+    }
+    return `<div class="acc"><span>${esc(a.name)}</span><span class="ds-num ${bal < 0 ? "ds-out" : ""}">${yen(bal)}</span></div>`;
+  }).join("");
+}
+
+// ---------- 設定 ----------
+function openSettings() {
+  $("#sOut").value = db.categories.out.join("\n"); $("#sBiz").value = db.categories.biz.join("\n"); $("#sIn").value = db.categories.in.join("\n");
+  $("#sAcc").value = db.accounts.map((a) => `${a.name}=${a.open || 0}`).join("\n");
+  const b = db.budgets.default || { total: 0, cat: {} };
+  $("#sBudget").value = [`合計=${b.total || 0}`, ...Object.entries(b.cat || {}).map(([c, v]) => `${c}=${v}`)].join("\n");
+  $("#settings").hidden = false; $("#sOut").focus();
+}
+async function saveSettings() {
+  const categories = { out: lines($("#sOut").value), biz: lines($("#sBiz").value), in: lines($("#sIn").value) };
+  const accs = lines($("#sAcc").value).map((l) => { const [n, v] = l.split("="); return { name: n.trim(), open: Number(v) || 0 }; });
+  // 同じ名前ならその口座。名前を変えた行は、同じ位置の（新しい一覧に名前が無い）口座の id を引き継ぐ
+  const accounts = accs.map((a, i) => {
+    const same = db.accounts.find((o) => o.name === a.name), old = db.accounts[i];
+    const renamed = old && !accs.some((x) => x.name === old.name) ? old.id : null;
+    return { id: same?.id || renamed || "a" + Date.now().toString(36) + i, ...a };
+  });
+  const b = { total: 0, cat: {} };
+  for (const l of lines($("#sBudget").value)) { const [k, v] = l.split("="); const n = Number(v) || 0; if (k.trim() === "合計") b.total = n; else if (n) b.cat[k.trim()] = n; }
+  if (!(await save({ categories, accounts, budgets: { ...db.budgets, default: b } }))) return;
+  $("#settings").hidden = true; fillAccs(); fillCats(); render(); DSUI.toast("設定を保存しました");
+}
+
+(async () => {
+  // 記帳画面を初期化しながら、関連付けた明細を本体側に表示する。
+  const reportShown = DayShirube.call("ui.showReport").catch(() => false);
+  await DSUI.theme();
+  try {
+    stored = await DayShirube.call("store.get");
+    if (stored != null && !Array.isArray(stored.items)) throw Error("記録の形式を確認してください");
+    if (stored) db = { ...db, ...stored, categories: { ...DEF, ...stored.categories }, last: stored.last || {} };
+  } catch (e) {
+    $(".ds-grid").textContent = "家計簿を読み込めませんでした。画面を開き直してください。" + e.message;
+    $(".ds-bar").inert = true;
+    return;
+  }
+  $("#date").value = DSUI.today();
+  wireSavedEntries();
+  kindChanged(); fillAccs(); render();
+  if (!(await reportShown) && !document.activeElement?.matches("input, button")) $("#amt").focus();
+  $(".ds-bar").inert = false;
+
+  $("#biz").addEventListener("change", () => fillCats());
+  $("#date").addEventListener("change", syncDayQuick);
+  // 枠の中（sandbox）ではフォームの送信が止められているので、ボタンと Enter で登録する
+  $("#submit").addEventListener("click", commit);
+  for (const id of ["#amt", "#memo", "#date"]) $(id).addEventListener("keydown", (e) => { if (e.key === "Enter" && !e.isComposing) { e.preventDefault(); commit(); } });
+  $("#cancelEdit").addEventListener("click", resetForm);
+  $("#del").addEventListener("click", async () => {
+    const x = db.items.find((i) => i.id === editing); if (!x) return;
+    if (!(await save({ items: db.items.filter(i => i.id !== x.id) }))) return;
+    resetForm();
+    DSUI.toast("消しました", { undo: async () => {
+      if (db.items.some(i => i.id === x.id || (x.repeatId && i.repeatId === x.repeatId && i.repeatMonth === x.repeatMonth))) return;
+      if (await save({ items: [...db.items, x] })) { render(); DSUI.toast("戻しました"); }
+    } });
+  });
+  $("#list").addEventListener("click", (e) => { const tr = e.target.closest("tr[data-id]"); if (tr) startEdit(tr.dataset.id); });
+  $("#openSettings").addEventListener("click", openSettings);
+  $("#closeSettings").addEventListener("click", () => { $("#settings").hidden = true; });
+  $("#settings").addEventListener("click", (e) => { if (e.target.id === "settings") $("#settings").hidden = true; });
+  $("#saveSettings").addEventListener("click", saveSettings);
+})();
+</script>
