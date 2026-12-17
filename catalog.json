@@ -1,5 +1,5 @@
 {
-  "serial": 3,
+  "serial": 4,
   "name": "DayShirube 公式の置き場",
   "repo": "https://github.com/dayshirube/packs",
   "packs": [
@@ -157,6 +157,36 @@
           "date": "2026-11-30",
           "notes": [
             "初版。あいさつ（見本）"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "money-book",
+      "name": "家計簿",
+      "description": "定期支出と入力の型で家計簿をつけ、収支の推移と内訳を見られます。",
+      "version": "2.5.0",
+      "author": "Creo",
+      "author_id": "creo",
+      "permissions": [],
+      "source": "dayshirube/packs/packs/money-book",
+      "ref": "1336cdaf4981d7e9a471f4d58c47148ba3c77310",
+      "sha256": "525b65afb51a6294aade1871a5cd44e69246077378bc221386fea218c6a733fa",
+      "sharing": "personal",
+      "history": [
+        {
+          "version": "2.5.0",
+          "date": "2026-12-17",
+          "notes": [
+            "銀行明細の読み取りを、特定の銀行に頼らない手順にした。CSV・PDF・画像を AI が読み、残高のつながりを確かめてから用途を付ける。",
+            "パックの説明に、話しかけ方の例を足した。"
+          ]
+        },
+        {
+          "version": "2.4.3",
+          "date": "2026-12-15",
+          "notes": [
+            "最初の公開用にまとめた版。入力・入力の型・定期支出・予算・口座残高・分析・カテゴリの明細比較。"
           ]
         }
       ]
