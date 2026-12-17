@@ -1,5 +1,5 @@
 {
-  "serial": 6,
+  "serial": 7,
   "name": "DayShirube 公式の置き場",
   "repo": "https://github.com/dayshirube/packs",
   "packs": [
@@ -425,6 +425,39 @@
           "date": "2026-12-13",
           "notes": [
             "日本株・米国株・投資信託の残高と推移、配当、注目銘柄、ニュース、投資判断をまとめて確認できます。"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "meal-kitchen",
+      "name": "食卓",
+      "description": "冷蔵庫や棚の食品を写真で管理し、献立と食べた分の栄養を記録します。",
+      "version": "0.3.0",
+      "author": "Creo",
+      "author_id": "creo",
+      "permissions": [
+        "records"
+      ],
+      "source": "dayshirube/packs/packs/meal-kitchen",
+      "ref": "ba099912232ba91cae915ca7bc09afec30584de2",
+      "sha256": "a84bdfb6ae9a08128264ce1b8056009c75f3294b28363f282467ae60feb1c3ea",
+      "sharing": "personal",
+      "history": [
+        {
+          "version": "0.3.0",
+          "date": "2026-12-17",
+          "notes": [
+            "料理の動画は、作者の公開ページを開く形にした。",
+            "形の合わない候補は、理由を示して閉じられるようにした。",
+            "パックの説明に、話しかけ方の例を足した。"
+          ]
+        },
+        {
+          "version": "0.2.1",
+          "date": "2026-12-15",
+          "notes": [
+            "最初の公開用にまとめた版。献立・家の食品庫・食事記録・写真からの候補。"
           ]
         }
       ]
