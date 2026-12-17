@@ -55,6 +55,7 @@ const SecurityReview = (() => {
         added++;
       } else if (time >= found.last) {
         found.last = time;
+        if (obs.kind === "GitHub CodeQL") Object.assign(found, obs);
         if (!found.cve && obs.cve) found.cve = obs.cve;
         if (!found.osvId && obs.osvId) found.osvId = obs.osvId;
         if (obs.aliases?.length) found.aliases = [...new Set([...(found.aliases || []), obs.ref, ...obs.aliases])].filter(ref => ref !== found.ref);
@@ -80,14 +81,37 @@ const SecurityReview = (() => {
     state.runs = state.runs.filter(item => item.assetId !== asset.id || ++count <= 10);
     return added;
   }
+  // Derive review priority from the original CodeQL metadata, independently of local CVSS edits.
+  const priorityLabels = ["最優先", "配布前", "次に確認", "利用状況を確認"];
+  const secondaryRules = new Set(["js/double-escaping", "js/incomplete-sanitization",
+    "js/incomplete-url-substring-sanitization", "js/tainted-format-string", "py/polynomial-redos"]);
+  function priority(f) {
+    if (f.kind !== "GitHub CodeQL") return null;
+    const severity = String(f.severity).toLowerCase();
+    const rank = (level, reason) => ({level, code:"P" + level, label:priorityLabels[level], reason});
+    if (severity === "critical") return rank(0, "CodeQL が緊急と判定した指摘です。");
+    if (severity !== "high") return null;
+    if (f.impact === "影響あり") return rank(1, "この環境で影響が確認されています。");
+    const path = String(f.location || "").replaceAll("\\","/").replace(/^\.\//, "");
+    if (/^(?:tests?|docs)\/|(?:^|\/)vendor\//i.test(path))
+      return rank(3, "テスト・資料・同梱ライブラリの指摘です。実データの利用や公開範囲を確認してください。");
+    if (secondaryRules.has(f.ref)) return rank(2, f.ref === "py/polynomial-redos" ?
+      "正規表現の処理負荷に関する指摘です。" : "文字列・URL・書式の扱いに関する指摘です。");
+    if (f.ref === "py/path-injection") return rank(1, "ファイル操作が許可した範囲に収まるか、配布前に確認してください。");
+    if (f.ref === "js/xss-through-dom") return rank(1, "画面での HTML 表示を配布前に確認してください。");
+    if (f.ref === "py/insecure-protocol") return rank(1, "通信方式を配布前に確認してください。");
+    return rank(1, "CodeQL の高深刻度の指摘です。配布前に影響を確認してください。");
+  }
   function queue(f, asset, today) {
     if (f.impact === "影響なし" || f.phase === "完了") return [5, f.impact === "影響なし" ? "影響なし" : "完了"];
     if (f.due && f.due < today) return [0, f.phase === "期限付き保留" ? "保留期限超過" : "期限超過"];
     if (f.phase === "期限付き保留") return [4, "保留中"];
     if (f.intel?.kev?.listed) return [0, f.impact === "未判定" ? "悪用確認・要照合" : "悪用確認あり"];
     if (f.phase === "再確認待ち") return [1, "再確認待ち"];
+    const p = priority(f);
+    if (p) return [p.level, p.label];
     const high = ["High", "Critical"].includes(SecurityGuidance.severity(f).level);
-    if (high && (asset.exposure === "外部公開" || asset.importance === "高")) return [1, "高深刻度・重要対象"];
+    if (high && (asset.exposure === "外部公開" || asset.importance === "高")) return [1, asset.exposure === "外部公開" ? "高深刻度・外部公開" : "高深刻度・重要度が高い業務"];
     if (f.impact === "未判定") return [2, "影響を確認"];
     return [3, f.phase];
   }
@@ -170,5 +194,5 @@ const SecurityReview = (() => {
     else throw new Error("DayShirube の deps.py check --json または SARIF 2.1.0 のファイルを選んでください。");
     return run;
   }
-  return { controls, impacts, phases, outcomes, cvePattern, clip, key, empty, verifiedUrl, makeFinding, recordReview, recordRun, queue, reviewError, dependency, readReport };
+  return { controls, impacts, phases, outcomes, cvePattern, clip, key, empty, verifiedUrl, makeFinding, recordReview, recordRun, priority, priorityLabels, queue, reviewError, dependency, readReport };
 })();

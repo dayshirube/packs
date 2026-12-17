@@ -1,15 +1,18 @@
 id: security-watch
 name: セキュリティ確認
-description: 公開部品の告知を定期取得し、深刻度・影響の図解・対応方法を表示。選んだコードも端末内で点検できます。
-version: "0.2.1"
+description: GitHubのDependabot・CodeQLの指摘や公開部品を定期確認し、指摘の優先順位と種類ごとの対応方針をまとめて表示します。
+version: "0.8.0"
 author: DayShirube
 author_id: dayshirube   # official name: only catalog maintainers can publish it
 icon: "M12 3l8 3v5c0 4.4-3.1 8.2-8 10-4.9-1.8-8-5.6-8-10V6zM8.5 12l2.4 2.4 4.6-4.6"
 screens:
   - {route: security-watch, title: セキュリティ確認, file: index.html, group: work}
 permissions: [network]
-optional_permissions: [records, osv-watch]
+optional_permissions: [records, osv-watch, github-watch]
 network:
   - https://api.osv.dev
   - https://api.first.org
   - https://raw.githubusercontent.com
+talk:
+  - {say: "セキュリティ確認で優先する指摘を教えて", then: "概要の記録をもとに、先に確認する理由と未点検の範囲をチャットで説明します。", shot: docs/overview.png}
+  - {say: "セキュリティ確認の指摘の影響と直し方を整理して", then: "指摘の図解や一次情報をもとに、影響が出る条件と修正後の確かめ方をまとめます。", shot: docs/explanation.png}
