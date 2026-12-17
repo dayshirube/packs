@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="ja">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>飲み会の店探し</title>
+<link rel="stylesheet" href="/pack-ui.css">
+<link rel="stylesheet" href="/pack-blocks.css">
+<link rel="stylesheet" href="vendor/leaflet.css">
+<link rel="stylesheet" href="screen.css">
+<script defer src="/pack-sdk.js"></script>
+<script defer src="/pack-ui.js"></script>
+<script defer src="/pack-blocks.js"></script>
+<script defer src="vendor/leaflet.js"></script>
+<script defer src="venue-map.js"></script>
+<script defer src="screen.js"></script>
+<body>
+  <div class="ds-bar">
+    <div id="events"></div>
+    <span class="ds-spacer"></span>
+    <button type="button" class="ds-btn primary" id="search">条件を伝えて探す</button>
+  </div>
+  <main id="results" aria-live="polite">候補を読み込み中</main>
+</body>
+</html>
