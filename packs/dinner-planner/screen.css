@@ -1,0 +1,51 @@
+#events { min-width: 0; max-width: 100%; }
+#events .ds-pick-btn { max-width: 100%; }
+#results { min-width: 0; overflow-wrap: anywhere; }
+.conditions p { line-height: 1.6; }
+.conditions .ds-bar, .plan-detail .ds-bar { margin-bottom: 0; }
+#views { margin-bottom: 12px; }
+.compare-scroll { width: 100%; overflow-x: auto; }
+.compare-scroll .ds-table { min-width: 590px; table-layout: fixed; }
+.compare-scroll th, .compare-scroll td { vertical-align: top; }
+.compare-scroll thead th { color: var(--ink); font-size: calc(13px * var(--fs, 1)); }
+.compare-scroll th:first-child { width: 6em; }
+.compare-scroll td { line-height: 1.5; }
+.preferred { display: block; color: var(--ink-2); margin-top: 4px; font-size: calc(11px * var(--fs, 1)); }
+.details { display: grid; grid-template-columns: max-content 1fr; gap: 8px 12px; }
+.details dt { color: var(--ink-2); }
+.details dd { margin: 0; min-width: 0; }
+.course-menu { padding-inline-start: 1.5em; line-height: 1.7; }
+.map-panel ul { list-style: none; margin: 12px 0 0; padding: 0; }
+.map-panel li { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 10px 0; border-top: 1px solid var(--line); }
+.map-panel li p { margin: 3px 0 0; color: var(--ink-2); }
+.map-panel li button { flex: none; }
+.search-sources summary { cursor: pointer; }
+.search-sources .ds-bar { margin: 12px 0 0; }
+
+.venue-map {
+  height: clamp(290px, 48vh, 430px);
+  border-radius: var(--r);
+  border: 1px solid var(--line);
+  background: var(--surface-2);
+  isolation: isolate;
+}
+.venue-pin {
+  box-sizing: border-box;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  border: 2px solid white;
+  font-weight: 700;
+  font-size: calc(13px * var(--fs, 1));
+  color: white;
+  background: #164e87;
+  box-shadow: 0 1px 4px #0005;
+}
+.venue-pin.landmark { background: #3b4651; cursor: default; }
+.map-meta { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
+.map-status { margin: 8px 0 0; }
+.venue-photos { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 235px), 1fr)); gap: 12px; }
+.venue-photos .pb-image { margin: 0; }
+.venue-photos .pb-image img { width: 100%; height: clamp(160px, 24vw, 255px); object-fit: contain; border-radius: var(--r-sm); background: var(--surface-2); }
+.map-panel li .ds-bar { margin: 0; justify-content: flex-end; }
+.venue-gallery .ds-bar { margin: 10px 0 0; }
