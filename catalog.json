@@ -1,5 +1,5 @@
 {
-  "serial": 8,
+  "serial": 9,
   "name": "DayShirube 公式の置き場",
   "repo": "https://github.com/dayshirube/packs",
   "packs": [
@@ -7,15 +7,22 @@
       "id": "career",
       "name": "キャリア",
       "description": "経歴とモチベーショングラフで経験を振り返り、スキルとSWOTで強みを整理する。就活・転職の候補や選考予定を比較し、次の一手をロードマップに残す。",
-      "version": "0.8.2",
+      "version": "0.8.3",
       "author": "Creo",
       "author_id": "creo",
       "permissions": [],
       "source": "dayshirube/packs/packs/career",
-      "ref": "633f00614b4c1643f7d801a95e41b71747113a5a",
-      "sha256": "68c8fa3e1479b5e92c4a289e785555c39e260c3e88e55ecbfea78d3f44864760",
-      "sharing": "personal",
+      "ref": "a7fb42e008fc6c88e8e32d3160b5b5b9f1e876ea",
+      "sha256": "246214c907f9e541ce2f3c4d6555176a9f89360ba12cd378eeb9882d2c1a4366",
+      "sharing": "open",
       "history": [
+        {
+          "version": "0.8.3",
+          "date": "2026-12-18",
+          "notes": [
+            "改造した版を公開できるようにした（「改造して公開してよい」に変更）。"
+          ]
+        },
         {
           "version": "0.8.2",
           "date": "2026-12-15",
@@ -29,16 +36,23 @@
       "id": "dawn-sea",
       "name": "夜明けの海",
       "description": "青みの灰の背景に朝焼けの珊瑚色を差す、やわらかい着せ替え",
-      "version": "0.1.1",
+      "version": "0.1.2",
       "author": "Creo",
       "author_id": "creo",
       "permissions": [],
       "source": "dayshirube/packs/packs/dawn-sea",
-      "ref": "4b8b91128d5c134d07f3c8ec5452ba9fd3b88f0e",
-      "sha256": "51f1d9f55e71eee96457f86ae7ca6edd3027b6f2443de20797ae9b3cc7396d10",
+      "ref": "a7fb42e008fc6c88e8e32d3160b5b5b9f1e876ea",
+      "sha256": "2dfbc20ed5e679d53fbbf4e62cb36b22a9f59a0da13c763a10f810528bfe094f",
       "kind": "skin",
-      "sharing": "personal",
+      "sharing": "open",
       "history": [
+        {
+          "version": "0.1.2",
+          "date": "2026-12-18",
+          "notes": [
+            "改造した版を公開できるようにした（「改造して公開してよい」に変更）。"
+          ]
+        },
         {
           "version": "0.1.1",
           "date": "2026-12-12",
@@ -59,7 +73,7 @@
       "id": "dinner-planner",
       "name": "飲み会の店探し",
       "description": "複数サイトから店を調べ、比較表・地図・コース詳細で会食候補を選ぶ",
-      "version": "0.4.0",
+      "version": "0.4.1",
       "author": "Creo",
       "author_id": "creo",
       "permissions": [
@@ -67,10 +81,17 @@
         "records"
       ],
       "source": "dayshirube/packs/packs/dinner-planner",
-      "ref": "fad458c4c48493d1542528c63bc54463c1210e4d",
-      "sha256": "53b5732856e94a1ee876992e5c732cf31f14b4b86336768b0c74052a1704c5dc",
-      "sharing": "personal",
+      "ref": "a7fb42e008fc6c88e8e32d3160b5b5b9f1e876ea",
+      "sha256": "a9ccd0bb7595a86e7e874e563d8fddef6ac555bd207d891d6fb6e4fa219c447c",
+      "sharing": "open",
       "history": [
+        {
+          "version": "0.4.1",
+          "date": "2026-12-18",
+          "notes": [
+            "改造した版を公開できるようにした（「改造して公開してよい」に変更）。"
+          ]
+        },
         {
           "version": "0.4.0",
           "date": "2026-12-17",
@@ -213,15 +234,22 @@
       "id": "investments",
       "name": "資産管理・投資分析",
       "description": "日本株・米国株・投信を円で集計し、配当・決算・投資判断を記録します",
-      "version": "0.27.0",
+      "version": "0.27.1",
       "author": "Creo",
       "author_id": "creo",
       "permissions": [],
       "source": "dayshirube/packs/packs/investments",
-      "ref": "3cd497b2b2717430160bf5973fc02919a5e2e109",
-      "sha256": "8132c3344c141535662a67c324bd236b4e77185dc65c3123f60c737146da6b16",
-      "sharing": "personal",
+      "ref": "a7fb42e008fc6c88e8e32d3160b5b5b9f1e876ea",
+      "sha256": "83eb62192f58c56f518502958f938f1e746d16ffc40b7db1fd5c3a7c460010a8",
+      "sharing": "open",
       "history": [
+        {
+          "version": "0.27.1",
+          "date": "2026-12-18",
+          "notes": [
+            "改造した版を公開できるようにした（「改造して公開してよい」に変更）。"
+          ]
+        },
         {
           "version": "0.27.0",
           "date": "2026-12-17",
@@ -433,15 +461,22 @@
       "id": "management-analysis",
       "name": "経営分析",
       "description": "事業ごとの利益と損益分岐点を月別で追い、競合や SWOT も AI と整理できます。",
-      "version": "0.20.0",
+      "version": "0.20.1",
       "author": "Creo",
       "author_id": "creo",
       "permissions": [],
       "source": "dayshirube/packs/packs/management-analysis",
-      "ref": "aeca7e0927306502e0debee00decd63698e1b0b0",
-      "sha256": "7b8ca8779a636824feded61169d6000fd47d4365916ca41a59228f0d40819ca9",
-      "sharing": "personal",
+      "ref": "a7fb42e008fc6c88e8e32d3160b5b5b9f1e876ea",
+      "sha256": "5d19e4dc98c958319c399af90ac6a0e7e25e4be886ab41fc6f54b80987ff7597",
+      "sharing": "open",
       "history": [
+        {
+          "version": "0.20.1",
+          "date": "2026-12-18",
+          "notes": [
+            "改造した版を公開できるようにした（「改造して公開してよい」に変更）。"
+          ]
+        },
         {
           "version": "0.20.0",
           "date": "2026-12-17",
@@ -590,17 +625,24 @@
       "id": "meal-kitchen",
       "name": "食卓",
       "description": "冷蔵庫や棚の食品を写真で管理し、献立と食べた分の栄養を記録します。",
-      "version": "0.3.0",
+      "version": "0.3.1",
       "author": "Creo",
       "author_id": "creo",
       "permissions": [
         "records"
       ],
       "source": "dayshirube/packs/packs/meal-kitchen",
-      "ref": "ba099912232ba91cae915ca7bc09afec30584de2",
-      "sha256": "a84bdfb6ae9a08128264ce1b8056009c75f3294b28363f282467ae60feb1c3ea",
-      "sharing": "personal",
+      "ref": "a7fb42e008fc6c88e8e32d3160b5b5b9f1e876ea",
+      "sha256": "55eb8499be7ed455758b6ab3b6dd53c017e4b19af29c51f78a807d3310e8a6fb",
+      "sharing": "open",
       "history": [
+        {
+          "version": "0.3.1",
+          "date": "2026-12-18",
+          "notes": [
+            "改造した版を公開できるようにした（「改造して公開してよい」に変更）。"
+          ]
+        },
         {
           "version": "0.3.0",
           "date": "2026-12-17",
@@ -623,15 +665,22 @@
       "id": "money-book",
       "name": "家計簿",
       "description": "定期支出と入力の型で家計簿をつけ、収支の推移と内訳を見られます。",
-      "version": "2.5.0",
+      "version": "2.5.1",
       "author": "Creo",
       "author_id": "creo",
       "permissions": [],
       "source": "dayshirube/packs/packs/money-book",
-      "ref": "1336cdaf4981d7e9a471f4d58c47148ba3c77310",
-      "sha256": "525b65afb51a6294aade1871a5cd44e69246077378bc221386fea218c6a733fa",
-      "sharing": "personal",
+      "ref": "a7fb42e008fc6c88e8e32d3160b5b5b9f1e876ea",
+      "sha256": "996cd2929a3c12d55a64a8e01ed7832c249b821afabe8124d0ffccae371e339b",
+      "sharing": "open",
       "history": [
+        {
+          "version": "2.5.1",
+          "date": "2026-12-18",
+          "notes": [
+            "改造した版を公開できるようにした（「改造して公開してよい」に変更）。"
+          ]
+        },
         {
           "version": "2.5.0",
           "date": "2026-12-17",
@@ -653,14 +702,21 @@
       "id": "sample-reading-list",
       "name": "読書候補メモ",
       "description": "次に読む本と気になった理由を見返せます。",
-      "version": "0.1.0",
+      "version": "0.1.1",
       "author": "Creo",
       "permissions": [],
       "source": "dayshirube/packs/packs/sample-reading-list",
-      "ref": "d4610a68dd1baca2bea4fb416b7479de9b51efb9",
-      "sha256": "717141ff880972cb6091758b9016dba58163672de17b351add3a6fbc5268bc14",
-      "sharing": "personal",
+      "ref": "a7fb42e008fc6c88e8e32d3160b5b5b9f1e876ea",
+      "sha256": "8ab9138ce33e6debda22c68e2c9a6ed53fb9d74876a4b6c5bc9b04123749cae1",
+      "sharing": "open",
       "history": [
+        {
+          "version": "0.1.1",
+          "date": "2026-12-18",
+          "notes": [
+            "改造した版を公開できるようにした（「改造して公開してよい」に変更）。"
+          ]
+        },
         {
           "version": "0.1.0",
           "date": "2026-12-06",
