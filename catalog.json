@@ -1,5 +1,5 @@
 {
-  "serial": 1,
+  "serial": 2,
   "name": "DayShirube 公式の置き場",
   "repo": "https://github.com/dayshirube/packs",
   "packs": [
@@ -141,18 +141,60 @@
     {
       "id": "security-watch",
       "name": "セキュリティ確認",
-      "description": "公開部品の告知を定期取得し、深刻度・影響の図解・対応方法を表示。選んだコードも端末内で点検できます。",
-      "version": "0.2.1",
+      "description": "GitHubのDependabot・CodeQLの指摘や公開部品を定期確認し、指摘の優先順位と種類ごとの対応方針をまとめて表示します。",
+      "version": "0.8.0",
       "author": "DayShirube",
       "author_id": "dayshirube",
       "permissions": [
         "network"
       ],
       "source": "dayshirube/packs/packs/security-watch",
-      "ref": "e2544a7e7607ff85a935cbf278aaea6789657229",
-      "sha256": "9f1b93f84b0073897e39a80c0ec34eabc38e6eea80ffc734ef1e5560484b1c85",
+      "ref": "91e7b09fe14e2ecd426779f932b9a77669b570a8",
+      "sha256": "0e0cde50e01b91fd8bf9a0fc8f7502b8311b3088da344af296196a4bca3418d7",
       "sharing": "open",
       "history": [
+        {
+          "version": "0.8.0",
+          "date": "2026-12-16",
+          "notes": [
+            "「指摘・対応」の種類別に、グループの対応方針・担当・見直し日を記録できます。個別の指摘と対応サマリーにも方針を表示します。"
+          ]
+        },
+        {
+          "version": "0.7.0",
+          "date": "2026-12-16",
+          "notes": [
+            "「指摘・対応」に種類別の表示を追加しました。件数が多い指摘はファイル別に開けます。「個別」で従来の一覧にも戻せます。"
+          ]
+        },
+        {
+          "version": "0.6.0",
+          "date": "2026-12-16",
+          "notes": [
+            "「概要」の P0〜P3 を押すと CodeQL の指摘を優先順位で絞り込めます。詳細では判定理由、対応サマリーでは順位ごとの残件数を確認できます。"
+          ]
+        },
+        {
+          "version": "0.5.0",
+          "date": "2026-12-16",
+          "notes": [
+            "GitHub 連携に CodeQL の未解決アラートを追加できます。「指摘・対応」で取得元を絞り、該当するファイルや行と GitHub の元の指摘を確認できます。"
+          ]
+        },
+        {
+          "version": "0.4.0",
+          "date": "2026-12-16",
+          "notes": [
+            "GitHub で未解決の Dependabot アラートを毎日または毎週取り込み、概要で取得状況・次回予定を確認できます。連携を解除しても対応記録は残ります。"
+          ]
+        },
+        {
+          "version": "0.3.0",
+          "date": "2026-12-16",
+          "notes": [
+            "プロジェクトごとに優先する指摘・確認範囲・次回の予定を表示。依存関係ファイルから選んだ公開部品の一括登録と、修正相談やタスク案の下書きを追加しました。"
+          ]
+        },
         {
           "version": "0.2.1",
           "date": "2026-12-15",
