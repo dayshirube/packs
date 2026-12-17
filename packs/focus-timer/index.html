@@ -11,17 +11,24 @@
   <script defer src="timer.js"></script>
   <script defer src="records.js"></script>
   <script defer src="settings.js"></script>
+  <script defer src="ambient.js"></script>
+  <script defer src="work.js"></script>
   <script defer src="app.js"></script>
 </head>
 <body>
 <main class="ft" id="app" aria-busy="true">
-  <header class="ft-head">
-    <h1>集中タイマー</h1>
+  <nav class="ft-head" aria-label="集中タイマーの表示">
     <div id="tabs"></div>
-  </header>
+  </nav>
 
   <section id="view-timer" class="ft-timer" data-view="timer">
     <div class="ds-card ft-stage" id="stage">
+      <div class="ft-stage-tools">
+        <button type="button" class="ds-btn sm ghost ft-amb" id="ambient" title="環境音（押すと切り替え）">
+          <svg viewBox="0 0 24 24"><path d="M3 18v-6a9 9 0 0 1 18 0v6"/><path d="M21 19a2 2 0 0 1-2 2h-1v-6h3zM3 19a2 2 0 0 0 2 2h1v-6H3z"/></svg><span id="ambientLabel">環境音なし</span></button>
+        <button type="button" class="ds-btn sm ghost" id="immerse" title="集中モード（Esc で戻る）">
+          <svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg><span id="immerseLabel">集中モード</span></button>
+      </div>
       <div id="phase" class="ft-phase"></div>
       <div class="ft-ring-wrap">
         <svg class="ft-ring" viewBox="0 0 240 240" aria-hidden="true">
@@ -42,6 +49,10 @@
           <svg viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg>
         </button>
       </div>
+      <div class="ft-intent">
+        <input class="ds-input" id="intent" disabled maxlength="80" placeholder="この1回でやること（例: 前提条件の表を作る）" aria-label="この1回でやること" enterkeyhint="done">
+        <p class="ft-intent-show" id="intentShow" hidden></p>
+      </div>
       <div class="ft-controls">
         <button type="button" class="ds-btn ghost ft-side-btn" id="reset" title="やめる（記録しない）">
           <svg viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg><span>やめる</span>
@@ -53,11 +64,21 @@
           <svg viewBox="0 0 24 24"><path d="m5 4 10 8-10 8z"/><path d="M19 5v14"/></svg><span id="finishLabel">完了</span>
         </button>
       </div>
-      <p class="ft-hint"><kbd>Space</kbd> 始める・止める <span aria-hidden="true">·</span> 画面を離れても時間は進みます</p>
+      <p class="ft-hint"><kbd>Space</kbd> 始める・止める <span aria-hidden="true">·</span> <kbd>/</kbd> 浮かんだことを書く <span aria-hidden="true">·</span> <kbd>F</kbd> 集中モード</p>
+      <div class="ft-park" id="park" hidden>
+        <input class="ds-input" id="parkInput" maxlength="200" placeholder="浮かんだことを書き留めて、集中に戻る" aria-label="浮かんだことを書き留める" enterkeyhint="done">
+        <button type="button" class="ds-btn sm" id="parkSave" hidden>置く</button>
+        <span class="ft-park-n" id="parkN"></span>
+      </div>
       <div id="reflect" class="ft-reflect" hidden></div>
     </div>
 
     <aside class="ft-aside">
+      <div class="ds-card ft-plan" id="planCard">
+        <div class="ds-h">今日の段取り <small id="planSum"></small><span class="ds-spacer"></span>
+          <button type="button" class="ds-btn sm ghost" id="planAdd"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>足す</button></div>
+        <div id="planList"></div>
+      </div>
       <div class="ds-card ft-today">
         <div class="ds-h">今日 <small id="todayDate"></small><span class="ds-spacer"></span>
           <button type="button" class="ds-btn sm ghost" id="addToday">
@@ -68,6 +89,12 @@
         <div id="todayList"></div>
         <button type="button" class="ds-btn sm ft-log-btn" id="toLog" hidden>
           <svg viewBox="0 0 24 24"><path d="M4 5h16M4 12h10M4 19h7"/><path d="m15 17 2 2 4-4"/></svg>作業ログに残すよう AI に頼む</button>
+      </div>
+      <div class="ds-card ft-inbox" id="inboxCard" hidden>
+        <div class="ds-h">浮かんだこと <small id="inboxSum"></small></div>
+        <ul class="ft-inbox-list" id="inboxList"></ul>
+        <button type="button" class="ds-btn sm ft-log-btn" id="inboxAsk">
+          <svg viewBox="0 0 24 24"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>タスクやメモに振り分けるよう AI に頼む</button>
       </div>
       <div class="ds-card" id="taskCard" hidden>
         <div class="ds-h">今日のタスク別</div>

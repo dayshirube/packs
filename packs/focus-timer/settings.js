@@ -15,13 +15,14 @@
     { key: "long", label: "長い休み", unit: "分", min: 1, max: 90 },
     { key: "every", label: "長い休みまで", unit: "回", min: 1, max: 12 },
     { key: "goal", label: "1日の目標", unit: "回", min: 1, max: 24 },
+    { key: "ambientVol", label: "音量", unit: "%", min: 0, max: 100, hidden: true },
   ];
   const CHECKS = [
     { key: "autoBreak", label: "集中が終わったら、休みを自動で始める" },
     { key: "autoFocus", label: "休みが終わったら、次の集中を自動で始める" },
     { key: "sound", label: "区切りで音を鳴らす" },
   ];
-  let chips, built = false;
+  let chips, amb, built = false;
   const presetOf = (S) => PRESETS.find((p) => Object.entries(p.s).every(([k, v]) => S[k] === v))?.value ?? null;
 
   function build() {
@@ -29,7 +30,7 @@
         <div class="ds-h">時間の組み合わせ</div>
         <div id="setPresets"></div>
         <p class="ft-cap" id="setPresetNote"></p>
-        <div class="ft-set-nums">${NUMS.map((n) => `<div class="ft-set-num"><div>${esc(n.label)}</div>${DSUI.stepper({ value: "", min: n.min, max: n.max, unit: n.unit, label: n.label, data: { set: n.key } })}</div>`).join("")}</div>
+        <div class="ft-set-nums">${NUMS.filter((n) => !n.hidden).map((n) => `<div class="ft-set-num"><div>${esc(n.label)}</div>${DSUI.stepper({ value: "", min: n.min, max: n.max, unit: n.unit, label: n.label, data: { set: n.key } })}</div>`).join("")}</div>
       </div>
       <div class="ds-card ft-set">
         <div class="ds-h">動き</div>
@@ -38,8 +39,17 @@
           <span class="ds-muted ft-cap">音と時間の進みは、この画面を開いているあいだ。閉じても、開き直すと続きから数えます。</span></div>
       </div>
       <div class="ds-card ft-set">
+        <div class="ds-h">環境音</div>
+        <div id="setAmbient"></div>
+        <div class="ds-bar ft-set-amb"><div class="ft-set-num"><div>音量</div>${DSUI.stepper({ value: "", min: 0, max: 100, step: 10, unit: "%", label: "音量", data: { set: "ambientVol" } })}</div>
+          <button type="button" class="ds-btn sm" id="setAmbTry"><svg viewBox="0 0 24 24"><path d="M7 4.5v15l12-7.5z"/></svg>3秒きく</button></div>
+        <p class="ft-cap">集中の区切りが動いているあいだだけ流れ、休みに入ると静かに消えます。音はその場で作るので通信しません。</p>
+      </div>
+      <div class="ds-card ft-set">
         <div class="ds-h">AI に頼めること</div>
         <ul class="ft-ai">
+          <li><b>「今日の段取りを組んで」</b><span>今日のフォーカスから、集中して進める順番と、1件ごとの最初の一歩を並べます</span></li>
+          <li><b>「浮かんだことを振り分けて」</b><span>集中中に書き留めたことを、タスク・メモ・やらないに分けて反映します</span></li>
           <li><b>「今日の集中を作業ログに残して」</b><span>タスクごとの回数と、終わったあとの一言をまとめて記録します</span></li>
           <li><b>「今週の集中をふりかえって」</b><span>時間帯・タスク別の傾向と、来週の目標の案を出します</span></li>
           <li><b>「午前に2時間集中した、と記録して」</b><span>タイマーを使わなかった集中を足します</span></li>
@@ -56,6 +66,13 @@
       save({ [k]: v });
     });
     document.getElementById("setTry").onclick = () => FA.chime("focus");
+    amb = DSUI.chips(document.getElementById("setAmbient"), { items: FT.AMBIENTS.map((v) => ({ value: v, label: FAmb.NAMES[v] })),
+      onChange: (v) => { if (v) { save({ ambient: v }); window.FW?.syncAmbient(true); } else draw(); } });
+    document.getElementById("setAmbTry").onclick = () => {
+      const S = FA.data.settings;
+      if (S.ambient === "none") { DSUI.toast("環境音を選んでから試します", { kind: "warn" }); return; }
+      FAmb.preview(FA.audio, S.ambient, S.ambientVol / 100);
+    };
     built = true;
   }
   function save(s) {
@@ -67,6 +84,7 @@
     if (!built) build();
     const S = FA.data.settings, p = presetOf(S);
     chips.set(p);
+    amb.set(S.ambient);
     document.getElementById("setPresetNote").textContent = p ? PRESETS.find((x) => x.value === p).note : `自分の組み合わせ: ${S.focus}分 · 休み${S.short}分 · ${S.every}回ごとに${S.long}分`;
     for (const el of root().querySelectorAll("[data-set]")) {
       if (document.activeElement === el) continue;
