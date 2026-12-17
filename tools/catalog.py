@@ -7,7 +7,7 @@
 
 決まりは DayShirube 本体の tools/packs.py（本体の外のパック）と同じ:
   - server.py・scripts・styles は使えない（サーバーのコードは動かさず、画面は screens の枠の中だけ）
-  - permissions は tasks・network だけ。network の宛先は https
+  - permissions は records・tasks・network だけ。network の宛先は https
   - harness.yaml は never・protect だけ（コマンドを走らせるものは書かない）
 言葉の点検: 名前・説明・作者・版の履歴・開発者ページに tools/ng-words.txt の禁止語と tools/reserved-names.txt の名前があるとエラー（例外は tools/ng-allow.yaml）
 一覧の各パックには、取り込んだコミット（ref）と中身のハッシュ（sha256）を書く。本体はこれで改ざんを見分ける。
@@ -39,7 +39,7 @@ OWN_CATALOG = f"https://raw.githubusercontent.com/{REPO}/main/catalog.json"
 ID_RE = re.compile(r"^[a-z0-9][a-z0-9-]{0,40}$")
 NAME_RE = re.compile(r"^[a-z0-9_-]{1,40}$")
 URL_RE = re.compile(r"^https://[a-z0-9.-]+(:\d+)?$")
-PERMISSIONS = {"tasks", "network"}
+PERMISSIONS = {"records", "tasks", "network"}
 CORE_ROUTES = {"chat", "today", "claude", "toolbox", "toolbox-rules", "settings", "start", "packs"}
 # 本体に入っているパック（本体の packs/ のフォルダ名。同じ id は使えない）。
 # 本体に公式パックを足すときは、先にこの一覧に足す（公開済みのパックと同じ id にしない）。
@@ -186,7 +186,7 @@ def check(d: Path) -> list[str]:
     perms = [str(x) for x in m.get("permissions") or []]
     bad = [x for x in perms if x not in PERMISSIONS]
     if bad:
-        errs.append(f"不明な権限: {', '.join(bad)}（tasks・network）")
+        errs.append(f"不明な権限: {', '.join(bad)}（records・tasks・network）")
     net = [str(x) for x in m.get("network") or []]
     if net and "network" not in perms:
         errs.append("network: を書くときは permissions に network も要る")
