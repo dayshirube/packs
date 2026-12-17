@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>食卓</title>
+  <link rel="stylesheet" href="/pack-ui.css">
+  <link rel="stylesheet" href="kitchen.css">
+  <link rel="stylesheet" href="storage.css">
+</head>
+<body>
+  <main>
+    <header><nav id="tabs" aria-label="食卓の画面"></nav></header>
+    <p id="status" role="status"></p>
+    <div id="view" aria-busy="true">読み込み中…</div>
+  </main>
+  <dialog id="detail" aria-labelledby="dialog-title"><div id="dialog-body"></div></dialog>
+  <script src="/pack-sdk.js"></script><script src="/pack-ui.js"></script>
+  <script src="recipes.js"></script>
+  <script src="stock-data.js"></script><script src="drafts.js"></script><script src="kitchen.js"></script>
+  <script src="storage-map.js"></script><script src="storage-editor.js"></script><script src="journal.js"></script>
+</body>
+</html>
