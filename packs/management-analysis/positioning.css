@@ -1,0 +1,108 @@
+#bizReport .rv-content {container-type:inline-size}
+#bizReport .pm-layout {display:grid; grid-template-columns:minmax(0,1.85fr) minmax(245px,1fr); gap:clamp(18px,3vw,42px)}
+#bizReport .pm-axis {text-align:center; font-size:calc(13px * var(--fs)); font-weight:600; margin:5px 0}
+#bizReport .pm-plot {
+  position:relative; height:calc(350px * var(--fs)); border:1px solid var(--line); border-radius:14px;
+  background:linear-gradient(to right,transparent 50%,color-mix(in srgb,var(--blue) 5%,transparent) 50%),
+    linear-gradient(var(--soft) 50%,var(--surface-2) 50%);
+}
+#bizReport .pm-plot::before {content:""; position:absolute; height:100%; left:50%; border-left:1px dashed var(--sub); opacity:.48}
+#bizReport .pm-x {position:absolute; inset:50% 0 auto; display:flex; justify-content:space-between; align-items:center; border-top:1px dashed var(--sub); height:0}
+#bizReport .pm-x b {padding:1px 7px; font-size:calc(12px * var(--fs)); color:var(--sub); background:var(--paper); border-radius:4px}
+#bizReport [data-point] {
+  position:absolute; transform:translate(-50%,-50%); padding:0; width:max-content; max-width:42%; height:42px;
+  border:0; background:none; cursor:pointer; display:grid; place-items:center; color:var(--ink);
+  font:600 calc(13px * var(--fs))/1.25 system-ui,sans-serif;
+}
+#bizReport [data-point]::before {content:""; width:12px; height:12px; background:currentColor; border:2px solid var(--paper); border-radius:50%}
+#bizReport [data-point] b {position:absolute; top:calc(50% + 10px); padding:2px 5px; width:max-content; max-width:100%; border-radius:5px}
+#bizReport [data-point] {min-width:78px}
+#bizReport [data-long] {width:154px}
+#bizReport [data-own] {width:112px; color:var(--blue)}
+#bizReport [data-own]::before {border-radius:4px; transform:rotate(45deg)}
+#bizReport [data-point]:is(:hover,:focus-visible,[aria-pressed=true]) {color:var(--blue)}
+#bizReport [data-point][aria-pressed=true]::before {box-shadow:0 0 0 5px color-mix(in srgb,var(--blue) 20%,transparent)}
+#bizReport [data-point][aria-pressed=true] b {background:var(--blue); color:var(--paper)}
+#bizReport [data-point]:focus-visible {outline:2px solid var(--blue); outline-offset:4px; border-radius:6px}
+#bizReport .pm-side {align-self:start; padding:16px 0 0}
+#bizReport .pm-info .rv-caption {margin:14px 0}
+#bizReport .pm-info .rv-source {margin-top:6px}
+@container (max-width:760px) {
+  #bizReport .pm-layout {grid-template-columns:100%; gap:6px}
+  #bizReport .pm-side {padding:6px 0}
+}
+@container (max-width:390px) {
+  #bizReport .pm-plot {height:calc(396px * var(--fs))}
+  #bizReport [data-point] {font-size:calc(12px * var(--fs)); min-width:0; width:26%}
+  #bizReport [data-long] {width:38%}
+  #bizReport [data-own] {width:40%}
+}
+
+#bizReport .pm-controls {display:flex; justify-content:space-between; flex-wrap:wrap; align-items:center; gap:10px; margin:14px 0}
+#bizReport .pm-controls p {font-size:calc(13px * var(--fs)); margin:0}
+#bizReport .pc-axis {font-size:calc(13px * var(--fs)); color:var(--sub)}
+#bizReport .pc-frame {padding:0 24px 27px 32px; border:1px solid var(--line); background:var(--paper); border-radius:12px; margin-top:8px}
+#bizReport .pc-grid {height:calc(336px * var(--fs)); position:relative}
+#bizReport .pc-h,#bizReport .pc-v {position:absolute; color:var(--sub); font-size:calc(12px * var(--fs))}
+#bizReport .pc-h {width:100%; border-top:1px solid var(--line)}
+#bizReport .pc-v {height:100%; border-left:1px dashed var(--line)}
+#bizReport .pc-grid i {white-space:nowrap; position:absolute; font-style:normal; font-variant-numeric:tabular-nums}
+#bizReport .pc-h i {right:calc(100% + 12px); transform:translateY(-50%)}
+#bizReport .pc-v i {top:100%; transform:translateX(-50%)}
+#bizReport .pc-grid .pc-dot {width:28px; height:28px; min-width:0; max-width:none; color:var(--ink)}
+#bizReport .pc-grid .pc-dot b {top:auto; bottom:calc(50% + 9px); padding:2px 6px; max-width:none; font-weight:600; white-space:nowrap}
+#bizReport .pc-dot em {font-style:normal; font-weight:400; padding-left:7px; font-size:.92em}
+#bizReport .pc-grid [data-own],#bizReport .pc-grid .pc-dot[aria-pressed=true] {color:var(--blue)}
+#bizReport .pc-grid .pc-dot:focus-visible {outline-offset:0}
+#bizReport .pc-grid .pc-dot:focus-visible b,#bizReport .pc-grid .pc-dot:hover b {text-decoration:underline}
+#bizReport .pc-axis {text-align:right; margin-top:3px}
+#bizReport .pc-unknown [data-point] {position:static; transform:none; width:auto; height:auto; max-width:100%; display:block; color:var(--blue); padding:6px 10px; background:var(--soft); border-radius:6px}
+#bizReport .pc-unknown [data-point]::before {display:none}
+#bizReport .pc-unknown [aria-pressed=true] {box-shadow:inset 0 0 0 1px var(--blue)}
+#bizReport .pc-map .rv-caption {margin:0 0 6px}
+#bizReport .pc-map .pm-info p b {color:var(--blue); font-size:calc(19px * var(--fs))}
+#bizReport .pc-list {margin:12px 0; font-size:calc(13px * var(--fs))}
+#bizReport .pc-list div {display:flex; flex-wrap:wrap; gap:3px 8px; justify-content:space-between; border-bottom:1px solid var(--line); padding:6px 0}
+#bizReport .pc-list dd {margin:0; color:var(--sub)}
+#bizReport .pc-map .rv-links {gap:0 10px; margin-top:6px}
+#bizReport .pc-map>div:first-child {container-type:inline-size}
+#bizReport .pc-dot b[data-align=end] {right:3px}
+@container (max-width:625px) {
+  #bizReport .pc-dot b[data-align=start] {left:3px}
+
+  #bizReport .pc-grid {height:calc(398px * var(--fs))}
+  #bizReport .pc-grid .pc-dot b {font-size:calc(12px * var(--fs)); padding:2px 4px}
+  #bizReport .pc-grid .pc-dot:is([data-point="0"],[data-point="1"]) b {bottom:auto; top:calc(50% + 9px); right:3px}
+  #bizReport .pc-grid .pc-dot[data-long] b {left:-12px}
+  #bizReport .pc-map .pm-info {margin-top:12px}
+}
+#bizReport .pm-controls[hidden] {display:none}
+@media (max-width:590px) {
+  #bizReport .pm-controls .ds-seg button {padding:6px; font-size:calc(12px * var(--fs))}
+}
+
+#bizReport .pm-controls [hidden] {display:none}
+#bizReport .pm-controls p {flex-basis:100%}
+#bizReport .pm-controls .ds-seg {max-width:100%; flex-wrap:wrap}
+#bizReport .pm-controls [data-rate] {margin-left:auto}
+#bizReport .cv-summary {display:flex; flex-wrap:wrap; justify-content:space-between; gap:8px 16px; padding:14px 18px; border-radius:12px; background:var(--soft)}
+#bizReport .cv-summary strong {display:block; color:var(--blue); font-size:calc(21px * var(--fs))}
+#bizReport .cv-ranking {margin:12px 0; display:grid; gap:3px}
+#bizReport .cv-row {display:grid; width:100%; align-items:center; grid-template-columns:3em minmax(10em,1.45fr) 10em minmax(45px,1.4fr) 5em; gap:8px; font-size:calc(14px * var(--fs)); padding:10px; border:1px solid transparent; border-radius:8px}
+#bizReport .cv-row i {background:var(--surface-2); height:8px; border-radius:6px}
+#bizReport .cv-row u {display:block; background:var(--sub); height:100%; border-radius:inherit}
+#bizReport .cv-row strong {text-align:right}
+#bizReport .cv-row[data-unit="-1"] u, #bizReport .cv-row[aria-pressed=true] u {background:var(--blue)}
+#bizReport .cv-row[data-unit="-1"] b {color:var(--blue)}
+#bizReport .cv-missing {padding:6px 10px; border-radius:8px; border:1px solid var(--line); color:var(--sub); font-size:calc(13px * var(--fs))}
+#bizReport [data-unit]:hover {background:var(--surface-2)}
+#bizReport [data-unit][aria-pressed=true] {border-color:var(--blue); background:var(--soft); color:var(--blue)}
+#bizReport [data-unit]:focus-visible {outline:2px solid var(--blue); outline-offset:1px}
+@container (max-width:630px) {
+  #bizReport .cv-row {grid-template-columns:2em minmax(0,1fr) auto; gap:3px 6px; padding:8px}
+  #bizReport .cv-row strong {grid-column:3; grid-row:1}
+  #bizReport .cv-row small:nth-child(3) {grid-column:2; grid-row:2}
+  #bizReport .cv-row i {grid-column:3; grid-row:2; width:5em}
+  #bizReport .cv-summary {padding:10px 12px}
+  #bizReport .cv-summary strong {font-size:calc(18px * var(--fs))}
+}

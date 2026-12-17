@@ -1,0 +1,51 @@
+#bizTrend {
+  --sales:#3976ce; --cost:#e9a446; --gain:#007a68;
+  margin-bottom:16px; font-variant-numeric:tabular-nums
+}
+.night #bizTrend {--sales:#689df2; --cost:#eeb362; --gain:#65dbbf}
+#bizTrend h2,#bizTrend p {margin:0}
+#bizTrend .mt-options, #bizTrend .mt-key {display:flex;flex-wrap:wrap;gap:10px}
+#bizTrend [role=group] {display:flex;border:1px solid var(--line);border-radius:9px;padding:2px}
+#bizTrend [data-mode] {padding:5px 9px;font-size:calc(12px * var(--fs));color:var(--sub);border-radius:6px}
+#bizTrend [data-mode][aria-pressed=true] {background:var(--soft);color:var(--blue);font-weight:700}
+#bizTrend .mt-meta {margin-top:13px}
+#bizTrend .mt-sales {--series:var(--sales)}
+#bizTrend .mt-cost {--series:var(--cost)}
+#bizTrend .mt-gain {--series:var(--gain)}
+#bizTrend .mt-key span {display:flex;align-items:center;gap:6px}
+#bizTrend .mt-key span::before {content:"";width:11px;height:11px;border-radius:3px;background:var(--series)}
+#bizTrend .mt-key .mt-gain::before {width:8px;height:8px;border-radius:50%;box-shadow:0 0 0 2px var(--paper),0 0 0 3px var(--gain);margin-right:3px}
+#bizTrend .mt-graph {display:grid;grid-template-columns:56px minmax(0,1fr)}
+#bizTrend .mt-axis {position:relative;margin-top:36px;height:194px;margin-right:8px}
+#bizTrend .mt-scroll {overflow-x:auto;overscroll-behavior-x:contain}
+#bizTrend .mt-canvas {padding:36px 4px 43px 0}
+#bizTrend .mt-plot {height:194px;position:relative;isolation:isolate}
+#bizTrend .mt-unit {position:absolute;top:-31px;right:0;white-space:nowrap}
+#bizTrend .mt-grid {position:absolute;left:0;right:0;border-top:1px dashed var(--line)}
+#bizTrend .mt-axis .mt-grid {border:0}
+#bizTrend .mt-grid span {position:absolute;right:0;transform:translateY(-55%);white-space:nowrap}
+#bizTrend :is(.mt-grid span,.mt-unit,.mt-month) {font-size:calc(12px * var(--fs))}
+#bizTrend .mt-zero {border-top:1px solid var(--sub)}
+#bizTrend [data-month-index] {height:100%;position:absolute;top:0;text-align:center}
+#bizTrend [data-month-index][aria-pressed=true]::before {
+  content:"";position:absolute;inset:-9px 5% -32px;background:var(--soft);opacity:.62;border-radius:9px;z-index:-1
+}
+#bizTrend .mt-month {position:absolute;top:calc(100% + 10px);left:0;right:0}
+#bizTrend [aria-pressed=true] .mt-month {color:var(--blue);font-weight:700}
+#bizTrend .mt-none {position:absolute;top:38%;left:0;right:0;opacity:.7}
+#bizTrend .mt-bar {position:absolute;min-height:2px;width:min(28%,32px);border-radius:3px;background:var(--series)}
+#bizTrend i.mt-sales {right:calc(50% + 2px)}
+#bizTrend i.mt-cost {left:calc(50% + 2px)}
+#bizTrend svg {position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:1;stroke:var(--gain);stroke-width:2.5}
+#bizTrend .mt-dot {position:absolute;left:50%;width:12px;height:12px;box-sizing:border-box;border:2px solid var(--paper);background:var(--gain);border-radius:50%;transform:translate(-50%,-50%);z-index:2}
+#bizTrend .mt-detail {display:flex;flex-wrap:wrap;align-items:center;gap:8px 24px;padding:11px 14px;background:var(--soft);border-radius:10px;font-size:calc(13px * var(--fs))}
+#bizTrend .mt-detail strong {margin-left:5px}
+#bizTrend .mt-dates:not(:empty),#bizTrend .mg-note {font-size:calc(12px * var(--fs));color:var(--sub);margin-top:8px}
+@media(max-width:640px) {
+  #bizTrend .mt-graph {grid-template-columns:50px minmax(0,1fr)}
+  #bizTrend .mt-detail {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+  #bizTrend .mt-detail b {grid-column:1/-1}
+  #bizTrend .mt-detail strong {display:block;margin:0}
+  #bizTrend .mt-options {gap:4px}
+  #bizTrend [data-mode] {padding:6px}
+}
