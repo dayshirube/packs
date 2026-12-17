@@ -1,0 +1,12 @@
+/* 今日の画面の右の列に出す小さな欄（pack.yaml の cards） */
+body { padding: 16px 18px; }
+.fc-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: calc(14px * var(--fs, 1)); }
+.fc-state { font-size: calc(12px * var(--fs, 1)); color: var(--ink-2); font-variant-numeric: tabular-nums; }
+.fc-state.on { color: var(--accent); font-weight: 650; }
+.fc-row { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; margin-top: 8px; }
+.fc-big strong { font-size: calc(26px * var(--fs, 1)); font-weight: 700; letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
+.fc-big small { margin-left: 6px; color: var(--ink-2); font-size: calc(12px * var(--fs, 1)); }
+.fc-goal { height: 6px; margin-top: 10px; border-radius: 999px; background: var(--surface-2); overflow: hidden; }
+.fc-goal i { display: block; height: 100%; width: 0; border-radius: inherit; background: var(--accent); }
+.fc-note { margin: 8px 0 0; font-size: calc(12px * var(--fs, 1)); color: var(--ink-2); }
+.fc-note, .fc-state { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }

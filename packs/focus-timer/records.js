@@ -32,12 +32,16 @@
     const list = d.sessions.filter((s) => s.date >= from && s.date <= today);
     const days = FT.byDay(d);
     let total = 0, n = 0, active = 0;
+    const rated = list.filter((s) => s.depth), deep = rated.filter((s) => Number(s.depth) === 3).length;
+    const aimed = list.filter((s) => s.intent && s.result), hit = aimed.filter((s) => s.result === "done").length;
     for (let i = 0; i < R.days; i++) { const x = days.get(DSUI.date.addDays(from, i)); if (x?.n) { total += x.min; n += x.n; active++; } }
     document.getElementById("recKpis").innerHTML = `<div class="ds-kpi"><span>合計</span><b>${esc(FA.hmLabel(total))}</b></div>
       <div class="ds-kpi"><span>集中</span><b>${n}<small>回</small></b></div>
       <div class="ds-kpi"><span>1日あたり</span><b>${esc(FA.hmLabel(Math.round(total / R.days)))}</b></div>
       <div class="ds-kpi"><span>集中した日</span><b>${active}<small>/ ${R.days}日</small></b></div>
-      <div class="ds-kpi"><span>続けて</span><b>${FT.streak(d, today)}<small>日</small></b></div>`;
+      <div class="ds-kpi"><span>続けて</span><b>${FT.streak(d, today)}<small>日</small></b></div>
+      ${rated.length ? `<div class="ds-kpi"><span>深く集中</span><b>${deep}<small>/ ${rated.length}回</small></b></div>` : ""}
+      ${aimed.length ? `<div class="ds-kpi"><span>やりきった</span><b>${Math.round(hit / aimed.length * 100)}<small>%</small></b></div>` : ""}`;
     drawChart(days, from, today, R, S);
     drawHours(list);
     const rows = FT.byTask(list), max = Math.max(1, ...rows.map((x) => x.min));
@@ -66,11 +70,13 @@
     }
     const goal = R.weeks ? S.goal * S.focus * 5 : S.goal * S.focus;
     const max = Math.max(goal * 1.15, ...bars.map((b) => b.min), 60);
-    const W = 640, H = 200, P = { l: 34, r: 8, t: 10, b: 24 }, iw = W - P.l - P.r, ih = H - P.t - P.b, bw = iw / bars.length;
+    const box = document.getElementById("recChart").clientWidth || 640;
+    const W = Math.round(Math.min(640, Math.max(300, box))), H = W < 480 ? 180 : 200, P = { l: 34, r: 8, t: 10, b: 24 }, iw = W - P.l - P.r, ih = H - P.t - P.b, bw = iw / bars.length;
     const y = (v) => P.t + ih - v / max * ih;
     const step = max > 600 ? 240 : max > 240 ? 120 : 60;
     const grid = []; for (let v = 0; v <= max; v += step) grid.push(v);
-    const every = bars.length > 14 ? Math.ceil(bars.length / 10) : 1;
+    const most = W < 480 ? 7 : 10;   // 狭いときは目盛りの文字を間引く
+    const every = bars.length > most ? Math.ceil(bars.length / most) : 1;
     document.getElementById("recChartNote").textContent = R.weeks ? `週ごと · 点線は目標（${S.goal}回×5日）` : `点線は1日の目標（${S.goal}回）`;
     document.getElementById("recChart").innerHTML = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="集中した時間の棒グラフ">
       ${grid.map((v) => `<line class="g" x1="${P.l}" x2="${W - P.r}" y1="${y(v)}" y2="${y(v)}"/><text class="ax" x="${P.l - 6}" y="${y(v) + 4}" text-anchor="end">${v / 60}h</text>`).join("")}
@@ -86,7 +92,11 @@
     const max = Math.max(1, ...h), peak = h.indexOf(Math.max(...h));
     document.getElementById("recHours").innerHTML = h.slice(lo, hi).map((v, j) => { const i = lo + j;
       return `<div class="ft-hour${i === peak && v ? " peak" : ""}" title="${i}時台 ${v}分"><i style="height:${(v / max * 100).toFixed(1)}%"></i><span>${i % 3 === 0 ? i : ""}</span></div>`; }).join("");
-    document.getElementById("recPeak").textContent = h[peak] ? `いちばん集中しているのは ${peak}時台（この期間で ${FA.hmLabel(h[peak])}）` : "記録がたまると、集中しやすい時間帯が分かります";
+    const band = (s) => { const x = FT.toMin(s.start); return x < 12 * 60 ? "午前" : x < 17 * 60 ? "午後" : "夕方から"; };
+    const depthBy = new Map();
+    for (const s of list) if (s.depth) { const k = band(s), v = depthBy.get(k) || { sum: 0, n: 0 }; v.sum += Number(s.depth); v.n++; depthBy.set(k, v); }
+    const best = [...depthBy].filter(([, v]) => v.n >= 3).sort((a, b) => b[1].sum / b[1].n - a[1].sum / a[1].n)[0];
+    document.getElementById("recPeak").textContent = (best ? `深く集中できているのは${best[0]}。` : "") + (h[peak] ? `いちばん集中しているのは ${peak}時台（この期間で ${FA.hmLabel(h[peak])}）` : "記録がたまると、集中しやすい時間帯が分かります");
   }
 
   // 1回の記録を直す・足す
@@ -99,6 +109,9 @@
     ...(withDate ? [{ name: "date", label: "日付", type: "date", required: true }] : []),
     { row: [{ name: "start", label: "始めた時刻", type: "time", required: true }, { name: "min", label: "分", type: "number", min: 1, max: 600, step: 1, required: true }] },
     ...(FA.taskOk ? [{ name: "task", label: "タスク", type: "select", options: taskOptions(s) }] : []),
+    { name: "intent", label: "この1回でやること", maxlength: 80 },
+    { row: [{ name: "result", label: "結果", type: "select", options: [{ value: "", label: "—" }, { value: "done", label: "やりきった" }, { value: "part", label: "途中まで" }, { value: "none", label: "進まなかった" }] },
+      { name: "depth", label: "集中の深さ", type: "select", options: [{ value: "", label: "—" }, { value: "3", label: "深い" }, { value: "2", label: "ふつう" }, { value: "1", label: "散った" }] }] },
     { name: "note", label: "進んだこと", type: "textarea", rows: 2, maxlength: 200, placeholder: "一言" },
   ];
   const endOf = (start, min) => { const m = FT.toMin(start) + min; return m >= 1440 ? "23:59" : `${FT.pad(Math.floor(m / 60))}:${FT.pad(m % 60)}`; };
@@ -106,13 +119,15 @@
     const t = FA.tasks.find((x) => x.id === v.task);
     s.start = v.start; s.min = Math.round(v.min); s.end = endOf(v.start, s.min); s.note = String(v.note || "").trim();
     if (v.date) s.date = v.date;
+    for (const k of ["intent", "result"]) { const x = String(v[k] || "").trim(); if (x) s[k] = x; else delete s[k]; }
+    if (v.depth) s.depth = Number(v.depth); else delete s.depth;
     if ("task" in v) { if (v.task !== s.task) s.title = t ? t.title : ""; s.task = v.task || ""; if (!s.task) s.title = ""; }
     delete s.early;
   }
   async function edit(id) {
     const s = FA.data.sessions.find((x) => x.id === id); if (!s) return;
     const r = await DSUI.dialog({ title: `${DSUI.date.title(s.date)} の集中`, ok: "保存", fields: fieldsFor(s, false),
-      values: { start: s.start, min: s.min, task: s.task, note: s.note },
+      values: { start: s.start, min: s.min, task: s.task, note: s.note, intent: s.intent || "", result: s.result || "", depth: s.depth ? String(s.depth) : "" },
       more: { label: "削除", danger: true, confirm: "この記録を消しますか？" },
       onMore: async () => { FA.commit((d) => { d.sessions = d.sessions.filter((x) => x.id !== id); }); return { $more: true }; },
       onSave: async (v) => { FA.commit((d) => { const x = d.sessions.find((y) => y.id === id); if (x) apply(x, v); }); } });
