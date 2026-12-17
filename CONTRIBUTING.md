@@ -21,7 +21,7 @@ DayShirube で作ったパックは、画面から PR を出せます。git の�
 - 同じ版を出し直すと、開いている PR をそのまま使う。新しい版は、`version` を上げて `CHANGELOG.md` に書いてから、もう一度申請する。
 - 審査のやりとりは PR のページで行う。取り込まれて一覧の署名が更新されると、「みんなのパック」に載る。
 
-画面から出せないもの: 受け取ったパック・コード派生・`scripts` などの本体の窓口を使うパック。
+画面から出せないもの: 受け取ったパックそのもの（改造版は出せる）・コード派生・`scripts` などの本体の窓口を使うパック。
 
 ## 手で出す
 
@@ -31,7 +31,7 @@ DayShirube で作ったパックは、画面から PR を出せます。git の�
 4. 手元の DayShirube で試す: `python3 tools/tasks.py pack add <自分のパックのフォルダ>` → `pack on <id> --yes`。
 5. `python3 tools/catalog.py validate` が通ることを確かめて、PR を出す（`catalog.json` は直さない。取り込んだあと CI が作る）。
 6. 新しい版は `version` を上げ、`CHANGELOG.md` に「## 版 — 日付」と変わったことを足して PR を出す（DayShirube のパックの説明の「版の履歴」に出る）。
-   - 派生を配ってよいかを `pack.yaml` の `sharing` で決める。`open`＝改造して公開してよい、`personal`＝自分用の改造まで（書かなければ personal）。
+   - 派生を配ってよいかを `pack.yaml` の `sharing` で決める。`open`＝改造して公開してよい、`personal`＝自分用の改造まで（書かなければ personal）。画面から申請するときは、どちらかを選ぶ。
 7. 開発者ページを出すときは、DayShirube の「設定 → アカウント → 開発者プロフィール」で開発者 ID などを入れ、「置き場用にコピー」した JSON を `developers/<開発者 ID>.json` に置き、`pack.yaml` に `author_id: <開発者 ID>` を書く（任意）。
 
 ## 派生を出す
@@ -40,6 +40,7 @@ DayShirube で公式パックや置き場のパックをもとに作った着せ
 
 - `pack.yaml` に `kind`（`skin`＝`theme.yaml`／`customization`＝`overrides.yaml`）と `based_on: {id, source: official|catalog, catalog: https://…/catalog.json, version}` がある。
 - 元の作者が `sharing: personal` にしているパックの派生は出せない（この置き場のパックなら `validate` が止める。ほかの置き場の元は審査で確かめる）。
+- 画面のあるパックの改造版（「改造する」で作ったもの）は、`based_on` に `mode: remix` と元の `name`・`author` が入る。`kind` は書かない。元の作者の名前は消さない。
 - コード派生は自分用で、出せない。
 
 ## 審査で見ること

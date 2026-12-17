@@ -15,7 +15,7 @@
 系譜（本体の tools/pack_lineage.py と同じ形。本体のパックの説明の「版の履歴」「派生」に出る）:
   - CHANGELOG.md … 「## 1.2.0 — 2026-12-05」と箇条書き。今の版の項目が要る → 一覧の history
   - sharing      … open（改造して公開してよい）／personal（自分用の改造まで）。書かなければ personal（DayShirube 作は open）
-  - based_on     … 派生の元 {id, source: official|catalog, catalog: https の一覧, version}。kind は skin（theme.yaml）・customization（overrides.yaml）
+  - based_on     … 派生の元 {id, source: official|catalog, catalog: https の一覧, version}。kind は skin（theme.yaml）・customization（overrides.yaml）。画面のあるパックの改造版は mode: remix と元の name・author
 """
 from __future__ import annotations
 
@@ -120,11 +120,13 @@ def based_on(m: dict) -> dict | None:
     b = m.get("based_on")
     if not isinstance(b, dict):
         return None
-    out = {"id": str(b.get("id") or ""), "source": str(b.get("source") or "official"), "mode": "values"}
+    out = {"id": str(b.get("id") or ""), "source": str(b.get("source") or "official"), "mode": "remix" if b.get("mode") == "remix" else "values"}
     if out["source"] == "catalog":
         out["catalog"] = str(b.get("catalog") or "")
     if b.get("version"):
         out["version"] = str(b["version"])
+    if out["mode"] == "remix":   # credit for the original's author
+        out.update({k: " ".join(str(b[k]).split())[:80] for k in ("name", "author") if b.get(k)})
     return out
 
 
@@ -149,8 +151,13 @@ def check_lineage(d: Path, m: dict) -> list[str]:
                 errs.append(f"元のパック {b['id']} の作者は、派生の公開を許可していない（sharing: personal）")
         if b and b.get("version") and not VER_RE.match(b["version"]):
             errs.append("based_on.version の形が不正")
-        if isinstance(m.get("based_on"), dict) and m["based_on"].get("mode", "values") != "values":
-            errs.append("置き場に出せる派生は値の派生（based_on.mode: values）だけ（コード派生は自分用）")
+        mode = m["based_on"].get("mode", "values") if isinstance(m.get("based_on"), dict) else ""
+        if mode not in ("values", "remix"):
+            errs.append("置き場に出せる派生は値の派生（values）と改造版（remix）だけ（コード派生は自分用）")
+        elif (mode == "remix") == (m.get("kind") in KINDS):
+            errs.append("based_on.mode は、画面のあるパックなら remix、着せ替え・値の派生なら values")
+        elif mode == "remix" and b and (b["id"] == d.name or not (b.get("name") and b.get("version"))):
+            errs.append("改造版の based_on には、元の id・name・version を書く（自分自身は元にできない）")
     hist = history(d)
     if not hist:
         errs.append("CHANGELOG.md に「## 版 — 日付」と変わったことを書く（本体の「版の履歴」に出る）")
@@ -200,8 +207,6 @@ def check(d: Path) -> list[str]:
         errs.append("値の派生（kind: customization）は based_on と overrides.yaml が要る")
     if kind in KINDS and (d / "index.html").exists() and m.get("screens"):
         errs.append(f"{kind} は画面（screens）を持てない")
-    if "based_on" in m and kind not in KINDS:
-        errs.append("based_on（派生）は kind: skin か customization で書く")
     if m.get("listed") is not False:
         errs += check_lineage(d, m)
     screens = m.get("screens") or []
