@@ -1,5 +1,5 @@
 {
-  "serial": 5,
+  "serial": 6,
   "name": "DayShirube 公式の置き場",
   "repo": "https://github.com/dayshirube/packs",
   "packs": [
@@ -51,6 +51,54 @@
           "date": "2026-12-12",
           "notes": [
             "最初の版。青みの灰の背景に朝焼けの珊瑚色を差す着せ替え"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "dinner-planner",
+      "name": "飲み会の店探し",
+      "description": "複数サイトから店を調べ、比較表・地図・コース詳細で会食候補を選ぶ",
+      "version": "0.4.0",
+      "author": "Creo",
+      "author_id": "creo",
+      "permissions": [
+        "network",
+        "records"
+      ],
+      "source": "dayshirube/packs/packs/dinner-planner",
+      "ref": "fad458c4c48493d1542528c63bc54463c1210e4d",
+      "sha256": "53b5732856e94a1ee876992e5c732cf31f14b4b86336768b0c74052a1704c5dc",
+      "sharing": "personal",
+      "history": [
+        {
+          "version": "0.4.0",
+          "date": "2026-12-17",
+          "notes": [
+            "写真をパックの保存先に入れるようにした。パックを更新しても消えない。",
+            "説明の例を架空のお店に替え、比較表と地図の写真を足した。"
+          ]
+        },
+        {
+          "version": "0.3.0",
+          "date": "2026-12-06",
+          "notes": [
+            "パック内で地図を拡大・移動し、候補のピンからプラン詳細を開けるようにした。",
+            "共通の写真ブロックで建物外観や料理の参考写真を表示し、公式ギャラリーへのリンクを追加した。"
+          ]
+        },
+        {
+          "version": "0.2.0",
+          "date": "2026-12-06",
+          "notes": [
+            "検索フォーム、複数サイトへの検索導線、候補の比較表、地図、プラン詳細を追加。"
+          ]
+        },
+        {
+          "version": "0.1.0",
+          "date": "2026-12-06",
+          "notes": [
+            "初版"
           ]
         }
       ]
