@@ -2,17 +2,16 @@
 [hidden] { display: none !important; }
 .ft { max-width: 1120px; margin: 0 auto; --phase: var(--accent); --phase-soft: var(--accent-soft); }
 .ft-head { display: flex; align-items: flex-end; gap: 18px; flex-wrap: wrap; margin-bottom: 4px; }
-.ft-head h1 { margin: 0 0 12px; font-size: 20px; letter-spacing: .01em; }
 .ft-head .ds-tabs { flex: 1; min-width: 220px; }
-.ft-cap { margin: 6px 0 0; font-size: 12px; color: var(--ink-3); }
-kbd { font: 600 11px/1 var(--font); padding: 2px 6px; border-radius: 6px; background: var(--surface-2); box-shadow: inset 0 -1px 0 var(--line); color: var(--ink-2); }
+.ft-cap { margin: 6px 0 0; font-size: calc(12px * var(--fs, 1)); color: var(--ink-3); }
+kbd { font: 600 calc(11px * var(--fs, 1))/1 var(--font); padding: 2px 6px; border-radius: 6px; background: var(--surface-2); box-shadow: inset 0 -1px 0 var(--line); color: var(--ink-2); }
 
 /* ---- タイマー ---- */
 .ft-timer { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(300px, 1fr); gap: 16px; align-items: start; }
 .ft-stage { display: grid; justify-items: center; gap: 14px; padding: 22px 20px 18px; margin: 0; position: relative; }
 .ft-stage.is-running { background: radial-gradient(90% 55% at 50% 0%, var(--phase-soft), transparent 75%), var(--surface); }
 .ft-stage[data-phase="short"], .ft-stage[data-phase="long"] { --phase: var(--good); --phase-soft: color-mix(in srgb, var(--good) 14%, transparent); }
-.ft-phase.locked { opacity: .55; pointer-events: none; }
+#phase.locked { opacity: .55; pointer-events: none; }
 
 .ft-ring-wrap { position: relative; width: min(300px, 78vw); aspect-ratio: 1; }
 .ft-ring { width: 100%; height: 100%; transform: rotate(-90deg); }
@@ -23,13 +22,13 @@ kbd { font: 600 11px/1 var(--font); padding: 2px 6px; border-radius: 6px; backgr
 .ft-stage:not(.is-running):not(.is-paused) .ft-ring-bar { opacity: 0; }
 .ft-stage.is-paused .ft-ring-bar { opacity: .55; }
 .ft-clock { position: absolute; inset: 0; display: grid; place-content: center; justify-items: center; gap: 2px; }
-.ft-clock-label { font-size: 13px; font-weight: 700; color: var(--phase); letter-spacing: .08em; }
+.ft-clock-label { font-size: calc(13px * var(--fs, 1)); font-weight: 700; color: var(--phase); letter-spacing: .08em; }
 .ft-clock b { font-size: clamp(46px, 11vw, 64px); font-weight: 650; letter-spacing: -.02em; font-variant-numeric: tabular-nums; line-height: 1.05; }
-.ft-clock small { font-size: 12.5px; color: var(--ink-3); font-variant-numeric: tabular-nums; min-height: 1.4em; }
+.ft-clock small { font-size: calc(12.5px * var(--fs, 1)); color: var(--ink-3); font-variant-numeric: tabular-nums; min-height: 1.4em; }
 .ft-stage.is-paused .ft-clock b { animation: ft-blink 1.6s ease-in-out infinite; }
 @keyframes ft-blink { 50% { opacity: .45; } }
 
-.ft-cycle { display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--ink-3); }
+.ft-cycle { display: flex; align-items: center; gap: 6px; font-size: calc(12px * var(--fs, 1)); color: var(--ink-3); }
 .ft-cycle i { width: 10px; height: 10px; border-radius: 50%; background: var(--surface-2); box-shadow: inset 0 0 0 1.5px var(--line); }
 .ft-cycle i.done { background: var(--accent); box-shadow: none; }
 .ft-cycle i.next { box-shadow: inset 0 0 0 1.5px var(--accent); }
@@ -44,16 +43,16 @@ kbd { font: 600 11px/1 var(--font); padding: 2px 6px; border-radius: 6px; backgr
 .ft-task .ds-pick-menu { width: min(440px, calc(100vw - 32px)); }
 
 .ft-controls { display: flex; align-items: center; justify-content: center; gap: 12px; }
-.ft-main { min-width: 156px; height: 48px; justify-content: center; font-size: 15px; font-weight: 700; border-radius: 999px; gap: 8px; }
+.ft-main { min-width: 156px; height: 48px; justify-content: center; font-size: calc(15px * var(--fs, 1)); font-weight: 700; border-radius: 999px; gap: 8px; }
 .ft-stage[data-phase="short"] .ft-main, .ft-stage[data-phase="long"] .ft-main { background: var(--good); border-color: transparent; }
 .ft-main svg { width: 18px; height: 18px; fill: currentColor; stroke-width: 1.5; }
 .ft-side-btn { height: 40px; border-radius: 999px; gap: 6px; }
 .ft-side-btn svg { width: 16px; height: 16px; }
 .ft-side-btn:disabled { opacity: .35; cursor: default; }
-.ft-hint { margin: 0; font-size: 11.5px; color: var(--ink-3); text-align: center; }
+.ft-hint { margin: 0; font-size: calc(11.5px * var(--fs, 1)); color: var(--ink-3); text-align: center; }
 
 .ft-reflect { width: min(480px, 100%); padding: 12px 14px; border-radius: 14px; background: var(--accent-soft); animation: ft-in .35s var(--ease); }
-.ft-reflect-h { display: flex; align-items: center; gap: 8px; font-size: 12.5px; color: var(--ink-2); margin-bottom: 8px; }
+.ft-reflect-h { display: flex; align-items: center; gap: 8px; font-size: calc(12.5px * var(--fs, 1)); color: var(--ink-2); margin-bottom: 8px; }
 .ft-reflect-h span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .ft-reflect-row { display: flex; gap: 6px; }
 .ft-reflect-row .ds-input { flex: 1; min-width: 0; background: var(--surface); }
@@ -62,9 +61,9 @@ kbd { font: 600 11px/1 var(--font); padding: 2px 6px; border-radius: 6px; backgr
 /* ---- 今日 ---- */
 .ft-aside .ds-card { margin-bottom: 16px; }
 .ft-kpis { grid-template-columns: repeat(auto-fit, minmax(84px, 1fr)); margin-bottom: 12px; }
-.ft-kpi small, .ds-kpi b small { font-size: 11.5px; font-weight: 600; color: var(--ink-3); margin: 0 2px; }
+.ft-kpi small, .ds-kpi b small { font-size: calc(11.5px * var(--fs, 1)); font-weight: 600; color: var(--ink-3); margin: 0 2px; }
 .ft-goal { margin-bottom: 12px; }
-.ft-goal-h { display: flex; justify-content: space-between; font-size: 12px; color: var(--ink-3); margin-bottom: 6px; }
+.ft-goal-h { display: flex; justify-content: space-between; font-size: calc(12px * var(--fs, 1)); color: var(--ink-3); margin-bottom: 6px; }
 .ft-goal-h b { color: var(--ink-2); }
 .ft-goal-dots { display: flex; flex-wrap: wrap; gap: 5px; }
 .ft-goal-dots i { flex: 1 0 14px; max-width: 34px; height: 8px; border-radius: 99px; background: var(--surface-2); }
@@ -75,23 +74,23 @@ kbd { font: 600 11px/1 var(--font); padding: 2px 6px; border-radius: 6px; backgr
 .ft-line-track { position: relative; height: 22px; border-radius: 8px; background: var(--surface-2); overflow: hidden; }
 .ft-line-track i { position: absolute; top: 4px; bottom: 4px; border-radius: 4px; background: var(--accent); min-width: 3px; }
 .ft-line-track b { position: absolute; top: 0; bottom: 0; width: 2px; margin-left: -1px; background: var(--critical); opacity: .7; }
-.ft-line-ticks { position: relative; height: 14px; font-size: 10.5px; color: var(--ink-3); font-variant-numeric: tabular-nums; }
+.ft-line-ticks { position: relative; height: 14px; font-size: calc(10.5px * var(--fs, 1)); color: var(--ink-3); font-variant-numeric: tabular-nums; }
 .ft-line-ticks span { position: absolute; top: 2px; transform: translateX(-50%); }
 .ft-line-ticks span:first-child { transform: none; }
 
 .ft-sessions { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; }
 .ft-sessions button { width: 100%; display: grid; grid-template-columns: 52px minmax(0, 1fr) auto; gap: 10px; align-items: start; text-align: left; padding: 8px 8px; border-radius: 10px; transition: background .15s; }
 .ft-sessions button:hover, .ft-sessions button:focus-visible { background: var(--surface-2); outline: none; }
-.ft-s-time { font-weight: 700; font-size: 13px; font-variant-numeric: tabular-nums; display: grid; }
-.ft-s-time small, .ft-s-min small { font-weight: 500; font-size: 11px; color: var(--ink-3); }
-.ft-s-body { display: grid; min-width: 0; font-size: 13px; }
+.ft-s-time { font-weight: 700; font-size: calc(13px * var(--fs, 1)); font-variant-numeric: tabular-nums; display: grid; }
+.ft-s-time small, .ft-s-min small { font-weight: 500; font-size: calc(11px * var(--fs, 1)); color: var(--ink-3); }
+.ft-s-body { display: grid; min-width: 0; font-size: calc(13px * var(--fs, 1)); }
 .ft-s-body b { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.ft-s-body small { color: var(--ink-2); font-size: 12px; line-height: 1.45; }
-.ft-s-min { font-size: 12.5px; font-weight: 600; color: var(--ink-2); font-variant-numeric: tabular-nums; display: grid; justify-items: end; }
+.ft-s-body small { color: var(--ink-2); font-size: calc(12px * var(--fs, 1)); line-height: 1.45; }
+.ft-s-min { font-size: calc(12.5px * var(--fs, 1)); font-weight: 600; color: var(--ink-2); font-variant-numeric: tabular-nums; display: grid; justify-items: end; }
 .ft-log-btn { width: 100%; justify-content: center; margin-top: 10px; }
 .ft-today .ds-empty { padding: 18px 8px; }
 
-.ft-trow { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(60px, 1fr) auto; gap: 10px; align-items: center; font-size: 12.5px; margin: 7px 0; }
+.ft-trow { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(60px, 1fr) auto; gap: 10px; align-items: center; font-size: calc(12.5px * var(--fs, 1)); margin: 7px 0; }
 .ft-trow-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .ft-trow .ds-num { font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .ft-trow .ds-num small { color: var(--ink-3); font-weight: 500; }
@@ -103,7 +102,7 @@ kbd { font: 600 11px/1 var(--font); padding: 2px 6px; border-radius: 6px; backgr
 .ft-rec-grid .ds-card { margin-bottom: 14px; min-width: 0; }
 .ft-chart svg { width: 100%; height: auto; display: block; }
 .ft-chart .g { stroke: var(--line); stroke-width: 1; }
-.ft-chart .ax { fill: var(--ink-3); stroke: none; font-size: 11px; font-family: var(--font); }
+.ft-chart .ax { fill: var(--ink-3); stroke: none; font-size: calc(11px * var(--fs, 1)); font-family: var(--font); }
 .ft-chart .ax.now { fill: var(--ink); font-weight: 700; }
 .ft-chart rect.b { fill: color-mix(in srgb, var(--accent) 55%, transparent); stroke: none; }
 .ft-chart rect.b.hit { fill: var(--accent); }
@@ -113,22 +112,96 @@ kbd { font: 600 11px/1 var(--font); padding: 2px 6px; border-radius: 6px; backgr
 .ft-hour { flex: 1; height: 100%; display: flex; flex-direction: column; justify-content: flex-end; position: relative; }
 .ft-hour i { display: block; border-radius: 4px 4px 2px 2px; background: color-mix(in srgb, var(--accent) 40%, transparent); min-height: 2px; }
 .ft-hour.peak i { background: var(--accent); }
-.ft-hour span { position: absolute; bottom: -16px; left: 0; font-size: 10.5px; color: var(--ink-3); font-variant-numeric: tabular-nums; }
+.ft-hour span { position: absolute; bottom: -16px; left: 0; font-size: calc(10.5px * var(--fs, 1)); color: var(--ink-3); font-variant-numeric: tabular-nums; }
 .ft-rec-list { max-height: 520px; overflow-y: auto; margin: 0 -6px; padding: 0 6px; }
-.ft-day-h { display: flex; justify-content: space-between; align-items: baseline; font-size: 12.5px; padding: 10px 8px 4px; border-top: 1px solid var(--line); }
+.ft-day-h { display: flex; justify-content: space-between; align-items: baseline; font-size: calc(12.5px * var(--fs, 1)); padding: 10px 8px 4px; border-top: 1px solid var(--line); }
 .ft-day-h:first-child { border-top: 0; padding-top: 0; }
-.ft-day-h span { color: var(--ink-3); font-size: 12px; }
+.ft-day-h span { color: var(--ink-3); font-size: calc(12px * var(--fs, 1)); }
 
 /* ---- 設定 ---- */
 .ft-settings { max-width: 760px; }
 .ft-set .ds-chips { margin-bottom: 2px; }
 .ft-set-nums { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 12px 18px; margin-top: 16px; }
-.ft-set-num > div:first-child { font-size: 12.5px; font-weight: 600; color: var(--ink-2); margin-bottom: 4px; }
+.ft-set-num > div:first-child { font-size: calc(12.5px * var(--fs, 1)); font-weight: 600; color: var(--ink-2); margin-bottom: 4px; }
 .ft-set-checks { display: grid; gap: 10px; margin-bottom: 14px; }
 .ft-set .ds-bar { gap: 10px; flex-wrap: wrap; }
 .ft-ai { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
-.ft-ai li { display: grid; gap: 2px; font-size: 13px; }
-.ft-ai span { color: var(--ink-3); font-size: 12.5px; }
+.ft-ai li { display: grid; gap: 2px; font-size: calc(13px * var(--fs, 1)); }
+.ft-ai span { color: var(--ink-3); font-size: calc(12.5px * var(--fs, 1)); }
+
+
+/* ---- 集中して進める（段取り・この1回でやること・浮かんだこと・集中モード・環境音） ---- */
+.ft-stage-tools { position: absolute; top: 12px; right: 12px; display: flex; gap: 2px; }
+.ft-stage-tools .ds-btn { gap: 5px; color: var(--ink-3); }
+.ft-stage-tools .ds-btn:hover { color: var(--ink); }
+.ft-stage-tools svg { width: 15px; height: 15px; }
+.ft-amb.on { color: var(--phase); }
+.ft-stage-tools + #phase { margin-top: 30px; }
+
+.ft-intent { width: min(440px, 100%); }
+.ft-intent .ds-input { width: 100%; text-align: center; background: transparent; border-style: dashed; }
+.ft-intent .ds-input:focus { background: var(--surface); border-style: solid; }
+.ft-intent-show { margin: 0; text-align: center; font-size: calc(15px * var(--fs, 1)); font-weight: 650; line-height: 1.5; color: var(--ink); }
+.ft-intent-show::before { content: "この1回: "; font-weight: 500; color: var(--ink-3); font-size: .85em; }
+
+.ft-park { display: flex; align-items: center; gap: 8px; width: min(440px, 100%); }
+.ft-park .ds-input { flex: 1; min-width: 0; background: var(--surface-2); border-color: transparent; font-size: calc(13px * var(--fs, 1)); }
+.ft-park .ds-input:focus { background: var(--surface); border-color: var(--line); }
+.ft-park #parkSave { flex: none; }
+.ft-park-n { font-size: calc(11.5px * var(--fs, 1)); color: var(--ink-3); white-space: nowrap; font-variant-numeric: tabular-nums; }
+
+.ft-reflect-q { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin-bottom: 8px; font-size: calc(12.5px * var(--fs, 1)); color: var(--ink-2); }
+.ft-reflect-q > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; flex: 1 1 120px; }
+.ft-reflect-q .ds-seg { background: var(--surface); }
+.ft-s-intent { color: var(--ink) !important; }
+.ft-depth.d3 { color: var(--good) !important; font-weight: 650 !important; }
+.ft-depth.d1 { color: var(--critical) !important; }
+
+.ft-plan-empty { margin: 0 0 4px; font-size: calc(12.5px * var(--fs, 1)); color: var(--ink-3); }
+.ft-plan-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; }
+.ft-plan-list li { display: flex; align-items: center; gap: 2px; border-radius: 10px; }
+.ft-plan-list li.cur { background: var(--accent-soft); }
+.ft-plan-pick { flex: 1; min-width: 0; display: grid; grid-template-columns: 24px minmax(0, 1fr) auto; gap: 10px; align-items: center; text-align: left; padding: 8px; border-radius: 10px; }
+.ft-plan-pick:hover { background: var(--surface-2); }
+.ft-plan-list li.cur .ft-plan-pick:hover { background: transparent; }
+.ft-plan-pick[aria-disabled="true"] { cursor: default; }
+.ft-plan-no { width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center; font-size: calc(11.5px * var(--fs, 1)); font-weight: 700; color: var(--ink-2); box-shadow: inset 0 0 0 1.5px var(--line); font-variant-numeric: tabular-nums; }
+.ft-plan-list li.cur .ft-plan-no { color: var(--accent); box-shadow: inset 0 0 0 2px var(--accent); }
+.ft-plan-list li.fin .ft-plan-no { background: var(--good); box-shadow: none; color: #fff; }
+.ft-plan-no svg { width: 13px; height: 13px; stroke-width: 2.6; }
+.ft-plan-body { display: grid; min-width: 0; font-size: calc(13px * var(--fs, 1)); }
+.ft-plan-body b, .ft-plan-body small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ft-plan-body b { font-weight: 600; }
+.ft-plan-body small { color: var(--ink-3); font-size: calc(11.5px * var(--fs, 1)); }
+.ft-plan-body small:empty { display: none; }
+.ft-plan-list li.fin .ft-plan-body b { color: var(--ink-3); text-decoration: line-through; text-decoration-color: var(--line); }
+.ft-plan-dots { display: flex; gap: 3px; }
+.ft-plan-dots i { width: 7px; height: 7px; border-radius: 50%; background: var(--surface-2); box-shadow: inset 0 0 0 1px var(--line); }
+.ft-plan-dots i.on { background: var(--accent); box-shadow: none; }
+.ft-plan-list li.fin .ft-plan-dots i.on { background: var(--good); }
+.ft-plan-done { margin: 8px 0 0; font-size: calc(12.5px * var(--fs, 1)); color: var(--good); font-weight: 600; text-align: center; }
+
+.ft-inbox-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; max-height: 260px; overflow-y: auto; }
+.ft-inbox-list li { display: flex; gap: 8px; align-items: flex-start; padding: 6px 4px; font-size: calc(13px * var(--fs, 1)); }
+.ft-inbox-list li span { display: grid; min-width: 0; }
+.ft-inbox-list b { font-weight: 500; line-height: 1.45; overflow-wrap: anywhere; }
+.ft-inbox-list small { color: var(--ink-3); font-size: calc(11px * var(--fs, 1)); }
+.ft-inbox-done { width: 22px; height: 22px; flex: none; display: grid; place-items: center; color: var(--ink-3); border-radius: 50%; }
+.ft-inbox-done svg { width: 18px; height: 18px; }
+.ft-inbox-done:hover { color: var(--good); }
+.ft-inbox-done:hover svg { fill: color-mix(in srgb, var(--good) 18%, transparent); }
+
+/* 集中モード: 時計とこの1回でやることだけを大きく出す */
+body.ft-immersive .ft-head, body.ft-immersive .ft-aside, body.ft-immersive .ft-hint, body.ft-immersive #phase,
+body.ft-immersive .ft-task, body.ft-immersive #status { display: none !important; }
+body.ft-immersive .ft-timer { grid-template-columns: minmax(0, 1fr); min-height: calc(100vh - 48px); align-content: center; }
+body.ft-immersive .ft-stage { background: transparent; border-color: transparent; box-shadow: none; gap: 18px; padding-top: 40px; }
+body.ft-immersive .ft-stage.is-running { background: radial-gradient(60% 50% at 50% 35%, var(--phase-soft), transparent 75%); }
+body.ft-immersive .ft-ring-wrap { width: min(420px, 70vh, 86vw); }
+body.ft-immersive .ft-clock b { font-size: clamp(56px, 13vh, 96px); }
+body.ft-immersive .ft-intent-show { font-size: calc(20px * var(--fs, 1)); max-width: 640px; }
+body.ft-immersive .ft-intent { width: min(560px, 100%); }
+body.ft-immersive .ft-stage-tools { position: fixed; top: 14px; right: 18px; }
 
 /* ---- 幅が狭いとき ---- */
 @media (max-width: 860px) {
@@ -142,6 +215,26 @@ kbd { font: 600 11px/1 var(--font); padding: 2px 6px; border-radius: 6px; backgr
   .ft-side-btn span { display: none; }
   .ft-side-btn { width: 44px; padding: 0; justify-content: center; }
   .ft-hint { display: none; }
+  .ft-stage-tools .ds-btn span { display: none; }
+  /* スマホ: リングを縮めて、計りながら下の「今日の段取り」の頭が見えるようにする */
+  .ft-stage { gap: 10px; }
+  .ft-ring-wrap { width: min(248px, 64vw); }
+  .ft-clock b { font-size: calc(52px * var(--fs, 1)); }
+  .ft-stage-tools + #phase { margin-top: 26px; }
+  .ft-intent .ds-input, .ft-park .ds-input { font-size: max(16px, calc(14px * var(--fs, 1))); }   /* iPhone で入力欄を押したときに拡大されないように */
+  .ft-park-n { display: none; }
+  .ft-kpis { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  body.ft-immersive .ft-ring-wrap { width: min(320px, 82vw); }
+  body.ft-immersive .ft-clock b { font-size: calc(68px * var(--fs, 1)); }
+  body.ft-immersive #immerse span { display: inline; }   /* 下のタブが無いので、出口は文字でも示す */
+}
+/* 指で押す画面: 小さいボタンを押しやすい大きさに */
+@media (pointer: coarse) {
+  .ft-stage-tools .ds-btn { min-width: 40px; min-height: 40px; justify-content: center; }
+  .ft-stage-tools + #phase { margin-top: 40px; }
+  .ft-side-btn { height: 46px; }
+  .ft-inbox-done { width: 36px; height: 36px; }
+  .ft-plan-pick { padding: 10px 8px; }
 }
 @media (prefers-reduced-motion: reduce) {
   .ft-ring-bar { transition: none; }

@@ -4,7 +4,9 @@
 "use strict";
 window.FT = (() => {
   const MIN = 60000;
-  const DEFAULTS = Object.freeze({ focus: 25, short: 5, long: 15, every: 4, goal: 8, autoBreak: true, autoFocus: false, sound: true });
+  const DEFAULTS = Object.freeze({ focus: 25, short: 5, long: 15, every: 4, goal: 8, autoBreak: true, autoFocus: false, sound: true,
+    ambient: "none", ambientVol: 40 });
+  const AMBIENTS = ["none", "rain", "waves", "brown", "white"];
   const PHASES = ["focus", "short", "long"];
   const KEEP_DAYS = 120;          // これより古い1回ずつの記録は、日ごとの合計（days）にまとめる
   const pad = (n) => String(n).padStart(2, "0");
@@ -17,12 +19,15 @@ window.FT = (() => {
       focus: clamp(s.focus, 1, 180, DEFAULTS.focus), short: clamp(s.short, 1, 60, DEFAULTS.short), long: clamp(s.long, 1, 90, DEFAULTS.long),
       every: clamp(s.every, 1, 12, DEFAULTS.every), goal: clamp(s.goal, 1, 24, DEFAULTS.goal),
       autoBreak: s.autoBreak ?? DEFAULTS.autoBreak, autoFocus: s.autoFocus ?? DEFAULTS.autoFocus, sound: s.sound ?? DEFAULTS.sound,
+      ambient: AMBIENTS.includes(s.ambient) ? s.ambient : DEFAULTS.ambient, ambientVol: clamp(s.ambientVol, 0, 100, DEFAULTS.ambientVol),
     };
   }
   const len = (S, phase) => S[phase] * MIN;
-  const fresh = (S, phase = "focus", rest = {}) => ({ phase, left: len(S, phase), started: null, end: null, round: 0, task: "", title: "", ...rest, phase });
+  const fresh = (S, phase = "focus", rest = {}) => ({ phase, left: len(S, phase), started: null, end: null, round: 0, task: "", title: "", intent: "", parked: 0, ...rest, phase });
+  // 次の区切りへ持ち越すもの（タスク・この1回でやること）
+  const carry = (r) => ({ task: r.task, title: r.title, intent: r.intent || "" });
 
-  // 保存された値を今の形（v2）にそろえる。v1（log: [{date, time, task, title}]。time は終わった時刻・25分固定）も読む
+  // 保存された値を今の形（v3）にそろえる。v2 は inbox・plan・run.intent が無いだけ。v1（log: [{date, time, task, title}]。time は終わった時刻・25分固定）も読む
   function normalize(raw) {
     const d = raw && typeof raw === "object" ? raw : {};
     const S = settings(d.settings);
@@ -34,7 +39,11 @@ window.FT = (() => {
       });
     }
     const run = d.run && PHASES.includes(d.run.phase) ? { ...fresh(S, d.run.phase), ...d.run } : fresh(S);
-    const out = { v: 2, settings: S, run, sessions, days: d.days && typeof d.days === "object" ? d.days : {} };
+    const inbox = Array.isArray(d.inbox) ? d.inbox.filter((x) => x && x.id && x.text).slice(-200) : [];
+    const plan = d.plan && typeof d.plan === "object" && Array.isArray(d.plan.items)
+      ? { date: String(d.plan.date || ""), items: d.plan.items.filter((x) => x && x.id && (x.task || x.title)).map((x) => ({ ...x, rounds: clamp(x.rounds, 1, 12, 1) })) }
+      : { date: "", items: [] };
+    const out = { v: 3, settings: S, run, sessions, days: d.days && typeof d.days === "object" ? d.days : {}, inbox, plan };
     compact(out);
     return out;
   }
@@ -68,6 +77,8 @@ window.FT = (() => {
     const startMs = r.started ?? at - min * MIN;
     const s = { id: `s${Math.round(at).toString(36)}`, date: dayOf(startMs), start: hm(startMs), end: hm(at), min, task: r.task || "", title: r.title || "", note: "" };
     if (early) s.early = true;
+    if (r.intent) s.intent = r.intent;
+    if (r.parked) s.parked = r.parked;
     if (!d.sessions.some((x) => x.id === s.id)) d.sessions.push(s);
     return s;
   }
@@ -82,10 +93,10 @@ window.FT = (() => {
       if (m >= 1) session = record(d, r, at, m, early);
       const round = r.round + (session ? 1 : 0);
       next = round > 0 && round % S.every === 0 ? "long" : "short";
-      d.run = fresh(S, next, { round, task: r.task, title: r.title });
+      d.run = fresh(S, next, { round, ...carry(r) });
       if (S.autoBreak) { d.run.started = at; d.run.end = at + len(S, next); }
     } else {
-      d.run = fresh(S, "focus", { round: r.phase === "long" ? 0 : r.round, task: r.task, title: r.title });
+      d.run = fresh(S, "focus", { round: r.phase === "long" ? 0 : r.round, ...carry(r) });
       if (S.autoFocus && !catchUp) { d.run.started = at; d.run.end = at + len(S, "focus"); }
     }
     return { session, next: d.run.phase };
@@ -117,13 +128,13 @@ window.FT = (() => {
   // 「やめる」: 記録せず、今の区切りを最初に戻す（休みなら集中へ）
   function reset(d) {
     const S = d.settings, r = d.run;
-    d.run = r.phase === "focus" ? fresh(S, "focus", { round: r.round, task: r.task, title: r.title })
-      : fresh(S, "focus", { round: r.phase === "long" ? 0 : r.round, task: r.task, title: r.title });
+    d.run = r.phase === "focus" ? fresh(S, "focus", { round: r.round, ...carry(r) })
+      : fresh(S, "focus", { round: r.phase === "long" ? 0 : r.round, ...carry(r) });
   }
   // 始める前に区切りを選び直す
   function setPhase(d, phase) {
     if (running(d.run) || paused(d.run) || !PHASES.includes(phase)) return false;
-    d.run = fresh(d.settings, phase, { round: d.run.round, task: d.run.task, title: d.run.title }); return true;
+    d.run = fresh(d.settings, phase, { round: d.run.round, ...carry(d.run) }); return true;
   }
   // 設定を変えたら、まだ始めていない区切りの長さに反映する
   function applySettings(d, s) {
@@ -159,8 +170,18 @@ window.FT = (() => {
       while (left > 0 && t < 24 * 60) { const take = Math.min(left, 60 - (t % 60)); h[Math.floor(t / 60)] += take; left -= take; t += take; } }
     return h;
   }
+  // 段取りの1件が今日何回進んだか（タスクが同じ、タスクなしなら名前が同じ集中を数える）
+  const planDone = (d, item, today) => d.sessions.filter((s) => s.date === today && (item.task ? s.task === item.task : !s.task && s.title === item.title)).length;
+  // 浮かんだこと（集中中に書き留めたもの）を足す
+  function park(d, text, now) {
+    const t = String(text || "").trim().slice(0, 200); if (!t) return null;
+    const x = { id: `p${Math.round(now).toString(36)}`, at: `${dayOf(now)} ${hm(now)}`, text: t, task: d.run.task || "", done: false };
+    d.inbox.push(x);
+    if (d.run.phase === "focus" && d.run.started != null) d.run.parked = (d.run.parked || 0) + 1;
+    return x;
+  }
   const toMin = (s) => { const [h, m] = String(s).split(":").map(Number); return h * 60 + m; };
 
-  return Object.freeze({ MIN, DEFAULTS, PHASES, settings, normalize, compact, fresh, len, running, paused, remaining, start, pause,
+  return Object.freeze({ MIN, DEFAULTS, PHASES, AMBIENTS, settings, planDone, park, normalize, compact, fresh, len, running, paused, remaining, start, pause,
     advance, catchUp, finish, reset, setPhase, applySettings, byDay, streak, byTask, byHour, dayOf, hm, toMin, pad });
 })();

@@ -109,6 +109,7 @@
       onFinished(res);
     }
     drawClock(now);
+    window.FW?.tick(now);
   }
 
   // ---- 描画 ----
@@ -154,6 +155,7 @@
     drawClock();
     drawReflect();
     drawToday();
+    window.FW?.draw();
     if (view !== "timer") window.FTViews?.[view]?.draw?.();
   }
 
@@ -165,9 +167,17 @@
     box.dataset.id = s.id; box.hidden = false;
     box.innerHTML = `<div class="ft-reflect-h"><b>${esc(s.min)}分の集中</b><span>${esc(s.start)}–${esc(s.end || "")}${s.task ? ` · ${esc(s.task)} ${esc(s.title)}` : ""}</span>
         <button type="button" class="ds-btn icon ghost sm" data-act="closeReflect" aria-label="閉じる"><svg viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg></button></div>
+      ${s.intent ? `<div class="ft-reflect-q"><span>「${esc(s.intent)}」は？</span><div id="reflectResult"></div></div>` : ""}
+      <div class="ft-reflect-q"><span>集中の深さ</span><div id="reflectDepth"></div></div>
       <div class="ft-reflect-row"><input class="ds-input" id="reflectNote" maxlength="200" placeholder="何が進んだ？（一言。Enter で残す）" value="${esc(s.note || "")}">
         <button type="button" class="ds-btn primary sm" data-act="saveReflect">残す</button></div>`;
+    reflectPick = { result: s.result || "", depth: s.depth || 0 };
+    if (s.intent) DSUI.seg($("reflectResult"), { items: RESULTS, value: reflectPick.result, onChange: (v) => { reflectPick.result = v; } });
+    DSUI.seg($("reflectDepth"), { items: DEPTHS, value: reflectPick.depth || "", onChange: (v) => { reflectPick.depth = v; } });
   }
+  const RESULTS = [{ value: "done", label: "やりきった" }, { value: "part", label: "途中まで" }, { value: "none", label: "進まなかった" }];
+  const DEPTHS = [{ value: 1, label: "散った" }, { value: 2, label: "ふつう" }, { value: 3, label: "深い" }];
+  let reflectPick = { result: "", depth: 0 };
 
   function drawToday() {
     const today = DSUI.date.today(), S = data.settings;
@@ -206,10 +216,11 @@
     $("taskRows").innerHTML = rows.map((x) => `<div class="ft-trow"><div class="ft-trow-name">${x.task ? `<b>${esc(x.task)}</b> ${esc(x.title)}` : '<span class="ds-muted">タスクなし</span>'}</div>
       <div class="ds-track"><i style="width:${(x.min / max * 100).toFixed(1)}%"></i></div><span class="ds-num">${esc(hmLabel(x.min))}</span></div>`).join("");
   }
+  const RESULT_MARK = { done: "✓", part: "…", none: "×" };
   function sessionRow(s) {
     return `<li><button type="button" data-session="${esc(s.id)}"><span class="ft-s-time">${esc(s.start)}<small>${esc(s.end || "")}</small></span>
-      <span class="ft-s-body"><b>${s.task ? `${esc(s.task)} ${esc(s.title)}` : '<span class="ds-muted">タスクなし</span>'}</b>${s.note ? `<small>${esc(s.note)}</small>` : ""}</span>
-      <span class="ft-s-min">${esc(s.min)}分${s.early ? '<small>早めに完了</small>' : ""}</span></button></li>`;
+      <span class="ft-s-body"><b>${s.task ? `${esc(s.task)} ${esc(s.title)}` : s.title ? esc(s.title) : '<span class="ds-muted">タスクなし</span>'}</b>${s.intent ? `<small class="ft-s-intent">${RESULT_MARK[s.result] || "・"} ${esc(s.intent)}</small>` : ""}${s.note ? `<small>${esc(s.note)}</small>` : ""}</span>
+      <span class="ft-s-min">${esc(s.min)}分${s.depth ? `<small class="ft-depth d${Number(s.depth)}">${["", "散った", "ふつう", "深い"][s.depth] || ""}</small>` : ""}${s.early ? '<small>早めに完了</small>' : ""}${s.parked ? `<small>浮かんだこと ${Number(s.parked)}</small>` : ""}</span></button></li>`;
   }
 
   // ---- 操作 ----
@@ -239,9 +250,19 @@
   }
   function saveReflect() {
     const id = $("reflect").dataset.id, note = $("reflectNote").value.trim().slice(0, 200);
-    commit((d) => { const s = d.sessions.find((x) => x.id === id); if (s) s.note = note; });
+    const { result, depth } = reflectPick;
+    let nextItem = null;
+    commit((d) => {
+      const s = d.sessions.find((x) => x.id === id); if (!s) return;
+      s.note = note;
+      if (result) s.result = result; else delete s.result;
+      if (depth) s.depth = Number(depth); else delete s.depth;
+      // やりきったら、この1回でやることを空にし、段取りが終わっていれば次の1件を選ぶ
+      if (result === "done" && d.run.intent === s.intent) d.run.intent = "";
+      nextItem = window.FW?.advancePlan(d, s) || null;
+    });
     reflectId = null; $("reflect").hidden = true;
-    DSUI.toast(note ? "一言を残しました" : "記録しました");
+    DSUI.toast(nextItem ? `段取りの次は「${nextItem.intent || nextItem.title}」です` : note ? "一言を残しました" : "記録しました");
   }
   function askLog() {
     const today = DSUI.date.today(), list = data.sessions.filter((s) => s.date === today && s.task);
@@ -258,8 +279,9 @@
 
   // records.js・settings.js から使う
   window.FA = {
-    get data() { return data; }, get tasks() { return tasks; }, get taskOk() { return taskOk; },
-    commit, chime: (k) => { unlockAudio(); chime(k, true); }, paint, hmLabel, sessionRow, taskItem, LABEL,
+    get data() { return data; }, get tasks() { return tasks; }, get taskOk() { return taskOk; }, get view() { return view; },
+    get audio() { unlockAudio(); return audio; },
+    commit, chime: (k) => { unlockAudio(); chime(k, true); }, paint, hmLabel, sessionRow, taskItem, LABEL, toggleRun,
   };
 
   async function init() {
@@ -272,7 +294,7 @@
     pick = DSUI.pick($("taskPick"), { cap: "取り組むこと", groups: [{ h: "", items: [{ value: "", name: "読み込み中…" }] }],
       onChange: (id) => {
         const t = tasks.find((x) => x.id === id);
-        commit((d) => { d.run.task = id || ""; d.run.title = t ? t.title : ""; });
+        commit((d) => { if ((d.run.task || "") !== (id || "")) d.run.intent = ""; d.run.task = id || ""; d.run.title = t ? t.title : ""; });
       } });
     DSUI.tabs($("tabs"), { items: [{ value: "timer", label: "タイマー" }, { value: "records", label: "記録" }, { value: "settings", label: "設定" }],
       onChange: (v) => {
@@ -284,7 +306,7 @@
     const [raw] = await Promise.all([DayShirube.call("store.get").catch(() => null), loadTasks()]);
     synced = JSON.stringify(raw);
     data = FT.normalize(raw);
-    if (raw && raw.v !== 2) commit(() => {});   // 古い形なら今の形で保存し直す
+    if (raw && raw.v !== 3) commit(() => {});   // 古い形なら今の形で保存し直す
     phaseSeg.set(data.run.phase);
     tick();   // 閉じていた間に終わった区切りを進める
     // 直前（15分以内）に終えた集中に一言がなければ聞く
@@ -295,6 +317,7 @@
     }
     paint();
     $("app").setAttribute("aria-busy", "false");
+    $("intent").disabled = false;   // 読み込む前に書いた分が、読み込んだ記録で上書きされないように
 
     $("start").onclick = toggleRun;
     $("finish").onclick = finishNow;

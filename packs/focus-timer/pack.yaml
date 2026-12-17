@@ -1,9 +1,16 @@
 id: focus-timer
 name: 集中タイマー
-description: タスクを1つ選んで集中と休みをくり返すタイマー。画面を離れても続きから数え、今日・週ごとの集中と時間帯の傾向を見て、AI に作業ログへ残してもらえる
-version: "2.0.0"
+description: 1回ごとにやることを決めて集中し、深く集中できる時間帯を見つけます。
+version: "3.3.1"
 author: DayShirube
+author_id: dayshirube   # official name: only catalog maintainers can publish it
 icon: "M12 21a8 8 0 1 0 0-16 8 8 0 0 0 0 16Zm0-11.5V13l2.5 2M10 2h4M19.5 5.5 18 7"
 screens:
   - {route: focus-timer, title: 集中タイマー, file: index.html, after: today}
+talk:
+  - {say: "今日の段取りを組んで", then: "今日のフォーカスと期限から集中して進める3〜5件を選び、1件ごとの最初の一歩と回数を表で見せます。OK のあと「今日の段取り」に並び、押すとタイマーにセットされます", shot: docs/timer.png}
+  - {say: "浮かんだことを振り分けて", then: "集中中に書き留めたことを、新しいタスク・既存タスクへの追記・メモ・やらないに分けて表で見せます。OK のあと反映し、「浮かんだこと」から片付けます"}
+  - {say: "今週の集中をふりかえって", then: "深く集中できた時間帯・やりきった割合・浮かんだことの数をまとめ、来週の段取りの組み方と目標の案を出します。グラフは「記録」で見られます", shot: docs/records.png}
 permissions: [tasks]
+cards:
+  - {slot: today.personal.side, title: 集中タイマー, file: card.html, height: 150}   # 今日の「自分時間」の右の列
