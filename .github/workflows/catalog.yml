@@ -15,7 +15,10 @@ jobs:
         with: { fetch-depth: 0 }   # 公式の名義の検査で、PR の元と比べる
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with: { python-version: "3.12" }
-      - run: python -m pip install --disable-pip-version-check --require-hashes --no-deps --only-binary :all: -r tools/requirements-pyyaml.txt   # 版とハッシュを固定
+      # PyYAML は版とハッシュを固定して入れる
+      - run: >-
+          python -m pip install --disable-pip-version-check --require-hashes --no-deps
+          --only-binary :all: -r tools/requirements-pyyaml.txt
       # 公式の名義（author_id: dayshirube）のパックを変えてよいのは、置き場に書き込める管理者の PR だけ。
       # 組織のメンバーを非公開にしていると author_association が MEMBER にならないので、リポジトリの権限を API で聞く
       - id: maintainer
@@ -41,7 +44,10 @@ jobs:
         with: { fetch-depth: 0 }   # each pack's ref is the last commit that changed it (tools/catalog.py pack_ref)
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with: { python-version: "3.12" }
-      - run: python -m pip install --disable-pip-version-check --require-hashes --no-deps --only-binary :all: -r tools/requirements-pyyaml.txt   # 版とハッシュを固定
+      # PyYAML は版とハッシュを固定して入れる
+      - run: >-
+          python -m pip install --disable-pip-version-check --require-hashes --no-deps
+          --only-binary :all: -r tools/requirements-pyyaml.txt
       # ref はパックごとに、そのフォルダを最後に変えたコミット。パック・取り下げ・開発者ページが変わらなければ一覧も変わらず、署名し直さなくてよい
       - run: python3 tools/catalog.py build --ref "${GITHUB_SHA}"
       - name: 変わっていればコミット
