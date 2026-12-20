@@ -1,7 +1,7 @@
 id: career
 name: キャリア
-description: 経歴とモチベーショングラフで経験を振り返り、スキルとSWOTで強みを整理する。就活・転職の候補や選考予定を比較し、次の一手をロードマップに残す。
-version: "0.8.3"
+description: 経験と強みを整理し、就活・転職の選考と次の一手を管理します。
+version: "0.8.4"
 sharing: open   # 改造して公開してよい
 author: "Creo"
 author_id: creo
