@@ -1,7 +1,7 @@
 id: meal-kitchen
 name: 食卓
 description: 冷蔵庫や棚の食品を写真で管理し、献立と食べた分の栄養を記録します。
-version: "0.3.1"
+version: "0.3.2"
 sharing: open   # 改造して公開してよい
 author: "Creo"
 author_id: creo
