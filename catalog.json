@@ -1,21 +1,29 @@
 {
-  "serial": 9,
+  "serial": 10,
   "name": "DayShirube 公式の置き場",
   "repo": "https://github.com/dayshirube/packs",
   "packs": [
     {
       "id": "career",
       "name": "キャリア",
-      "description": "経歴とモチベーショングラフで経験を振り返り、スキルとSWOTで強みを整理する。就活・転職の候補や選考予定を比較し、次の一手をロードマップに残す。",
-      "version": "0.8.3",
+      "description": "経験と強みを整理し、就活・転職の選考と次の一手を管理します。",
+      "version": "0.8.4",
       "author": "Creo",
       "author_id": "creo",
       "permissions": [],
       "source": "dayshirube/packs/packs/career",
-      "ref": "a7fb42e008fc6c88e8e32d3160b5b5b9f1e876ea",
-      "sha256": "246214c907f9e541ce2f3c4d6555176a9f89360ba12cd378eeb9882d2c1a4366",
+      "ref": "2a7dcb2c5c2c7d8e462e999cdbf1c97f76f1adbf",
+      "sha256": "895bdd64785f9cdf546f14e25da904abfa143fd5ce16afe849a00266faad0af8",
       "sharing": "open",
       "history": [
+        {
+          "version": "0.8.4",
+          "date": "2026-12-20",
+          "notes": [
+            "読み込み中に、届く中身の形の枠を出すようにしました。",
+            "画面のタブを「自己分析」と「進路」にまとめました。"
+          ]
+        },
         {
           "version": "0.8.3",
           "date": "2026-12-18",
@@ -73,7 +81,7 @@
       "id": "dinner-planner",
       "name": "飲み会の店探し",
       "description": "複数サイトから店を調べ、比較表・地図・コース詳細で会食候補を選ぶ",
-      "version": "0.4.1",
+      "version": "0.4.2",
       "author": "Creo",
       "author_id": "creo",
       "permissions": [
@@ -81,10 +89,17 @@
         "records"
       ],
       "source": "dayshirube/packs/packs/dinner-planner",
-      "ref": "a7fb42e008fc6c88e8e32d3160b5b5b9f1e876ea",
-      "sha256": "a9ccd0bb7595a86e7e874e563d8fddef6ac555bd207d891d6fb6e4fa219c447c",
+      "ref": "21a66621f331ca44060beb771552508f5f1a06fb",
+      "sha256": "f61318a92fdbb33f38bf6500ff7301f5b6f67ac6b1350fc9e9784436d11ea7cb",
       "sharing": "open",
       "history": [
+        {
+          "version": "0.4.2",
+          "date": "2026-12-20",
+          "notes": [
+            "読み込み中に、届く中身の形の枠を出すようにしました。"
+          ]
+        },
         {
           "version": "0.4.1",
           "date": "2026-12-18",
@@ -234,15 +249,23 @@
       "id": "investments",
       "name": "資産管理・投資分析",
       "description": "日本株・米国株・投信を円で集計し、配当・決算・投資判断を記録します",
-      "version": "0.27.1",
+      "version": "0.27.2",
       "author": "Creo",
       "author_id": "creo",
       "permissions": [],
       "source": "dayshirube/packs/packs/investments",
-      "ref": "a7fb42e008fc6c88e8e32d3160b5b5b9f1e876ea",
-      "sha256": "83eb62192f58c56f518502958f938f1e746d16ffc40b7db1fd5c3a7c460010a8",
+      "ref": "56f25d055cde0395c2f4b362f7147fdacf6a429b",
+      "sha256": "f9e4d85035d9fcbaa60105ce37e9b1b13531fb3d5e3c237a5102f327546af1eb",
       "sharing": "open",
       "history": [
+        {
+          "version": "0.27.2",
+          "date": "2026-12-20",
+          "notes": [
+            "読み込み中に、届く中身の形の枠を出すようにしました。",
+            "画面のタブを「資産」「分析・計画」「情報・記録」にまとめました。"
+          ]
+        },
         {
           "version": "0.27.1",
           "date": "2026-12-18",
@@ -461,13 +484,13 @@
       "id": "management-analysis",
       "name": "経営分析",
       "description": "事業ごとの利益と損益分岐点を月別で追い、競合や SWOT も AI と整理できます。",
-      "version": "0.20.1",
+      "version": "0.20.2",
       "author": "Creo",
       "author_id": "creo",
       "permissions": [],
       "source": "dayshirube/packs/packs/management-analysis",
-      "ref": "a7fb42e008fc6c88e8e32d3160b5b5b9f1e876ea",
-      "sha256": "5d19e4dc98c958319c399af90ac6a0e7e25e4be886ab41fc6f54b80987ff7597",
+      "ref": "8130cd83b86374a304ea0ef75ab97845be781a15",
+      "sha256": "d5f526ee5b8408f3da1ffc6fb2148c2fa8e3fbc60f69353c322414324779844f",
       "sharing": "open",
       "history": [
         {
@@ -475,6 +498,14 @@
           "date": "2026-12-18",
           "notes": [
             "改造した版を公開できるようにした（「改造して公開してよい」に変更）。"
+          ]
+        },
+        {
+          "version": "0.20.2",
+          "date": "2026-12-20",
+          "notes": [
+            "読み込み中に、届く中身の形の枠を出すようにしました。",
+            "画面のタブを「現状分析」と「計画・実行」にまとめ、見た目をそろえました。"
           ]
         },
         {
@@ -625,17 +656,24 @@
       "id": "meal-kitchen",
       "name": "食卓",
       "description": "冷蔵庫や棚の食品を写真で管理し、献立と食べた分の栄養を記録します。",
-      "version": "0.3.1",
+      "version": "0.3.2",
       "author": "Creo",
       "author_id": "creo",
       "permissions": [
         "records"
       ],
       "source": "dayshirube/packs/packs/meal-kitchen",
-      "ref": "a7fb42e008fc6c88e8e32d3160b5b5b9f1e876ea",
-      "sha256": "55eb8499be7ed455758b6ab3b6dd53c017e4b19af29c51f78a807d3310e8a6fb",
+      "ref": "8c4cacdac2497d1430841e2e80447437c86a7e32",
+      "sha256": "12f2cbe09dd09e5198f0175eb57231b494824e1c9ad9d37d5a9ed76fa93853bb",
       "sharing": "open",
       "history": [
+        {
+          "version": "0.3.2",
+          "date": "2026-12-20",
+          "notes": [
+            "読み込み中に、届く中身の形の枠を出すようにしました。"
+          ]
+        },
         {
           "version": "0.3.1",
           "date": "2026-12-18",
@@ -665,15 +703,22 @@
       "id": "money-book",
       "name": "家計簿",
       "description": "定期支出と入力の型で家計簿をつけ、収支の推移と内訳を見られます。",
-      "version": "2.5.1",
+      "version": "2.5.2",
       "author": "Creo",
       "author_id": "creo",
       "permissions": [],
       "source": "dayshirube/packs/packs/money-book",
-      "ref": "a7fb42e008fc6c88e8e32d3160b5b5b9f1e876ea",
-      "sha256": "996cd2929a3c12d55a64a8e01ed7832c249b821afabe8124d0ffccae371e339b",
+      "ref": "52f34e4e18ae1367b07d8e6cab5b3f22819f455f",
+      "sha256": "d48474f9440ecf806acfd1e8845c60d80647a0da801e27f578426ac20edabdf9",
       "sharing": "open",
       "history": [
+        {
+          "version": "2.5.2",
+          "date": "2026-12-20",
+          "notes": [
+            "読み込み中に、届く中身の形の枠を出すようにしました。"
+          ]
+        },
         {
           "version": "2.5.1",
           "date": "2026-12-18",
