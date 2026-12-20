@@ -1,4 +1,3 @@
-nav.ds-tabs{overflow:auto;max-width:100%;white-space:nowrap}
 nav button{flex:none}
 main,.stack{display:grid;gap:14px;min-width:0;grid-template-columns:minmax(0,1fr)}
 main{margin-top:16px;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
@@ -295,12 +294,6 @@ body{
  --accent:#08776f;--accent-soft:color-mix(in srgb,var(--portfolio-teal) 12%,transparent);
  --r:16px
 }
-nav.ds-tabs{border:1px solid var(--line);border-radius:14px;background:var(--surface);padding:5px;gap:3px;margin-bottom:0}
-nav.ds-tabs button{padding:9px 12px;border-radius:9px;color:var(--ink-2);flex:1 0 auto;justify-content:center}
-nav.ds-tabs button[aria-selected=true]{background:var(--portfolio-banner);color:white}
-nav.ds-tabs button[aria-selected=true]::after{display:none}
-nav.ds-tabs button:focus-visible{outline-offset:-2px}
-nav.ds-tabs svg{stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;fill:none;stroke:currentColor}
 .ds-btn,.ds-pick-btn{border-radius:10px}
 .ds-btn.primary{background:#08776f;color:white}
 .ds-card{min-width:0;box-shadow:inset 0 0 0 1px var(--line),0 3px 10px #102b4406}
@@ -323,7 +316,6 @@ main .snapshot strong{font-size:calc(20px * var(--fs,1))}
 main .track,.weight{background:color-mix(in srgb,var(--ink) 8%,transparent)}
 main .hero .track{background:#ffffff2b}
 @media(max-width:710px){
- nav.ds-tabs button{padding:8px 10px}
  main :is(.hero,.snapshot,.position-summary){padding:16px}
  main .snapshot strong{font-size:calc(16px * var(--fs,1))}
  .snapshot.stats,.snapshot .stats{grid-template-columns:repeat(2,minmax(0,1fr))}

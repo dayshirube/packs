@@ -82,7 +82,8 @@ function edit(k,id,prefill){
 const releases=createNews({main,U,call,btn,today,validURL,quote:x=>prices.quote(x)})
 function openNews(name){
  releases.focus(name)
- document.querySelector('nav [data-v="news"]').click()
+ portfolioTabs.set('news')
+ selectPage('news')
 }
 const holdings=createHoldings({U,main,openNews,btn,stat,sum,known,yen,pct,gain,quote:x=>prices.quote(x),plot:(...args)=>charts.plot(...args)})
 function rows(k,a){
@@ -276,6 +277,14 @@ main.onclick=async ev=>{
 }
 await read()
 const prices=createPrices({main,U,call,render})
-U.tabs(document.querySelector('nav'),{items:Object.entries(labels).map(([value,label])=>({value,label,icon:tabIcon(value)})),onChange:v=>{tab=v;holdings.reset();render()}})
+function selectPage(v){tab=v;holdings.reset();render()}
+const portfolioTabs=U.tabs(document.querySelector('nav'),{
+ items:Object.entries(labels).map(([value,label])=>({value,label,icon:tabIcon(value)})),
+ groups:[
+  {label:'資産',values:['home','hold','monthly','pay']},
+  {label:'分析・計画',values:['analysis','history','future']},
+  {label:'情報・記録',values:['watch','news','log']}
+ ],onChange:selectPage
+})
 render()
 })().catch(err=>document.querySelector('main').textContent='読み込みエラー '+err.message)
