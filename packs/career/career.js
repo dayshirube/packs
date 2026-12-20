@@ -101,7 +101,7 @@ $("page").addEventListener("click", event => {
   if (data.roleSwot) {
     swotTarget = data.roleSwot;
     goTab("swot");
-    $("tabs").querySelector('[aria-pressed="true"]')?.focus();
+    $("tabs").querySelector('[aria-selected="true"]')?.focus();
     return;
   }
   if ("atlasPeriod" in data) return selectAtlas(button);
@@ -119,7 +119,7 @@ $("page").addEventListener("click", event => {
   }
   if ("allSkills" in data) {
     goTab("skills");
-    $("tabs").querySelector('[aria-pressed="true"]')?.focus();
+    $("tabs").querySelector('[aria-selected="true"]')?.focus();
     return;
   }
   if ("add" in data || data.edit) {
@@ -160,13 +160,17 @@ new ResizeObserver(([entry]) => {
 
 (async () => {
   matchMedia("(prefers-color-scheme: dark)").addEventListener("change", DSUI.theme);
+  $("status").innerHTML = DSUI.loading?.("cards") ?? "読み込み中…";
   DSUI.theme();
   try {
     book = checkedBook(await DayShirube.call("store.get"));
-    tabsControl = DSUI.seg($("tabs"), {value: tab, items: [
+    tabsControl = DSUI.tabs($("tabs"), {value: tab, groups: [
+      {label:"自己分析", values:["current","timeline","skills","swot"]},
+      {label:"進路", values:["companies","roadmap"]}
+    ], items: [
       {value: "current", label: "現在地"}, {value: "timeline", label: "年表・意欲"}, {value: "skills", label: "スキル"}, {value:"swot", label:"SWOT"}, {value: "companies", label: "気になる会社"}, {value: "roadmap", label: "ロードマップ"}
     ], onChange: goTab});
-    $("status").hidden = true;
+    $("status").replaceChildren();
     render();
   } catch (error) { $("status").textContent = "記録を読み込めませんでした。" + error.message; }
 })();
