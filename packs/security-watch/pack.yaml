@@ -1,9 +1,10 @@
 id: security-watch
 name: セキュリティ確認
 description: GitHubのDependabot・CodeQLの指摘や公開部品を定期確認し、指摘の優先順位と種類ごとの対応方針をまとめて表示します。
-version: "0.8.0"
+version: "0.8.2"
 author: DayShirube
 author_id: dayshirube   # official name: only catalog maintainers can publish it
+sharing: open   # 改造して公開してよい
 icon: "M12 3l8 3v5c0 4.4-3.1 8.2-8 10-4.9-1.8-8-5.6-8-10V6zM8.5 12l2.4 2.4 4.6-4.6"
 screens:
   - {route: security-watch, title: セキュリティ確認, file: index.html, group: work}
