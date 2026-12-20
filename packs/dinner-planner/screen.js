@@ -261,6 +261,7 @@
     act(() => DSUI.openDoc(url));
   });
 
+  results.innerHTML = DSUI.loading?.("cards") ?? "候補を読み込み中";
   try {
     await DSUI.theme();
     const saved = await DayShirube.call("store.get");
