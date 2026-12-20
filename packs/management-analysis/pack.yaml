@@ -2,7 +2,7 @@
 id: management-analysis
 name: 経営分析
 description: 事業ごとの利益と損益分岐点を月別で追い、競合や SWOT も AI と整理できます。
-version: "0.20.1"
+version: "0.20.2"
 sharing: open   # 改造して公開してよい
 author: "Creo"
 author_id: creo
