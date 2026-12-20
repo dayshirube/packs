@@ -1,5 +1,5 @@
 {
-  "serial": 10,
+  "serial": 11,
   "name": "DayShirube 公式の置き場",
   "repo": "https://github.com/dayshirube/packs",
   "packs": [
@@ -775,17 +775,32 @@
       "id": "security-watch",
       "name": "セキュリティ確認",
       "description": "GitHubのDependabot・CodeQLの指摘や公開部品を定期確認し、指摘の優先順位と種類ごとの対応方針をまとめて表示します。",
-      "version": "0.8.0",
+      "version": "0.8.2",
       "author": "DayShirube",
       "author_id": "dayshirube",
       "permissions": [
         "network"
       ],
       "source": "dayshirube/packs/packs/security-watch",
-      "ref": "91e7b09fe14e2ecd426779f932b9a77669b570a8",
-      "sha256": "0e0cde50e01b91fd8bf9a0fc8f7502b8311b3088da344af296196a4bca3418d7",
+      "ref": "b72bf5270613d97adddfef86b032a4576432d5eb",
+      "sha256": "6a8f4d24e65a6c0baaefe694438e61543c1cce6770fa76967f98b436a12af4cd",
       "sharing": "open",
       "history": [
+        {
+          "version": "0.8.2",
+          "date": "2026-12-20",
+          "notes": [
+            "読み込み中に、届く中身の形の枠を出すようにしました。",
+            "改造した版を公開できるようにした（「改造して公開してよい」に変更）。"
+          ]
+        },
+        {
+          "version": "0.8.1",
+          "date": "2026-12-20",
+          "notes": [
+            "表示言語が日本語以外のとき、画面を英語で表示します。"
+          ]
+        },
         {
           "version": "0.8.0",
           "date": "2026-12-16",
@@ -840,8 +855,8 @@
     {
       "id": "team-ops",
       "name": "チーム運営",
-      "description": "チーム別のホーム・案件・進捗と分析・議論ボード。目標の推移、仕事の日程と親子関係を確認し、会議やAIとの議論をテーマ別に蓄積し、決定や次の問いを検索して再開する",
-      "version": "0.11.1",
+      "description": "チームの目標・案件・進捗・議論を一か所にまとめ、続きから話せます。",
+      "version": "0.11.2",
       "author": "DayShirube",
       "author_id": "dayshirube",
       "permissions": [
@@ -849,10 +864,19 @@
         "network"
       ],
       "source": "dayshirube/packs/packs/team-ops",
-      "ref": "dbb844a8b547d5b90b248232b23e9e48409dacd4",
-      "sha256": "3b94891b772717611f4452f887abb30434ea4a819e26a6459ba9b91f3f11cc1b",
+      "ref": "77c481e10c394825e972b1f24aa5146e9214c815",
+      "sha256": "ae55fd4468c1a0795e3e5f79e61549ac2bcba6febc51ee7ae2ef08f99b1cb85d",
       "sharing": "open",
       "history": [
+        {
+          "version": "0.11.2",
+          "date": "2026-12-20",
+          "notes": [
+            "読み込み中に、届く中身の形の枠を出すようにしました。",
+            "改造した版を公開できるようにした（「改造して公開してよい」に変更）。",
+            "画面のタブの見た目を、ほかの画面とそろえました。"
+          ]
+        },
         {
           "version": "0.11.1",
           "date": "2026-12-15",
