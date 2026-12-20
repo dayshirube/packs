@@ -81,6 +81,7 @@
       <div id="recurring"></div>
     </section>
     <section class="ds-card"><h2 class="ds-h">一覧 <small id="count"></small></h2><div id="list"></div></section>
+    <script>document.getElementById("list").innerHTML = DSUI.loading?.("list") ?? "";</script>
   </div>
   <div>
     <section class="ds-card"><h2 class="ds-h">この月</h2>
@@ -88,6 +89,7 @@
     </section>
     <section class="ds-card" id="budgetCard"><h2 class="ds-h">予算 <small>私用の支出</small></h2><div id="budget"></div><div class="today-left" id="todayLeft"></div></section>
     <section class="ds-card"><h2 class="ds-h">カテゴリ別の支出</h2><div id="cats"></div></section>
+    <script>document.getElementById("cats").innerHTML = DSUI.loading?.("lines") ?? "";</script>
     <section class="ds-card"><h2 class="ds-h">口座の残高 <small>月末時点</small></h2><div id="accs"></div></section>
   </div>
 </div>
