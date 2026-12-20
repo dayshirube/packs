@@ -21,7 +21,8 @@ function scopeControls(t) {
 
 function taskNotice() {
   if (taskLoad === "ready") return "";
-  const states = { unset: "このチームの大枠を選ぶと、チームの仕事が表示されます。", loading: "チームの仕事を読み込み中…", error: "タスクを取得できません。画面を再読み込みしてください。" };
+  if (taskLoad === "loading") return DSUI.loading?.("rows", "チームの仕事を読み込み中…") ?? "<p>チームの仕事を読み込み中…</p>";
+  const states = { unset: "このチームの大枠を選ぶと、チームの仕事が表示されます。", error: "タスクを取得できません。画面を再読み込みしてください。" };
   return `<p class="work-notice">${states[taskLoad]} ${taskLoad === "unset" ? goButton("charter", "大枠を選ぶ") : ""}</p>`;
 }
 

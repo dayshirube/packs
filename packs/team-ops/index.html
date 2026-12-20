@@ -252,8 +252,8 @@ const progressSections = { work: renderWorkList, schedule: renderSchedule, wbs: 
 const PANELS = { home: renderHome, cases: renderCases, charter: renderCharter, meetings: renderMeetings, issues: renderIssues,
   progress: () => Object.values(progressSections).forEach(draw => draw()), events: renderEvents, board: renderBoard };
 const tab = $("#tab");
-tab.className = "ds-seg"; tab.setAttribute("role", "group"); tab.setAttribute("aria-label", "チーム運営");
-tab.innerHTML = TABS.map(([key, name]) => `<button type="button" data-go="${key}">${name}</button>`).join("");
+tab.setAttribute("aria-label", "チーム運営");
+const teamTabs = DSUI.tabs(tab, {items: TABS.map(([value, label]) => ({value, label})), onChange: go});
 
 function go(v, opts = {}) {
   if ($("#backlogDialog").open) $("#backlogDialog").close();
@@ -261,7 +261,7 @@ function go(v, opts = {}) {
   view = section ? "progress" : v;
   if (Boolean(T().caseOpen) !== (view === "cases")) { T().caseOpen = view === "cases"; save(true); }
   const screen = view === "events" ? "progress" : ["cases", "progress", "board"].includes(view) ? view : "home";
-  for (const button of tab.children) button.setAttribute("aria-pressed", String(button.dataset.go === screen));
+  if (teamTabs.value !== screen) teamTabs.set(screen);
   $("#backBar").hidden = !["charter", "meetings", "issues", "events"].includes(view);
   const back = $("#backBar button");
   back.dataset.go = view === "events" ? "progress" : "home";
@@ -572,6 +572,8 @@ document.addEventListener("keydown", (ev) => {
 });
 
 (async () => {
+  $("#v-home").hidden = false;
+  $("#v-home").innerHTML = DSUI.loading?.("cards") ?? "読み込み中…";
   await DSUI.theme();
   try {
     const saved = await DayShirube.call("store.get");
