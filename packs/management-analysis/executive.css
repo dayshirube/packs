@@ -50,10 +50,10 @@
 .ex-metrics button{padding:6px}
 }
 
-#managementViews{padding:16px 0;display:flex;gap:8px}
+#managementViews{padding:4px;display:flex;flex-wrap:wrap;gap:2px;background:var(--surface-2);width:fit-content;max-width:94%;margin:12px auto}
 #managementViews[hidden]{display:none}
 #managementViews a{padding:8px 14px;border-radius:10px;color:var(--ink);text-decoration:none}
-#managementViews [aria-current]{background:var(--accent-soft);color:var(--accent);font-weight:700}
+#managementViews [aria-current]{background:var(--surface);color:var(--ink);font-weight:600;box-shadow:var(--shadow-sm)}
 .ex-plan{display:grid;gap:14px;min-width:0;padding-bottom:24px}
 .exec .cc-neg{color:var(--critical)}
 .exec .cc-pos{color:var(--good)}

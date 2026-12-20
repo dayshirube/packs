@@ -1043,6 +1043,7 @@ button.cdf-entry:hover,button.cdf-entry[aria-pressed=true] {border-color:var(--c
   </div>
 </header>
 <nav class="wrap" id="managementViews" hidden><a href="#business">月別実績</a><a href="#executive">経営ダッシュボード</a></nav>
+<div class="wrap" id="firstLoad"></div>
 <main class="wrap" id="executive" hidden></main>
 <main class="wrap" id="business" hidden></main>
 <main class="wrap" id="overview" hidden></main>
@@ -1298,6 +1299,7 @@ button.cdf-entry:hover,button.cdf-entry[aria-pressed=true] {border-color:var(--c
 </dialog>
 <script src="/pack-sdk.js"></script>
 <script src="/pack-ui.js"></script>
+<script>document.getElementById("firstLoad").innerHTML = window.DSUI?.loading?.("stats") ?? "";</script>
 <script src="competitor-simulation.js"></script>
 <script src="competitor-cdf.js"></script>
 <script src="cashflow.js"></script>
@@ -2619,6 +2621,23 @@ else {
   byId('duration').onchange=e=>changePeriod(Number(e.target.value));
 }
 
+const pageNav = document.querySelector('header nav');
+const pageTabs = window.DSUI?.tabs(pageNav, {
+  items:[...pageNav.querySelectorAll('a')].map(a=>({value:a.hash.slice(1),label:a.textContent.trim()})),
+  groups:[
+    {label:'現状分析',values:['overview','finance','comparison']},
+    {label:'計画・実行',values:['swot','impact','execution']}
+  ],
+  onChange(value) {
+    const control = document.activeElement;
+    window.addEventListener('hashchange', () => {
+      if (location.hash === '#'+value && document.activeElement === document.body && pageNav.contains(control)) {
+        control.focus({preventScroll:true});
+      }
+    }, {once:true});
+    location.hash = value;
+  }
+});
 function switchPage(event) {
   const hash = location.hash;
   const routes = {'#finance':'finance','#breakeven':'finance','#cashflow':'finance','#execution':'execution','#comparison':'comparison','#market':'market','#timeline':'timeline','#swot':'swot','#impact':'impact','#impact-compare':'impact','#impact-scenarios':'impact',...Object.fromEntries(riskRoutes.map(hash=>[hash,'impact']))};
@@ -2631,6 +2650,8 @@ function switchPage(event) {
   for (const main of document.querySelectorAll('main')) main.hidden = main.id!==page;
   const external=['comparison','timeline','strategy','market'].includes(page);
   byId('external').hidden=!external;
+  const activeTab=external ? 'comparison' : page;
+  if (!personal && pageTabs && pageTabs.value !== activeTab) pageTabs.set(activeTab);
   document.querySelectorAll('header nav a,#external a').forEach(a=>{
     const active=external && a.closest('header')?'comparison':page;
     if (a.hash==='#'+active) a.setAttribute('aria-current','page');
@@ -2651,7 +2672,7 @@ function switchPage(event) {
   if (isRiskView() && event?.oldURL && riskRoutes.includes(new URL(event.oldURL).hash)) return;
   window.scrollTo(0,0);
 }
-Management.init().then(()=>{
+Management.init().finally(()=>byId('firstLoad').remove()).then(()=>{
   addEventListener('hashchange',switchPage);
   switchPage();
 });

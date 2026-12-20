@@ -14,12 +14,13 @@
 body {padding:0 0 40px; background:var(--page)}
 body, header nav a {font-size:calc(14px * var(--fs))}
 header .brand svg {display:block; background:#215ec2}
-header nav {display:flex; background:none; padding:0; gap:6px}
+header nav {display:flex; flex-wrap:wrap; background:var(--surface-2); padding:4px; gap:2px}
+header nav.ds-tab-groups {background:transparent; padding:0; gap:10px; margin:0; justify-content:flex-start}
 header nav a {padding:10px 16px; white-space:nowrap; border-radius:10px; justify-content:center}
-header nav a[aria-current] {box-shadow:none; background:var(--soft)}
-#external:not([hidden]) {display:flex; gap:24px; border-bottom:1px solid var(--line); margin-top:14px}
-#external a {text-decoration:none; color:var(--sub); padding:10px 4px; font-weight:600}
-#external a[aria-current] {color:var(--blue); box-shadow:inset 0 -3px var(--blue)}
+header nav a[aria-current] {box-shadow:var(--shadow-sm); background:var(--surface); color:var(--ink)}
+#external:not([hidden]) {display:flex; flex-wrap:wrap; width:fit-content; max-width:94%; gap:2px; padding:4px; background:var(--surface-2); border-radius:14px; margin-top:14px}
+#external a {text-decoration:none; color:var(--sub); padding:6px 10px; border-radius:10px; font-weight:600}
+#external a[aria-current] {color:var(--ink); background:var(--surface); box-shadow:var(--shadow-sm)}
 .mg-row,.mg-kpis button>span,.mg-link,.mg-primary,.mg-key,.mg-decision h2,.mg-event,.mg-readout {
   display:flex; align-items:center; gap:8px;
 }
