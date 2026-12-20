@@ -151,7 +151,7 @@ function renderDiscussionLibrary(team) {
     <div class="ds-seg" role="group" aria-label="議論の状態">${[["all","すべて"],["open","検討中"],["closed","ひと区切り"]].map(([id,name]) => `<button data-discussion-filter="${id}" aria-pressed="${state.filter===id}">${name}</button>`).join("")}</div>
     <button class="ds-btn primary" data-new-discussion ${state.load === "ready" ? "" : "disabled"}>＋ 新しい議論</button></div>
     <div class="discussion-result-heading"><h2>保存した議論</h2><span id="discussionCount" aria-live="polite"></span></div>
-    ${state.load === "loading" ? '<p role="status">議論を読み込み中…</p>' : state.load === "error" ? '<p role="alert">議論を読み込めませんでした。 ' + esc(state.message) + ' <button class="work-link" data-discussion-retry>再試行</button></p>' : ""}
+    ${state.load === "loading" ? (DSUI.loading?.("cards", "議論を読み込み中…") ?? "<p role=\"status\">議論を読み込み中…</p>") : state.load === "error" ? '<p role="alert">議論を読み込めませんでした。 ' + esc(state.message) + ' <button class="work-link" data-discussion-retry>再試行</button></p>' : ""}
     <div id="discussionResults"></div></div>`;
   renderDiscussionResults(team);
   root.querySelector("input").oninput = e => { state.query = e.target.value; renderDiscussionResults(team); };
