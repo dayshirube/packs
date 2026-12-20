@@ -46,7 +46,7 @@ CORE_ROUTES = {"chat", "today", "claude", "toolbox", "toolbox-rules", "settings"
 OFFICIAL_IDS = {
     "ai-sessions", "attendance", "basics", "board", "body-make", "bots", "calendar", "cloud-costs", "dev-tools",
     "document-organizer", "documents",
-    "engineer", "english", "learning", "memo", "pc", "people", "pm", "reading-log", "retro", "slide-deck",
+    "engineer", "english", "learning", "memo", "passwords", "pc", "people", "pm", "reading-log", "retro", "slide-deck",
     "travel-planner", "travel-split", "trend-watch", "wardrobe",
     "skin-amber", "skin-aurora", "skin-contrast", "skin-forest", "skin-fuji", "skin-grove", "skin-sakura", "skin-sepia",
     "skin-study", "skin-sumi",
