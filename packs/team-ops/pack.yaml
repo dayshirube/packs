@@ -2,7 +2,7 @@
 id: team-ops
 name: チーム運営
 description: チームの目標・案件・進捗・議論を一か所にまとめ、続きから話せます。
-version: "0.11.2"
+version: "0.11.3"
 author: DayShirube
 author_id: dayshirube   # official name: only catalog maintainers can publish it
 sharing: open   # 改造して公開してよい
