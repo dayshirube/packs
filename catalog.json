@@ -1,5 +1,5 @@
 {
-  "serial": 11,
+  "serial": 12,
   "name": "DayShirube 公式の置き場",
   "repo": "https://github.com/dayshirube/packs",
   "packs": [
@@ -856,7 +856,7 @@
       "id": "team-ops",
       "name": "チーム運営",
       "description": "チームの目標・案件・進捗・議論を一か所にまとめ、続きから話せます。",
-      "version": "0.11.2",
+      "version": "0.11.3",
       "author": "DayShirube",
       "author_id": "dayshirube",
       "permissions": [
@@ -864,10 +864,17 @@
         "network"
       ],
       "source": "dayshirube/packs/packs/team-ops",
-      "ref": "77c481e10c394825e972b1f24aa5146e9214c815",
-      "sha256": "ae55fd4468c1a0795e3e5f79e61549ac2bcba6febc51ee7ae2ef08f99b1cb85d",
+      "ref": "faf973938b025cad2f776a84f03b3da2162b329d",
+      "sha256": "6a92fe5c24773b0c0e0b9e1bfc64a84e336ef21aeac9611ac89392263150325b",
       "sharing": "open",
       "history": [
+        {
+          "version": "0.11.3",
+          "date": "2026-12-22",
+          "notes": [
+            "チーム設定や定例の記録を開いているとき、上の「ホーム」を押しても戻らなかったのを直しました。"
+          ]
+        },
         {
           "version": "0.11.2",
           "date": "2026-12-20",
