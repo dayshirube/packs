@@ -254,6 +254,11 @@ const PANELS = { home: renderHome, cases: renderCases, charter: renderCharter, m
 const tab = $("#tab");
 tab.setAttribute("aria-label", "チーム運営");
 const teamTabs = DSUI.tabs(tab, {items: TABS.map(([value, label]) => ({value, label})), onChange: go});
+// チーム設定・定例の記録などを開いている間も、上のタブは「ホーム」のまま。もう一度押したらタブの画面に戻る。
+tab.addEventListener("click", event => {
+  const value = event.target.closest("[data-v]")?.dataset.v;
+  if (value && value !== view) go(value);
+});
 
 function go(v, opts = {}) {
   if ($("#backlogDialog").open) $("#backlogDialog").close();
