@@ -1,0 +1,17 @@
+<!doctype html>
+<meta charset="utf-8">
+<link rel="stylesheet" href="/pack-ui.css">
+<link rel="stylesheet" href="pulse.css">
+<script src="/pack-sdk.js"></script>
+<script src="/pack-ui.js"></script>
+<div class="ds-bar gp-top">
+  <div id="tabs"></div>
+  <span class="ds-spacer"></span>
+  <span class="gp-at" id="at"></span>
+  <span id="refresh"></span>
+  <button type="button" class="ds-btn sm ghost" id="settings" title="分野・見張るリポジトリ・観点">設定</button>
+</div>
+<div id="app"></div>
+<script>document.getElementById("refresh").outerHTML = DSUI.iconButton("refresh", "GitHub から取り直す", { id: "refresh" });
+document.getElementById("app").innerHTML = DSUI.loading("list");</script>
+<script src="pulse.js"></script>

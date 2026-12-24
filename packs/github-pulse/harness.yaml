@@ -1,0 +1,3 @@
+never:
+  - 「GitHub の動き」の週のまとめに、README や版の説明を開いて確かめていない機能・数字を書かない。出典（sources）は実際に開いたページだけにする。
+  - 週のまとめは node pulse.js save で保存し、node pulse.js check が通るまで「できた」と言わない。
