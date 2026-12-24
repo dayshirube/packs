@@ -5,6 +5,8 @@ description: AIのレビューや会話から出た提案を集め、進める�
 version: "0.1.0"
 author: DayShirube
 author_id: dayshirube   # official name: only catalog maintainers can publish it
+sources:
+  - {name: Sample idea-box screenshot, own: true, files: [docs/screen.png]}
 sharing: open   # 改造して公開してよい
 category: work
 icon: "M4 7h16v12a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7Zm0 0 2-3h12l2 3M9 12h6"

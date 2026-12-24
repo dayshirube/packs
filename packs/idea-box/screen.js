@@ -147,7 +147,7 @@
   function ideaFields(d = {}) {
     return [
       { name: "title", label: "題", value: d.title, required: true, maxlength: 120 },
-      { row: [{ name: "target", label: "対象", value: d.target, placeholder: "DayShirube・よん読 など", suggest: [...new Set(store.ideas.map((x) => x.target).filter(Boolean))] },
+      { row: [{ name: "target", label: "対象", value: d.target, placeholder: "商品A・社内サイト など", suggest: [...new Set(store.ideas.map((x) => x.target).filter(Boolean))] },
         { name: "kind", label: "種類", type: "select", options: KIND_OPTIONS, value: d.kind || "improve" },
         { name: "urgency", label: "急ぎ", type: "select", options: URGENCY_OPTIONS, value: d.urgency || "mid" }] },
       { name: "why", label: "理由", type: "textarea", rows: 2, value: d.why },
@@ -212,7 +212,7 @@
 
 題: ${d.title}（id: ${d.id}）
 ${[d.target && `対象: ${d.target}`, `種類: ${P.KIND[d.kind]}`, d.effort && `手間: ${d.effort}`, d.why && `理由: ${d.why}`, d.note && `私のメモ: ${d.note}`].filter(Boolean).join("\n")}
-${d.body ? `\n詳しく:\n${d.body}` : ""}`.slice(0, 3800);
+${d.body ? `\n詳しく${d.body.length > 2400 ? "（長いので先頭だけです。全文は data/pack-store/idea-box.json の同じ id で読んでください）" : ""}:\n${d.body.slice(0, 2400)}` : ""}`.slice(0, 3800);
     await DSUI.chat(text, { title: `提案: ${d.title}`.slice(0, 60) });
   }
   async function hand() {
