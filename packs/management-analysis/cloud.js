@@ -24,7 +24,7 @@ const CloudCosts = (() => {
       <small>${Number.isFinite(n)?caption:'記録なし・集計条件を確認'}</small></div>`;
     const expanded = panel.querySelector('details')?.open;
     const html = `<div class="mg-row"><h2>クラウドの費用</h2>
-        <button class="ds-btn sm" data-refresh>再読込</button></div>` +
+        ${DSUI.refresh("再読込",{data:{refresh:""}})}</div>` +
       (ok ? `<div class="biz-costs">
         ${cost(label,total,values.length===2?'Azure ＋ AI API':'一部のみ・未集計分を除く')}
         ${cost('Azure',azure,date(azureDate)+' まで')}
