@@ -4,7 +4,7 @@ name: 家計簿
 description: 定期支出と入力の型で家計簿をつけ、収支の推移と内訳を見られます。
 version: "2.5.3"
 sources:
-  - {name: Sample household ledger screenshots, own: true, files: [analysis.png, category-detail.png, month.png, screen.png]}
+  - {name: Sample household ledger screenshots, own: true, files: [docs/analysis.png, docs/category-detail.png, docs/month.png, docs/screen.png]}
 sharing: open   # 改造して公開してよい
 author: "Creo"
 author_id: creo
