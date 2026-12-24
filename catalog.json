@@ -1,5 +1,5 @@
 {
-  "serial": 15,
+  "serial": 16,
   "name": "DayShirube 公式の置き場",
   "repo": "https://github.com/dayshirube/packs",
   "packs": [
@@ -388,6 +388,29 @@
           "date": "2026-12-21",
           "notes": [
             "初版。請求の推移・差の理由・日ごとと時間帯ごとの使用量・家電の目安"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "idea-box",
+      "name": "提案箱",
+      "description": "AIのレビューや会話から出た提案を集め、進める・保留・見送りを決めてAIに渡せます。",
+      "version": "0.1.0",
+      "author": "DayShirube",
+      "author_id": "dayshirube",
+      "permissions": [],
+      "source": "dayshirube/packs/packs/idea-box",
+      "ref": "15d919a581e577b6b3c10380acd5c33385afa7c6",
+      "sha256": "6294dde1038af59d9492402cb54c4581f181f19e7a888f61dac1e2dbd4a51125",
+      "sharing": "open",
+      "history": [
+        {
+          "version": "0.1.0",
+          "date": "2026-12-24",
+          "notes": [
+            "最初の版。AI のレビューや会話から出た提案を取り込み、進める・保留（見直す日つき）・見送りを決められる",
+            "決めたことを、AI に渡す文にしてコピーできる。見送りの理由も渡すので、同じ提案がくり返されにくい"
           ]
         }
       ]
