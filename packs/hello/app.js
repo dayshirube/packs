@@ -84,7 +84,7 @@ permissions: [tasks]      # 使う窓口に合わせて（tasks・network）`;
       <div class="hl-lesson">
         <div class="ds-card hl-demo"><div class="ds-h">動かす</div><div data-demo></div></div>
         <div class="ds-card hl-src"><div class="ds-h">コード <small>左で動いている関数そのもの（lessons.js）</small><span class="ds-spacer"></span>
-          <button type="button" class="ds-btn sm ghost" data-copy>コピー</button></div><pre class="hl-code">${code(source(s.fn))}</pre></div>
+          ${DSUI.iconButton("copy", "コードをコピー", { data: { copy: "" } })}</div><pre class="hl-code">${code(source(s.fn))}</pre></div>
       </div>`;
     box.querySelector("[data-copy]").onclick = () => DSUI.copy(source(s.fn), "コードをコピーしました");
     try { await s.fn(box.querySelector("[data-demo]")); }
