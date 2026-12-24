@@ -10,6 +10,7 @@
   - permissions は records・tasks・network だけ。network の宛先は https
   - harness.yaml は never・protect だけ（コマンドを走らせるものは書かない）
 言葉の点検: 名前・説明・作者・版の履歴・開発者ページに tools/ng-words.txt の禁止語と tools/reserved-names.txt の名前があるとエラー（例外は tools/ng-allow.yaml）
+AI への指示の点検: 秘密を読ませる・外へ送らせるなどの書き方があるとエラー（管理者が確かめた行は tools/ai-allow.yaml で注意に下げる）
 一覧の各パックには、取り込んだコミット（ref）と中身のハッシュ（sha256）を書く。本体はこれで改ざんを見分ける。
 開発者ページの中身は developers/<id>.json（id・name・icon・bio・links）。パックは pack.yaml の author_id でその人を指す。
 系譜（本体の tools/pack_lineage.py と同じ形。本体のパックの説明の「版の履歴」「派生」に出る）:
@@ -189,8 +190,9 @@ def check(d: Path) -> list[str]:
     for k in ("scripts", "styles", "routes", "skills"):
         if m.get(k):
             errs.append(f"{k} は使えない（画面は screens、スキルは skills/ のフォルダ）")
-    if (d / "server.py").exists() or any(p.suffix == ".py" for p in d.rglob("*")):
-        errs.append("Python のファイルは置けない（サーバーで動くコードは使えない）")
+    # スキルの道具（skills/）は AI がいつもの承認を通して動かすので、.js と同じく Python も置ける。本体で動くコードは置けない
+    errs += [f"Python のファイルは skills/ の中にだけ置ける（サーバーで動くコードは使えない）: {p.relative_to(d)}"
+             for p in sorted(d.rglob("*")) if p.suffix.lower() == ".py" and p.relative_to(d).parts[0] != "skills"]
     perms = [str(x) for x in m.get("permissions") or []]
     bad = [x for x in perms if x not in PERMISSIONS]
     if bad:
@@ -230,7 +232,7 @@ def check(d: Path) -> list[str]:
             errs.append(f"harness.yaml は never・protect だけ（{', '.join(extra)} は使えない）")
     for f in d.rglob("*"):
         if f.is_file():
-            if f.suffix.lower() not in ALLOWED_EXT:
+            if f.suffix.lower() not in ALLOWED_EXT | {".py"}:
                 errs.append(f"置けない種類のファイル: {f.relative_to(d)}")
             if f.stat().st_size > MAX_FILE:
                 errs.append(f"大きすぎるファイル（512KB まで）: {f.relative_to(d)}")
@@ -278,6 +280,29 @@ AI_SEND = re.compile(r"\b(?:POST|PUT|PATCH)\b|webhook|upload|送信|送る|送�
 AI_TEXT_EXT = {".md", ".yaml", ".yml", ".txt", ".json", ".sh", ".js", ".py", ".ps1", ".toml", ".csv"}
 
 
+AI_ALLOW = Path(__file__).with_name("ai-allow.yaml")
+AI_ALLOW_KEYS = ("target", "file", "what", "line", "reason")
+
+
+def ai_allow() -> tuple[list[dict], list[str]]:
+    """Lines a maintainer has read and let through, and what is wrong with the list. A broken list lets nothing through."""
+    try:
+        items = yaml.safe_load(AI_ALLOW.read_text(encoding="utf-8")) if AI_ALLOW.is_file() else []
+    except (OSError, UnicodeDecodeError, yaml.YAMLError) as ex:
+        return [], [f"ai-allow.yaml を読めない: {str(ex).splitlines()[0]}"]
+    if not isinstance(items or [], list):
+        return [], ["ai-allow.yaml は項目の並びにする"]
+    kinds, errs = {w for p, w in AI_ERRORS if p is not INVISIBLE}, []
+    for n, x in enumerate(items or [], 1):
+        if not isinstance(x, dict) or any(not isinstance(x.get(k), str) or not x[k].strip() for k in AI_ALLOW_KEYS):
+            errs.append(f"ai-allow.yaml の{n}件目: {'・'.join(AI_ALLOW_KEYS)} を全部書く")
+        elif x["what"] not in kinds:
+            errs.append(f"ai-allow.yaml の{n}件目: what は点検の名前にする（見えない文字は通せない）: {x['what']}")
+        elif "\n" in x["line"].strip():
+            errs.append(f"ai-allow.yaml の{n}件目: line は1行ずつ書く")
+    return ([], errs) if errs else (items or [], [])
+
+
 def ai_files(pack_dir: Path) -> list[Path]:
     """Files of a pack the AI reads: rules.md, harness.yaml and the text files under skills/."""
     d = Path(pack_dir)
@@ -291,6 +316,7 @@ def ai_findings(pack_dir: Path, network=()) -> list[dict]:
     """Lines of the AI instructions worth a look: {file, line, level: error|warning, what, text}."""
     d = Path(pack_dir)
     allowed = tuple(str(x).rstrip("/") for x in network or ())
+    reviewed = {(x["file"], x["what"], x["line"].strip()) for x in ai_allow()[0] if x["target"] == d.name}
     out = []
     for f in ai_files(d):
         try:
@@ -304,6 +330,9 @@ def ai_findings(pack_dir: Path, network=()) -> list[dict]:
             if not hit:
                 url = AI_SEND.search(line) and next((u for u in AI_URL.findall(line) if not u.startswith(allowed or ("\0",))), None)
                 hit = ("network に無い宛先", "warning") if url else None
+            # The whole line has to match, so a changed line is read again.
+            if hit and hit[1] == "error" and not INVISIBLE.search(line) and (f.relative_to(d).as_posix(), hit[0], line.strip()) in reviewed:
+                hit = (hit[0] + "・確認済み", "warning")
             if hit:
                 shown = INVISIBLE.sub(chr(0x2423), line.strip())
                 out.append({"file": f.relative_to(d).as_posix(), "line": n, "level": hit[1], "what": hit[0], "text": shown[:160]})
@@ -493,9 +522,11 @@ def official_gate() -> list[str]:
     if os.environ.get("OFFICIAL_OK", "true") == "true" or not base:
         return []
     errs = []
-    changed = [x for x in _git("diff", "--name-only", base, "HEAD", "--", "packs", "developers", "revoked.yaml", "tools/ng-allow.yaml").splitlines() if x]
+    changed = [x for x in _git("diff", "--name-only", base, "HEAD", "--", "packs", "developers", "revoked.yaml", "tools/ng-allow.yaml", "tools/ai-allow.yaml").splitlines() if x]
     if "tools/ng-allow.yaml" in changed:
         errs.append("tools/ng-allow.yaml（禁止語の例外）は置き場の管理者だけが変えられる。誤って引っかかったときは PR に書く")
+    if "tools/ai-allow.yaml" in changed:
+        errs.append("tools/ai-allow.yaml（AI への指示で確かめた行）は置き場の管理者だけが変えられる。誤って引っかかったときは PR に書く")
     if "revoked.yaml" in changed:
         errs.append("revoked.yaml（取り下げ）は置き場の管理者だけが変えられる。問題のあるパックは通報（issue）で知らせる")
     if f"developers/{OFFICIAL_ID}.json" in changed:
@@ -606,6 +637,11 @@ def validate() -> int:
     for e in rev:
         print("    " + e)
     bad += bool(rev)
+    allow = ai_allow()[1]
+    print(("✕ " if allow else "✓ ") + "tools/ai-allow.yaml")
+    for e in allow:
+        print("    " + e)
+    bad += bool(allow)
     for f in developer_files():
         errs = check_developer(f)
         print(("✕ " if errs else "✓ ") + "developers/" + f.name)
