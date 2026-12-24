@@ -11,6 +11,7 @@
   - harness.yaml は never・protect だけ（コマンドを走らせるものは書かない）
 言葉の点検: 名前・説明・作者・版の履歴・開発者ページに tools/ng-words.txt の禁止語と tools/reserved-names.txt の名前があるとエラー（例外は tools/ng-allow.yaml）
 AI への指示の点検: 秘密を読ませる・外へ送らせるなどの書き方があるとエラー（管理者が確かめた行は tools/ai-allow.yaml で注意に下げる）
+出典の点検: 同梱物と通信先の出典・利用条件（pack.yaml の sources）が無いとエラー（この PR で変えていないパックは注意だけ）
 一覧の各パックには、取り込んだコミット（ref）と中身のハッシュ（sha256）を書く。本体はこれで改ざんを見分ける。
 開発者ページの中身は developers/<id>.json（id・name・icon・bio・links）。パックは pack.yaml の author_id でその人を指す。
 系譜（本体の tools/pack_lineage.py と同じ形。本体のパックの説明の「版の履歴」「派生」に出る）:
@@ -29,6 +30,7 @@ import subprocess
 import sys
 import tempfile
 from pathlib import Path
+from urllib.parse import urlsplit
 
 import yaml
 
@@ -625,8 +627,101 @@ def revoke(argv: list[str]) -> int:
     return 0
 
 
+# ---------- 出典の点検（pack.yaml の sources。本体の docs/packs/publishing.md「出典と利用条件」） ----------
+# Same rules as tools/pack_sources.py in the app (change both). This only sees what the author declares: the reviewer opens
+# the pages with the terms and compares them.
+SOURCE_NOTE = re.compile(r"CC[ -]?BY|CC0|PDL ?1|public domain|National Land Numerical|Natural Earth|ODbL", re.I)
+SOURCE_BUNDLED = {".jpg", ".jpeg", ".png", ".webp", ".gif", ".svg", ".bin", ".glb", ".woff", ".woff2", ".ttf", ".otf", ".mp3", ".wav",
+                  ".ogg", ".mp4", ".webm", ".csv", ".tsv", ".geojson"}
+SOURCE_LARGE = 60_000   # a data file of this size is rarely typed by hand
+NONCOMMERCIAL = re.compile(r"\bNC\b|-NC\b|non-?commercial|非商用|非営利|商用(?:利用)?(?:不可|禁止)", re.I)
+SOURCE_HELP = "（CONTRIBUTING.md の「出典と利用条件」）"
+
+
+def _list(value) -> list[str]:
+    return [str(x) for x in value] if isinstance(value, list) else [value] if isinstance(value, str) else []
+
+
+def _https_host(value) -> str:
+    try:
+        url = urlsplit(str(value or ""))
+        return (url.hostname or "") if url.scheme == "https" else ""
+    except ValueError:
+        return ""
+
+
+def needs_source(d: Path) -> list[str]:
+    """Bundled files that somebody made: media, libraries and data. Screenshots of the pack (docs/) are left out."""
+    out = []
+    for f in sorted(d.rglob("*")):
+        rel = f.relative_to(d)
+        if not f.is_file() or rel.parts[0] == "docs" or any(p.startswith(".") or p in ("node_modules", "__pycache__") for p in rel.parts):
+            continue
+        suffix = f.suffix.lower()
+        wanted = suffix in SOURCE_BUNDLED or "vendor" in rel.parts[:-1] or suffix == ".json" and f.stat().st_size > SOURCE_LARGE
+        if not wanted and suffix == ".js":
+            with f.open(encoding="utf-8", errors="replace") as src:
+                wanted = any(line.lstrip().startswith(("//", "/*", "*")) and SOURCE_NOTE.search(line)
+                             for line in (src.readline(400) for _ in range(3)))
+        if wanted:
+            out.append(rel.as_posix())
+    return out
+
+
+def source_problems(d: Path, m: dict) -> list[str]:
+    """What has to be written or removed before this pack may be published."""
+    raw = m.get("sources")
+    if raw is not None and (not isinstance(raw, list) or not all(isinstance(x, dict) for x in raw)):
+        return [f"sources は、出典ごとの項目を並べる{SOURCE_HELP}"]
+    out, listed, known = [], [], set()
+    for number, x in enumerate(raw or [], 1):
+        name = str(x.get("name") or "").strip()
+        label = f"sources の「{name}」" if name else f"sources の{number}件目"
+        hosts = {h for u in _list(x.get("network")) if (h := _https_host(u))}
+        listed += _list(x.get("files"))
+        known |= hosts
+        if not name:
+            out.append(f"{label}: 提供元か作者の name を書く")
+        if x.get("own") is True:
+            if hosts:
+                out.append(f"{label}: 通信先は自作（own）にできない。サービスの利用条件を書く")
+            continue
+        if not str(x.get("license") or "").strip():
+            out.append(f"{label}: ライセンスか利用条件の名前（license）を書く")
+        elif NONCOMMERCIAL.search(str(x["license"])):
+            out.append(f"{label}: 商用で使えない条件（{x['license']}）のものは置けない")
+        if not _https_host(x.get("terms")):
+            out.append(f"{label}: 利用条件のページ（terms: https://…）を書く")
+        if x.get("commercial") is not True:
+            out.append(f"{label}: 商用でも使えることを確かめて commercial: true と書く。確かめられないものは外す")
+    missing = [f for f in needs_source(d) if not any(f == p or p.endswith("/") and f.startswith(p) for p in listed)]
+    if missing:
+        more = f" ほか{len(missing) - 5}件" if len(missing) > 5 else ""
+        out.append(f"出典の無いファイル: {'、'.join(missing[:5])}{more}。sources に書く（自作なら own: true）{SOURCE_HELP}")
+    for host in dict.fromkeys(h for u in _list(m.get("network")) if (h := _https_host(u)) and h not in known):
+        out.append(f"通信先 {host} の利用条件が無い。sources に書く{SOURCE_HELP}")
+    return out
+
+
+def changed_packs() -> set[str]:
+    """Packs this change touches. CI passes BASE_SHA; on an author's machine it is everything since origin/main, uncommitted
+    files included. Packs published before `sources` existed stay valid until somebody changes them."""
+    import os
+    base = os.environ.get("BASE_SHA", "")
+    if base:
+        names = _git("diff", "--name-only", "--no-renames", base, "HEAD", "--", "packs")
+    else:
+        try:
+            names = _git("diff", "--name-only", "--no-renames", _git("merge-base", "origin/main", "HEAD").strip(), "--", "packs") \
+                + _git("ls-files", "--others", "--exclude-standard", "--", "packs")
+        except (subprocess.CalledProcessError, OSError):
+            return set()
+    return {x.split("/")[1] for x in names.splitlines() if x.startswith("packs/") and x.count("/") >= 2}
+
+
 def validate() -> int:
     bad = 0
+    changed = changed_packs()
     gate = official_gate()
     print(("✕ " if gate else "✓ ") + "公式の名義")
     for e in gate:
@@ -650,13 +745,19 @@ def validate() -> int:
         bad += bool(errs)
     for d in sorted(p for p in PACKS.iterdir() if p.is_dir()):
         errs = check(d)
-        print(("✕ " if errs else "✓ ") + d.name)
-        for e in errs:
-            print("    " + e)
         try:
             m = yaml.safe_load((d / "pack.yaml").read_text(encoding="utf-8")) or {}
         except Exception:
             m = {}
+        unsourced = source_problems(d, m if isinstance(m, dict) else {})
+        if d.name in changed:
+            errs += unsourced
+            unsourced = []
+        print(("✕ " if errs else "✓ ") + d.name)
+        for e in errs:
+            print("    " + e)
+        for e in unsourced:
+            print(f"    注意（出典・次に変えるときはエラー）: {e}")
         for x in pack_ng(d, m if isinstance(m, dict) else {}):
             if x["level"] == "warning":
                 print(f"    注意（言葉）: {x['where']} に「{x['word']}」")
