@@ -1,6 +1,9 @@
 /* 発信の下書き帳。色は本体の変数、文字の大きさは calc(Npx * var(--fs, 1)) */
 .pd { display: grid; gap: 12px; padding: 4px 0 24px; }
 .pd-top { flex-wrap: wrap; gap: 8px; }
+.pd-top #tabs, .pd-top #tabs > * { margin-block: 0; }
+#media { margin-bottom: 12px; }
+.pd-list > .ds-card { margin: 0; }
 .pd-list { display: grid; gap: 12px; }
 .pd-card { display: grid; gap: 10px; }
 .pd-head { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; }
@@ -15,7 +18,7 @@
 .pd-checks li.warn::before { content: "!"; color: var(--warn, #b07800); }
 .pd-checks li.error { color: var(--critical, #c0392b); }
 .pd-checks li.error::before { content: "×"; color: var(--critical, #c0392b); }
-.pd-meter { display: flex; flex-wrap: wrap; gap: 6px; }
+.pd-meter { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
 .pd-meter .ds-track { width: 120px; }
 .pd-note { margin: 0; padding: 8px 10px; border-left: 3px solid var(--accent); background: var(--accent-soft); border-radius: 6px;
   font-size: calc(12.5px * var(--fs, 1)); color: var(--ink-2); white-space: pre-wrap; overflow-wrap: anywhere; }

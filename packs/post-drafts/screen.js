@@ -162,7 +162,7 @@
     await DSUI.dialog({
       title: "下書きを書く", ok: "足す", wide: true,
       fields: [
-        { row: [{ name: "media", label: "媒体", type: "select", options: MEDIA_OPTIONS, value: "x" }, { name: "product", label: "商品", placeholder: "よん読・DayShirube など" }] },
+        { row: [{ name: "media", label: "媒体", type: "select", options: MEDIA_OPTIONS, value: "x" }, { name: "product", label: "商品", placeholder: "商品A など" }] },
         { name: "title", label: "題（自分用）" },
         { name: "body", label: "本文", type: "textarea", rows: 10, required: true },
       ],
@@ -191,9 +191,9 @@
     });
   }
   async function setStatus(id, status, extra = {}) {
-    const before = find(store, id)?.status;
+    const before = { ...find(store, id) };
     await save((s) => { const x = find(s, id); if (x) Object.assign(x, { status, updated: nowIso() }, extra); });
-    DSUI.toast(`「${P.STATUS[status]}」にしました`, { undo: () => save((s) => { const x = find(s, id); if (x) x.status = before; }) });
+    DSUI.toast(`「${P.STATUS[status]}」にしました`, { undo: () => save((s) => { const x = find(s, id); if (x) Object.assign(x, { status: before.status, note: before.note }); }) });
   }
   async function markOk(id) {
     const d = find(store, id);
@@ -228,14 +228,16 @@
     const d = find(store, id);
     const ck = P.check(d, store);
     const issues = ck.items.filter((x) => x.level !== "ok").map((x) => `- ${x.text}`).join("\n") || "- 点検で気になる所はありません";
+    // A long draft does not fit in the request: say so, so the AI reads the whole text before rewriting it
+    const long = d.body.length > 2400;
     const text = `発信の下書き帳の下書き（id: ${d.id}・${P.MEDIA[d.media].label}${d.product ? `・${d.product}` : ""}）を直してください。
 直したら、見せてから data/pack-store/post-drafts.json の同じ id の本文だけを書き換えてください。出すのは私がします。
 
 点検で出たこと:
 ${issues}
 ${d.note ? `\n私のメモ:\n${d.note}\n` : ""}
-今の本文:
-${d.body}`.slice(0, 3800);
+${long ? "今の本文（長いので先頭だけです。必ず保存先の同じ id で全文を読んでから直し、続きを消さないでください）" : "今の本文"}:
+${long ? d.body.slice(0, 2400) : d.body}`.slice(0, 3800);
     await DSUI.chat(text, { title: `下書きを直す: ${d.title || P.MEDIA[d.media].label}` });
   }
   async function review() {

@@ -5,6 +5,8 @@ description: SNSとZennの下書きを点検し、OK・投稿済みを1か所で
 version: "0.1.0"
 author: DayShirube
 author_id: dayshirube   # official name: only catalog maintainers can publish it
+sources:
+  - {name: Sample post-drafts screenshot, own: true, files: [docs/screen.png]}
 sharing: open   # 改造して公開してよい
 category: work
 icon: "M5 4h14a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-8l-5 4v-4H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2Zm3 5h8M8 12h5"
