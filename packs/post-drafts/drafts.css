@@ -1,0 +1,31 @@
+/* 発信の下書き帳。色は本体の変数、文字の大きさは calc(Npx * var(--fs, 1)) */
+.pd { display: grid; gap: 12px; padding: 4px 0 24px; }
+.pd-top { flex-wrap: wrap; gap: 8px; }
+.pd-top #tabs, .pd-top #tabs > * { margin-block: 0; }
+#media { margin-bottom: 12px; }
+.pd-list > .ds-card { margin: 0; }
+.pd-list { display: grid; gap: 12px; }
+.pd-card { display: grid; gap: 10px; }
+.pd-head { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; }
+.pd-title { margin: 0; font-size: calc(15px * var(--fs, 1)); font-weight: 700; color: var(--ink); overflow-wrap: anywhere; }
+.pd-sub { color: var(--ink-3); font-size: calc(12px * var(--fs, 1)); }
+.pd-body { margin: 0; padding: 10px 12px; border-radius: 10px; background: var(--surface-2); color: var(--ink); white-space: pre-wrap; overflow-wrap: anywhere;
+  font-family: inherit; font-size: calc(13.5px * var(--fs, 1)); line-height: 1.7; max-height: 320px; overflow: auto; }
+.pd-body.short { max-height: 120px; }
+.pd-checks { display: grid; gap: 3px; margin: 0; padding: 0; list-style: none; font-size: calc(12.5px * var(--fs, 1)); }
+.pd-checks li { display: flex; gap: 6px; align-items: baseline; color: var(--ink-2); }
+.pd-checks li::before { content: "✓"; flex: none; width: 1.1em; color: var(--good, #2f8f5b); font-weight: 700; }
+.pd-checks li.warn::before { content: "!"; color: var(--warn, #b07800); }
+.pd-checks li.error { color: var(--critical, #c0392b); }
+.pd-checks li.error::before { content: "×"; color: var(--critical, #c0392b); }
+.pd-meter { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.pd-meter .ds-track { width: 120px; }
+.pd-note { margin: 0; padding: 8px 10px; border-left: 3px solid var(--accent); background: var(--accent-soft); border-radius: 6px;
+  font-size: calc(12.5px * var(--fs, 1)); color: var(--ink-2); white-space: pre-wrap; overflow-wrap: anywhere; }
+.pd-acts { display: flex; flex-wrap: wrap; gap: 6px; }
+.pd-acts .ds-spacer { flex: 1; }
+@media (max-width: 560px) {
+  .pd-top > .ds-btn { flex: 1 1 auto; }
+  .pd-acts .ds-btn { flex: 1 1 auto; }
+  .pd-acts .ds-spacer { display: none; }
+}

@@ -1,0 +1,19 @@
+# パック（配れる形）。書き方は本体の docs/packs.md・公式の置き場 github.com/dayshirube/packs の README
+id: post-drafts
+name: 発信の下書き帳
+description: SNSとZennの下書きを点検し、OK・投稿済みを1か所で見られます。
+version: "0.1.0"
+author: DayShirube
+author_id: dayshirube   # official name: only catalog maintainers can publish it
+sources:
+  - {name: Sample post-drafts screenshot, own: true, files: [docs/screen.png]}
+sharing: open   # 改造して公開してよい
+category: work
+icon: "M5 4h14a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-8l-5 4v-4H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2Zm3 5h8M8 12h5"
+screens:
+  - {route: post-drafts, title: 発信の下書き帳, file: index.html, group: work}
+permissions: []
+talk:
+  - {say: "今日の発信の下書きを作って", then: "最近の変更や記録から X の下書きを2本作り、文字数を点検して見せます。OK のあと「確認待ち」に並べます。出すのは本人です"}
+  - {say: "この Zenn の下書きを点検して", then: "前付け（title・emoji・type・topics・published）と本文の長さを確かめ、直す所を表で見せます"}
+  - {say: "先月の発信をふりかえって", then: "投稿済みの記録・反応・見送った理由から、続けたい話題と次に試す切り口をまとめます"}
