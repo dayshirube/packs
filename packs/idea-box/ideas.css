@@ -1,0 +1,23 @@
+/* 提案箱。色は本体の変数、文字の大きさは calc(Npx * var(--fs, 1)) */
+.ib { display: grid; gap: 12px; padding: 4px 0 24px; }
+.ib-top { flex-wrap: wrap; gap: 8px; }
+.ib-list { display: grid; gap: 12px; }
+.ib-card { display: grid; gap: 8px; }
+.ib-head { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; }
+.ib-title { margin: 0; font-size: calc(15px * var(--fs, 1)); font-weight: 700; color: var(--ink); overflow-wrap: anywhere; }
+.ib-sub { margin: 0; color: var(--ink-3); font-size: calc(12px * var(--fs, 1)); }
+.ib-why { margin: 0; color: var(--ink-2); font-size: calc(13.5px * var(--fs, 1)); line-height: 1.7; white-space: pre-wrap; overflow-wrap: anywhere; }
+.ib-more > summary { cursor: pointer; color: var(--ink-3); font-size: calc(12.5px * var(--fs, 1)); }
+.ib-body { margin: 6px 0 0; padding: 10px 12px; border-radius: 10px; background: var(--surface-2); color: var(--ink); white-space: pre-wrap; overflow-wrap: anywhere;
+  font-family: inherit; font-size: calc(13px * var(--fs, 1)); line-height: 1.7; max-height: 280px; overflow: auto; }
+.ib-note { margin: 0; padding: 8px 10px; border-left: 3px solid var(--accent); background: var(--accent-soft); border-radius: 6px;
+  font-size: calc(12.5px * var(--fs, 1)); color: var(--ink-2); white-space: pre-wrap; overflow-wrap: anywhere; }
+.ib-banner { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 0; padding: 8px 12px; border-radius: 10px;
+  background: var(--surface-2); color: var(--ink-2); font-size: calc(13px * var(--fs, 1)); }
+.ib-acts { display: flex; flex-wrap: wrap; gap: 6px; }
+.ib-acts .ds-spacer { flex: 1; }
+@media (max-width: 560px) {
+  .ib-top > .ds-btn { flex: 1 1 auto; }
+  .ib-acts .ds-btn { flex: 1 1 auto; }
+  .ib-acts .ds-spacer { display: none; }
+}

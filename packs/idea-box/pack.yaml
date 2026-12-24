@@ -1,0 +1,17 @@
+# パック（配れる形）。書き方は本体の docs/packs.md・公式の置き場 github.com/dayshirube/packs の README
+id: idea-box
+name: 提案箱
+description: AIのレビューや会話から出た提案を集め、進める・保留・見送りを決めてAIに渡せます。
+version: "0.1.0"
+author: DayShirube
+author_id: dayshirube   # official name: only catalog maintainers can publish it
+sharing: open   # 改造して公開してよい
+category: work
+icon: "M4 7h16v12a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7Zm0 0 2-3h12l2 3M9 12h6"
+screens:
+  - {route: idea-box, title: 提案箱, file: index.html, group: work}
+permissions: []
+talk:
+  - {say: "今朝の提案を提案箱に入れて", then: "朝のレビューや会話で出た提案を、題・対象・理由・手間をそろえて見せます。OK のあと未決に並べます"}
+  - {say: "提案箱で決めたことを進めて", then: "「進める」にした提案の段取り（変えるところ・確かめ方・影響）を見せます。作業は OK のあとで、マージ・公開は本人です"}
+  - {say: "見送った提案をふりかえって", then: "見送り・保留の理由から、次から出さない提案と出し方の傾向をまとめます"}
