@@ -182,3 +182,29 @@ main { padding: clamp(12px, 2vw, 26px); }
   .plan-preview { flex-basis:100%; }
   .single-group { gap:0; }
 }
+/* まとめ点検 */
+.audit-start, .audit-targets, #audit-list { margin-bottom: 14px; }
+.audit-asks { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 10px; margin-bottom: 12px; }
+.audit-ask, .audit-pick { display: grid; gap: 5px; text-align: left; font: inherit; color: inherit; cursor: pointer; }
+.audit-ask { padding: 14px 16px; background: var(--surface-2); border: 1px solid var(--line); border-radius: 12px; }
+.audit-ask:is(:hover, :focus-visible) { border-color: var(--accent); }
+.audit-ask small, .audit-pick small { color: var(--ink-2); font-size: calc(12px * var(--fs, 1)); line-height: 1.5; }
+.audit-targets { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 270px), 1fr)); gap: 12px; align-items: start; }
+.audit-target { display: grid; gap: 10px; justify-items: start; padding: 14px 16px; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; min-width: 0; }
+.audit-target.on { background: var(--surface-2); border-color: var(--accent); }
+.audit-pick { width: 100%; padding: 0; background: none; border: 0; overflow-wrap: anywhere; }
+.audit-counts { display: flex; flex-wrap: wrap; gap: 6px; }
+.audit-missing { width: 100%; font-size: calc(13px * var(--fs, 1)); color: var(--ink-2); }
+.audit-missing summary, .audit-done > summary { cursor: pointer; }
+.audit-missing ul { margin: 8px 0 0; padding-left: 18px; line-height: 1.6; overflow-wrap: anywhere; }
+.audit-level { margin-top: 18px; }
+.audit-row { border-top: 1px solid var(--line); }
+.audit-level h3 { margin-bottom: 8px; } .audit-level h3 .meta { display: inline; font-weight: 400; }
+.audit-row > summary { display: flex; align-items: flex-start; gap: 12px; padding: 12px 3px; cursor: pointer; list-style: none; }
+.audit-row > summary::-webkit-details-marker { display: none; }
+.audit-row > summary:hover { background: var(--surface-2); }
+.audit-row .body { min-width: 0; flex: 1; overflow-wrap: anywhere; }
+.audit-row dl { margin: 2px 0 12px; } .audit-row .actions { padding-bottom: 14px; }
+.audit-done { margin-top: 18px; color: var(--ink-2); }
+.audit-late { color: var(--ink); font-weight: 700; }
+#audit-scopes .log .meta { overflow-wrap: anywhere; }
