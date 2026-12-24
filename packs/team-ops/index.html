@@ -52,15 +52,13 @@
   .rows { display: grid; gap: 6px; }
   .row { display: grid; gap: 8px; align-items: center; }
   .row .ds-input { padding: 7px 10px; font-size: calc(13px * var(--fs, 1)); }
-  .r-goal { grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) 100px 100px 28px; }
-  .r-mem { grid-template-columns: minmax(0, 1fr) minmax(0, 2fr) 28px; }
-  .r-ms { grid-template-columns: 22px minmax(0, 1fr) 150px 28px; }
-  .r-issue { grid-template-columns: 76px minmax(0, 2fr) 70px 110px minmax(0, 2fr) 84px 28px; }
-  .r-dec { grid-template-columns: 150px minmax(0, 1fr) 28px; }
+  .r-goal { grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) 100px 100px 32px; }
+  .r-mem { grid-template-columns: minmax(0, 1fr) minmax(0, 2fr) 32px; }
+  .r-ms { grid-template-columns: 22px minmax(0, 1fr) 150px 32px; }
+  .r-issue { grid-template-columns: 76px minmax(0, 2fr) 70px 110px minmax(0, 2fr) 84px 32px; }
+  .r-dec { grid-template-columns: 150px minmax(0, 1fr) 32px; }
   .row-h { font-size: calc(11px * var(--fs, 1)); font-weight: 700; color: var(--ink-3); }
   .row.closed .ds-input { color: var(--ink-3); }
-  .x { color: var(--ink-3); font-size: calc(16px * var(--fs, 1)); line-height: 1; padding: 4px; border-radius: 8px; }
-  .x:hover { color: var(--critical); background: var(--critical-soft); }
   .add { justify-self: start; }
   select.ds-input { padding: 7px 8px; }
   .row input[type=checkbox] { accent-color: var(--accent); width: 16px; height: 16px; }
@@ -69,7 +67,7 @@
   .ev-head { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
   .ev-title { font-size: calc(18px * var(--fs, 1)); font-weight: 700; flex: 1; min-width: 200px; background: transparent; padding-left: 0; }
   .ev-title:focus { padding-left: 12px; background: var(--surface-2); }
-  .todo { display: grid; grid-template-columns: 22px minmax(0, 1fr) 128px 120px 28px; gap: 8px; align-items: center; padding: 5px 0; border-bottom: 1px solid var(--line); font-size: calc(13px * var(--fs, 1)); }
+  .todo { display: grid; grid-template-columns: 22px minmax(0, 1fr) 128px 120px 32px; gap: 8px; align-items: center; padding: 5px 0; border-bottom: 1px solid var(--line); font-size: calc(13px * var(--fs, 1)); }
   .todo:last-child { border-bottom: 0; }
   .todo input[type=checkbox] { accent-color: var(--accent); width: 16px; height: 16px; }
   .todo .ds-input { padding: 6px 10px; font-size: calc(13px * var(--fs, 1)); }
@@ -134,7 +132,7 @@
   <section id="v-wbs" class="ds-card" tabindex="-1"></section>
 </section>
 <dialog id="backlogDialog" class="team-dialog backlog-dialog" aria-labelledby="backlogTitle">
-  <header><h2 id="backlogTitle">バックログ</h2><button type="button" class="ds-btn sm" data-backlog-close autofocus>閉じる</button></header>
+  <header><h2 id="backlogTitle">バックログ</h2><span id="backlogClose"></span></header>
   <div id="backlogList"></div>
 </dialog>
 <section id="v-board" hidden></section>
@@ -253,6 +251,7 @@ const PANELS = { home: renderHome, cases: renderCases, charter: renderCharter, m
   progress: () => Object.values(progressSections).forEach(draw => draw()), events: renderEvents, board: renderBoard };
 const tab = $("#tab");
 tab.setAttribute("aria-label", "チーム運営");
+$("#backlogClose").outerHTML = DSUI.closeButton({ data: { backlogClose: "" }, attrs: "autofocus" });
 const teamTabs = DSUI.tabs(tab, {items: TABS.map(([value, label]) => ({value, label})), onChange: go});
 // チーム設定・定例の記録などを開いている間も、上のタブは「ホーム」のまま。もう一度押したらタブの画面に戻る。
 tab.addEventListener("click", event => {
@@ -293,7 +292,7 @@ function switchTeam(id, dest) {
 }
 
 const field = (label, path, v, ph = "", type = "text") => `<label class="ds-field">${label}<input class="ds-input" type="${type}" data-bind="${path}" value="${esc(v || "")}" placeholder="${esc(ph)}"></label>`;
-const x = `<button type="button" class="x" data-rm aria-label="消す">×</button>`;
+const x = DSUI.iconButton("trash", "消す", { danger: true, data: { rm: "" } });
 function renderCharter() {
   const t = T(), c = t.charter;
   $("#v-charter").innerHTML = `
@@ -373,7 +372,7 @@ function renderEvents() {
     <div>${todos.map((x) => { const late = !x.done && x.due && x.due < today;
       return `<div class="todo${x.done ? " done" : ""}" data-todo="${esc(x.id)}"><input type="checkbox" ${x.done ? "checked" : ""} aria-label="済み"><input class="ds-input t" data-tf="title" value="${esc(x.title)}">
         <span><input class="ds-input" type="date" data-tf="due" value="${esc(x.due || "")}"><div class="when ${late ? "late" : ""}">${x.due ? rel(x.due) + (e.date ? `（${diff(x.due, e.date) >= 0 ? "+" : ""}${diff(x.due, e.date)}日）` : "") : ""}</div></span>
-        <input class="ds-input" data-tf="owner" value="${esc(x.owner || "")}" placeholder="担当"><button type="button" class="x" data-del-todo aria-label="消す">×</button></div>`; }).join("") || `<p class="hint">まだありません。右上の「型から足す」か、下の欄に書いて Enter。</p>`}</div>
+        <input class="ds-input" data-tf="owner" value="${esc(x.owner || "")}" placeholder="担当">${DSUI.iconButton("trash", "消す", { danger: true, data: { delTodo: "" } })}</div>`; }).join("") || `<p class="hint">まだありません。右上の「型から足す」か、下の欄に書いて Enter。</p>`}</div>
     <div style="margin-top:8px"><input class="ds-input" id="newTodo" placeholder="準備を足す（Enter）" style="width:100%"></div>
     <div class="ds-sec">振り返り</div>
     <div class="ds-fields">

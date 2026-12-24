@@ -2,7 +2,10 @@
 id: team-ops
 name: チーム運営
 description: チームの目標・案件・進捗・議論を一か所にまとめ、続きから話せます。
-version: "0.11.3"
+version: "0.11.4"
+sources:
+  - {name: Wikimedia Commons API, license: Wikimedia Foundation API Usage Guidelines, terms: "https://foundation.wikimedia.org/wiki/Policy:Wikimedia_Foundation_API_Usage_Guidelines", commercial: true, network: ["https://commons.wikimedia.org"]}
+  - {name: Wikimedia Commons thumbnails, license: Per-file attribution and reuse terms, terms: "https://commons.wikimedia.org/wiki/Commons:Reusing_content_outside_Wikimedia", commercial: true, network: ["https://upload.wikimedia.org", "https://thumb.wikimedia.org"]}
 author: DayShirube
 author_id: dayshirube   # official name: only catalog maintainers can publish it
 sharing: open   # 改造して公開してよい
