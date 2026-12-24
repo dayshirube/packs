@@ -45,10 +45,10 @@ CORE_ROUTES = {"chat", "today", "claude", "toolbox", "toolbox-rules", "settings"
 # 本体に入っているパック（本体の packs/ のフォルダ名。同じ id は使えない）。
 # 本体に公式パックを足すときは、先にこの一覧に足す（公開済みのパックと同じ id にしない）。
 OFFICIAL_IDS = {
-    "ai-sessions", "attendance", "basics", "board", "body-make", "bots", "calendar", "cloud-costs", "dev-tools",
-    "document-organizer", "documents",
+    "ai-burden", "ai-sessions", "attendance", "basics", "board", "body-make", "bookkeeping", "bots", "browser",
+    "calendar", "cloud-costs", "dev-tools", "document-organizer", "documents", "energy-atlas",
     "engineer", "english", "learning", "memo", "passwords", "pc", "people", "pm", "reading-log", "retro", "slide-deck",
-    "travel-planner", "travel-split", "trend-watch", "wardrobe",
+    "token-coach", "travel-planner", "travel-split", "trend-watch", "wardrobe",
     "skin-amber", "skin-aurora", "skin-contrast", "skin-forest", "skin-fuji", "skin-grove", "skin-sakura", "skin-sepia",
     "skin-study", "skin-sumi",
 }
