@@ -62,7 +62,7 @@ function targetPanel(role) {
     <p class="muted">気になる職種や求人を選ぶと、その仕事で担うことと自分の経験を並べて考えられます。</p>
     <div class="actions section-action"><button class="ds-btn" data-new-target>役割・求人を追加</button></div>${examples}</section>`;
   return `<section class="sheet role-card"><div class="bar"><h2>活かせそうな役割</h2>
-    <div class="actions"><button class="ds-btn sm" data-new-target>役割・求人を追加</button><button class="ds-btn sm" data-edit-target>役割を編集</button></div></div>
+    <div class="actions"><button class="ds-btn sm" data-new-target>役割・求人を追加</button>${DSUI.iconButton("edit", "役割を編集", { data: { editTarget: "" } })}</div></div>
     <div class="role-heading"><h3>${esc(roleName(role))}</h3><div id="role-picker"></div></div>
     <dl class="comparison">${infoRow("この仕事で担うこと", role.work)}${infoRow("経験から言えること", role.match)}
     ${infoRow("まだ確かめたいこと", role.gap)}${role.goal ? infoRow("目指す状態", role.goal) : ""}</dl>
