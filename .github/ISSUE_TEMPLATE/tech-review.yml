@@ -1,0 +1,40 @@
+name: 技術評価
+description: 提案や技術課題について、実現方法・規模・費用・リスクを評価します
+title: "[技術評価] "
+labels: ["status:proposal"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        ここに書いたことは公開されます。未公開の数字・顧客や個人の情報・秘密の値は書かないでください。セキュリティの問題は Issue ではなく、Security タブから非公開で知らせてください。
+  - type: input
+    id: target
+    attributes:
+      label: 対象の提案・Issue
+      description: "例: #123"
+  - type: textarea
+    id: approach
+    attributes:
+      label: 実現方法
+    validations:
+      required: true
+  - type: textarea
+    id: size
+    attributes:
+      label: 開発規模
+      description: 変更するリポジトリ・画面・API、おおよその作業量
+  - type: textarea
+    id: cost
+    attributes:
+      label: 維持費・運用コストの見積もり
+  - type: textarea
+    id: risks
+    attributes:
+      label: リスクと未確認のこと
+  - type: textarea
+    id: recommendation
+    attributes:
+      label: 推奨
+      description: 進める・小さく試す・見送る、とその理由
+    validations:
+      required: true
