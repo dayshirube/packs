@@ -11,3 +11,5 @@ screens:            # 画面は枠の中で動く HTML。本体の画面・API �
 sharing: open       # 改造して公開してよい。自分用の改造までなら personal
 permissions: []     # 使う窓口に合わせて: tasks（タスクと大枠を読む）・network（下の宛先に通信）
 # network: [https://api.example.com]
+# sources:         # 自分が作っていないもの（素材・ライブラリ・通信先）の出典。商用でも使えると確かめたものだけ
+#   - {name: 提供元, license: 利用条件の名前, terms: "https://example.com/terms", commercial: true, network: ["https://api.example.com"]}

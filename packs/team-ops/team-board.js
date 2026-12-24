@@ -67,7 +67,7 @@ function showCard(board, id, focus = false) {
     <p class="card-body">${esc(card.body || "本文はまだありません。")}</p>
     ${card.refs?.length ? `<h3>資料</h3><ul class="board-ref-list">${card.refs.map((r,i) => `<li><button class="work-link" data-ref="${i}">${esc(r.label || r.target)}</button></li>`).join("")}</ul>` : ""}
     ${neighbors.length ? `<h3>つながっているカード</h3><ul>${neighbors.map(c => `<li><button class="work-link" data-neighbor="${esc(c.id)}">${esc(c.title)}</button></li>`).join("")}</ul>` : ""}
-    <div class="board-actions"><button class="ds-btn sm" data-board-action="edit">編集</button>
+    <div class="board-actions">${DSUI.iconButton("edit", "編集", { data: { boardAction: "edit" } })}
       <button class="ds-btn sm" data-board-action="branch">ここから枝を伸ばす</button>
       <button class="ds-btn sm" data-ai="board">AIと壁打ち</button>
       ${board.layout !== "free" && id !== (board.rootId || board.cards.find(c => c.kind === "chat")?.id || board.cards[0]?.id)

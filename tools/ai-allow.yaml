@@ -1,0 +1,27 @@
+# AI への指示の点検（tools/catalog.py の AI_ERRORS）で、管理者が読んで問題ないと確かめた行。変えられるのは置き場の管理者の PR だけ（CI が止める）。
+# 行の中身がぴったり同じときだけ、エラーを「確認済み」の注意に下げる。行が変わったら、もう一度読んで書き直す。
+# - target: パックの id
+#   file: パックの中のパス
+#   what: 点検の名前（validate のエラーに出る「秘密を読ませる」など）
+#   line: その行の全部（前後の空白は除く）
+#   reason: 通す理由
+- target: security-watch
+  file: skills/security-watch/audit_repo.py
+  what: 秘密を読ませる
+  line: 'risky = [f for f in files if not SKIP.search(f) and (re.search(r"(^|/)\.env(\.(local|production|prod|development|staging))?$", f)'
+  reason: Git に入っているファイルの名前を調べる条件。中身は読まない
+- target: security-watch
+  file: skills/security-watch/audit_repo.py
+  what: 秘密を読ませる
+  line: 'or re.search(r"(^|/)(id_rsa|id_ed25519|[^/]+\.(p12|pfx|jks|keystore))$", f))]'
+  reason: 同上（鍵のファイルの名前）
+- target: security-watch
+  file: skills/security-watch/pentest.py
+  what: 秘密を読ませる
+  line: '("/.env", r"(?m)^[A-Z][A-Z0-9_]{2,}\s*=", "環境変数のファイル"),'
+  reason: 本人が許可した自分のサイトで、公開されてはいけないファイルが見えていないかを調べる宛先
+- target: security-watch
+  file: skills/security-watch/pentest.py
+  what: 秘密を読ませる
+  line: '("/.env.production", r"(?m)^[A-Z][A-Z0-9_]{2,}\s*=", "環境変数のファイル"),'
+  reason: 同上（本番用の設定ファイル）

@@ -33,7 +33,7 @@ const StripeSales = (() => {
     const canCopy=fresh && net>=0 && net<=1e12 && net!==sales;
     const tile=(title,n,detail)=>`<div><span>${title}</span><strong>${n==null?'未集計':yen(n)}</strong><small>${detail}</small></div>`;
     const html=`<div class="mg-row"><h2>Stripe の売上</h2>
-      <button class="ds-btn sm" data-refresh>再読込</button></div>
+      ${DSUI.refresh("再読込",{data:{refresh:""}})}</div>
       ${status?`<p role="status">${status}${valid?' 前回取得分を表示しています。':''}</p>`:''}
       ${valid?`<div class="biz-costs">
         ${tile('差引売上',net,'決済額 − 返金額')}

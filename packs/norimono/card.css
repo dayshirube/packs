@@ -1,0 +1,17 @@
+:root { --din: "DIN Alternate", "Bahnschrift", "Roboto Condensed", "Avenir Next", system-ui, sans-serif; }
+.k-shinkansen { --kp: #7cc6ff; } .k-train { --kp: #63e3aa; } .k-air { --kp: #ff9a6e; } .k-bus { --kp: #cfabff; } .k-ferry { --kp: #5fdde6; } .k-car { --kp: #ffd767; } .k-walk, .k-wait { --kp: #b9cdf0; }
+html, body { margin: 0; padding: 0; background: none; overflow: hidden; }
+.nc { display: flex; align-items: stretch; width: 100%; box-sizing: border-box; padding: 0; border: 0; border-radius: 16px; overflow: hidden; color: #fff; background: linear-gradient(160deg, #14356f, #0e2757); font: inherit; text-align: left; cursor: pointer; }
+.nc:focus-visible { outline: 3px solid var(--accent); outline-offset: -3px; }
+.nc-when { flex: none; min-width: 150px; padding: 14px 22px; background: rgba(255, 255, 255, .09); }
+.nc small { display: block; color: #b9cdf0; font-size: calc(12px * var(--fs, 1)); font-weight: 600; }
+.nc-when b { display: block; font: 700 calc(36px * var(--fs, 1))/1.1 var(--din); font-variant-numeric: tabular-nums; }
+.nc-when em { display: block; margin-top: 2px; font-style: normal; font-weight: 700; font-size: calc(13px * var(--fs, 1)); }
+.nc.is-soon .nc-when { background: #ffd767; color: #10264f; } .nc.is-soon .nc-when small { color: inherit; }
+.nc-body { flex: 1; min-width: 0; padding: 14px 22px; }
+.nc-title { display: flex; flex-wrap: wrap; gap: 2px 14px; align-items: baseline; font-size: calc(15px * var(--fs, 1)); font-weight: 700; }
+.nc-title span { font-size: calc(13px * var(--fs, 1)); font-weight: 600; color: #b9cdf0; } .nc-title .is-todo { color: #ffd767; }
+.nc-legs { display: flex; gap: 3px; margin-top: 12px; }
+.nc-legs span { flex: var(--w, 1) 1 0; min-width: 0; padding-top: 9px; border-top: 4px solid var(--kp); font-size: calc(12px * var(--fs, 1)); line-height: 20px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.nc-legs .k-wait { border-top-style: dotted; } .nc-legs b { margin-right: 6px; font-family: var(--din); font-size: calc(14px * var(--fs, 1)); }
+@media (max-width: 560px) { .nc-when { min-width: 104px; padding: 12px 14px; } .nc-when b { font-size: calc(28px * var(--fs, 1)); } .nc-body { padding: 12px 14px; } }

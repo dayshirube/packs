@@ -1,0 +1,37 @@
+<!doctype html>
+<meta charset="utf-8">
+<link rel="stylesheet" href="/pack-ui.css">
+<link rel="stylesheet" href="pulse.css">
+<script src="/pack-sdk.js"></script>
+<script src="/pack-ui.js"></script>
+<div id="card" class="gp-card"></div>
+<script>
+// Today card: this week's GitHub digest, only on the day it was saved ("made", written by the save command of the skill).
+(async () => {
+  const el = document.getElementById("card"), esc = DSUI.esc, resize = (height) => DayShirube.call("ui.resize", { height }).catch(() => {});
+  let shown = null;
+  // Fit the frame to the content: also after the text wraps at another width or the font size changes.
+  const fit = () => { if (shown) resize(Math.ceil(el.getBoundingClientRect().bottom + (parseFloat(getComputedStyle(document.body).paddingBottom) || 0))); };
+  function weekKey(d) {
+    const t = new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()));
+    t.setUTCDate(t.getUTCDate() + 4 - (t.getUTCDay() || 7));
+    const y = t.getUTCFullYear();
+    return `${y}-w${String(Math.ceil(((t - Date.UTC(y, 0, 1)) / 864e5 + 1) / 7)).padStart(2, "0")}`;
+  }
+  async function load() {
+    const now = new Date();
+    let one = null;
+    try { one = await DayShirube.call("store.get", { group: "digests", key: weekKey(now) }); } catch {}
+    const next = one && one.made === DSUI.date.iso(now) ? `<small class="gp-card-from">GitHub の動き・今週のまとめ</small><b>${esc(one.index?.title || "今週の GitHub")}</b><p>${esc(one.summary || "")}</p><button type="button" class="ds-btn sm" id="go">まとめを開く</button>` : "";
+    if (next === shown) return;
+    shown = next;
+    el.innerHTML = next;
+    if (next) fit(); else resize(0);   // nothing new today: leave the layout
+  }
+  el.addEventListener("click", (e) => { if (e.target.closest("#go")) DayShirube.call("ui.openScreen", { route: "github-pulse" }); });
+  new ResizeObserver(fit).observe(el);
+  await DSUI.theme().catch(() => {});
+  await load();
+  setInterval(load, 60000);   // a digest saved while Today is open, and the change of day
+})();
+</script>

@@ -62,7 +62,7 @@ function boardArtwork(card) {
 function enlargeBoardArtwork(card) {
   const dlg = document.createElement("dialog"), caption = boardPhoto(card)?.alt || card.title;
   dlg.className = "team-dialog board-lightbox"; dlg.setAttribute("aria-label", caption);
-  dlg.innerHTML = `${boardArtwork(card)}<p>${esc(caption)}</p><button class="ds-btn sm">閉じる</button>`;
+  dlg.innerHTML = `${boardArtwork(card)}<p>${esc(caption)}</p>${DSUI.closeButton()}`;
   dlg.querySelector("button").onclick = () => dlg.close();
   dlg.addEventListener("close", () => dlg.remove(), { once: true });
   document.body.append(dlg); dlg.showModal();

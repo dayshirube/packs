@@ -1,0 +1,33 @@
+name: 機能・施策の提案（Dots）
+description: 事業・プロダクト側（Dotsを含む）から、機能や収益化の案を出します
+title: "[提案] "
+labels: ["from:dots", "status:proposal", "type:feature"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        ここに書いたことは公開されます。未公開の数字・顧客や個人の情報・秘密の値は書かないでください。セキュリティの問題は Issue ではなく、Security タブから非公開で知らせてください。
+  - type: markdown
+    attributes:
+      value: |
+        提案はまず `status:proposal` で受け付け、技術評価のあと、承認されたら `status:approved` に変わります。承認前に本実装はしません。
+  - type: textarea
+    id: goal
+    attributes:
+      label: 狙い
+      description: 何を良くしたいか、なぜ今か
+    validations:
+      required: true
+  - type: textarea
+    id: users
+    attributes:
+      label: 想定する利用者と場面
+  - type: textarea
+    id: revenue
+    attributes:
+      label: 売上・事業への効き方
+      description: 有料機能になるか、継続率や獲得に効くか
+  - type: input
+    id: deadline
+    attributes:
+      label: 希望の期限

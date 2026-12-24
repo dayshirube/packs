@@ -1,7 +1,7 @@
 id: career
 name: キャリア
 description: 経験と強みを整理し、就活・転職の選考と次の一手を管理します。
-version: "0.8.4"
+version: "0.8.5"
 sharing: open   # 改造して公開してよい
 author: "Creo"
 author_id: creo
