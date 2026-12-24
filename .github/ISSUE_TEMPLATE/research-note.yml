@@ -1,0 +1,32 @@
+name: 研究メモ
+description: 新しい技術の調査・試作の結果を残します（本番コードとは分けて試します）
+title: "[研究] "
+labels: ["type:research"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        ここに書いたことは公開されます。未公開の数字・顧客や個人の情報・秘密の値は書かないでください。セキュリティの問題は Issue ではなく、Security タブから非公開で知らせてください。
+  - type: textarea
+    id: question
+    attributes:
+      label: 確かめたいこと
+    validations:
+      required: true
+  - type: textarea
+    id: tried
+    attributes:
+      label: 試したこと
+      description: 使ったブランチ（claude/exp-…）や試作の置き場所
+  - type: textarea
+    id: result
+    attributes:
+      label: 結果
+  - type: dropdown
+    id: next
+    attributes:
+      label: 続けるか
+      options:
+        - 続ける（提案にする）
+        - もう少し試す
+        - やめる

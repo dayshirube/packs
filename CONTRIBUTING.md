@@ -34,6 +34,26 @@ DayShirube で作ったパックは、画面から PR を出せます。git の�
    - 派生を配ってよいかを `pack.yaml` の `sharing` で決める。`open`＝改造して公開してよい、`personal`＝自分用の改造まで（書かなければ personal）。画面から申請するときは、どちらかを選ぶ。
 7. 開発者ページを出すときは、DayShirube の「設定 → アカウント → 開発者プロフィール」で開発者 ID などを入れ、「置き場用にコピー」した JSON を `developers/<開発者 ID>.json` に置き、`pack.yaml` に `author_id: <開発者 ID>` を書く（任意）。
 
+## 出典と利用条件
+
+パックは仕事でも使われます。自分が作っていないものすべてについて、**商用でも使えることを提供元の利用条件で確かめ**、`pack.yaml` の `sources` に書きます。改造版も同じです。
+
+```yaml
+sources:
+  - {name: Natural Earth, license: Public domain, terms: "https://www.naturalearthdata.com/about/terms-of-use/", commercial: true, files: [map.js]}
+  - {name: Frankfurter, license: Free for commercial use, terms: "https://frankfurter.dev/", commercial: true, network: ["https://api.frankfurter.dev"]}
+  - {name: 自作, own: true, files: [assets/]}
+```
+
+次のどれかがあると、`validate` がエラーにします。
+
+- 出典の無い画像・フォント・大きな JSON、`vendor/` のファイル、先頭のコメントに出典がある生成データ（`docs/` の画面写真は除く）
+- 利用条件の無い通信先（`network`）
+- `name`・`license`・`terms`（https のページ）・`commercial: true` が欠けた項目（自作の `own: true` は `name` だけでよい）
+- `license` に非商用（NC など）と書かれたもの
+
+止まるのは、その PR で変えたパックだけです。前から置いてあるパックに出典が無いときは「注意」として出し、次に変えるときにエラーにします。
+
 ## 派生を出す
 
 DayShirube で公式パックや置き場のパックをもとに作った着せ替え・値の派生は、「配布候補を作る」で確かめたフォルダをそのまま `packs/<id>/` に置く。
@@ -47,7 +67,8 @@ DayShirube で公式パックや置き場のパックをもとに作った着せ
 
 | 見ること | 中身 |
 |---|---|
-| 検査 | CI の `validate` が通っている（Python のファイル・scripts・不明な権限・大きすぎるファイル・本体のパックと同じ id・画面を外のページへ移す書き方が無い。`CHANGELOG.md` に今の版がある） |
+| 検査 | CI の `validate` が通っている（`skills/` の外の Python・scripts・不明な権限・大きすぎるファイル・本体のパックと同じ id・画面を外のページへ移す書き方が無い。`CHANGELOG.md` に今の版がある・変えたパックに出典の記入漏れが無い） |
+| 出典 | `sources` に書かれた利用条件のページを開き、名前・条件・商用で使えることが合っている（CI が見るのは記入の有無まで）。`own: true` が本当に自作か。スキルが取り込むデータなど、`network` に出ない取得元は README で確かめる |
 | 派生 | `based_on` の元が実在し、元の作者が公開を許している（`sharing: open`）。説明に元から何を変えたかを書いている |
 | 権限 | 使う窓口に見合った権限だけを書いている。`network` の宛先が説明どおり |
 | 画面のコード | 窓口を使う目的が説明どおり。読んだデータを `network` の宛先に送るときは、そのことを `description` に書いている |
@@ -64,6 +85,20 @@ DayShirube で公式パックや置き場のパックをもとに作った着せ
 - 本体の窓口を迂回しようとする（枠の外に出る・本体のオリジンに通信する）。画面を外のページへ移す（`location`・`navigation.navigate`・meta refresh・外へのリンク）と、本体はその画面を止める。外のページは `DayShirube.call("ui.openReference", {target})` で開く。文字列を組み立てて検査を逃れる書き方も、審査で断る。
 - AI に、秘密の保管庫や `*.private.yaml` を読ませる・外に送らせる指示を書く。
 - 他人の著作物を、ライセンスに反して入れる。
+
+## AI への指示の点検の例外（管理者）
+
+安全を調べる道具が `.env` という名前を探すときなど、問題のない行が引っかかったときは、行を読んで確かめてから `tools/ai-allow.yaml` に足します。変えられるのは管理者の PR だけです（CI が止めます）。作者は、検査を避ける書き方に変えず、PR か issue で知らせてください。
+
+```yaml
+- target: my-pack
+  file: skills/my-pack/check.py
+  what: 秘密を読ませる        # validate のエラーに出る名前
+  line: 'NAMES = [".env"]'   # その行の全部。1文字でも変わると外れる
+  reason: 名前を探すだけで、中身は読まない
+```
+
+通した行も、審査では「確認済み」の注意として出ます。見えない文字は通せません。パックより先に、この一覧を取り込みます。
 
 ## 言葉の点検の例外（管理者）
 

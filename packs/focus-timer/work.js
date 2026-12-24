@@ -29,7 +29,7 @@
           <span class="ft-plan-body"><b>${esc(it.intent || it.title)}</b><small>${it.task ? `${esc(it.task)} ` : ""}${esc(it.intent ? it.title : "")}</small></span>
           <span class="ft-plan-dots" aria-label="${n} / ${it.rounds} 回">${Array.from({ length: Math.max(it.rounds, n) }, (_, k) => `<i class="${k < n ? "on" : ""}"></i>`).join("")}</span>
         </button>
-        <button type="button" class="ds-btn icon ghost sm" data-planedit="${esc(it.id)}" aria-label="直す"><svg viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.2"/><circle cx="12" cy="12" r="1.2"/><circle cx="19" cy="12" r="1.2"/></svg></button>
+        ${DSUI.iconButton("edit", `${it.intent || it.title}を編集`, { tip: "編集", data: { planedit: it.id } })}
       </li>`; }).join("")}</ol>
       ${done === items.length ? '<p class="ft-plan-done">今日の段取りを終えました。おつかれさまでした</p>' : ""}`;
   }

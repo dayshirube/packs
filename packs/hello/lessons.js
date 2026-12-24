@@ -101,7 +101,7 @@ async function demoStore(el) {
       <div class="ds-bar"><span>この画面を開いたのは <b>${d.visits}</b> 回目</span><span class="ds-spacer"></span>
         <button type="button" class="ds-btn sm primary" data-act="add">メモを足す</button></div>
       ${d.notes.length ? `<ul class="hl-notes">${d.notes.map((n) => `<li><span>${DSUI.esc(n.text)}</span>
-        <button type="button" class="ds-btn icon ghost sm" data-del="${DSUI.esc(n.id)}" aria-label="消す">×</button></li>`).join("")}</ul>`
+        ${DSUI.iconButton("trash", "消す", { data: { del: n.id } })}</li>`).join("")}</ul>`
         : DSUI.empty({ title: "メモはまだありません", body: "足すと保存先に書かれ、開き直しても残ります" })}
       <div class="ds-bar"><button type="button" class="ds-btn sm" data-act="race">別の画面が先に書いたときを試す</button></div>
       <div class="ds-h">保存先の中身</div><pre class="hl-json">${DSUI.esc(JSON.stringify(d, null, 1))}</pre>`;

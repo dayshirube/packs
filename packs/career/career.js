@@ -15,7 +15,7 @@ const scoreLabels = {1:"低い", 2:"やや低い", 3:"ふつう", 4:"やや高�
 const hasScore = event => SCORE_VALUES.includes(event.score);
 const tags = (skills = []) => skills.map(skill => `<span class="ds-tag">${esc(skill)}</span>`).join("");
 const empty = message => `<p class="empty">${message}</p>`;
-const editButton = (item, label) => `<button class="ds-btn sm edit" data-edit="${esc(item.id)}" aria-label="${esc(label)}を編集">編集</button>`;
+const editButton = (item, label) => DSUI.iconButton("edit", label + "を編集", { cls: "edit", data: { edit: item.id } });
 
 // 狭い画面では詳細が一覧の下に回るので、選んだら詳細まで送る（横並びのときは動かさない）。
 function revealDetail(panel, from) {

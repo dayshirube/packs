@@ -84,20 +84,28 @@
   }
   function draw() {
     const a = asset();
-    $("target-header").hidden = !a || tab === "projects";
+    $("target-header").hidden = !a || tab === "projects" || tab === "audit";
     $("context").textContent = a ? [a.env, a.version, a.exposure, "重要度 " + a.importance, a.owner && "担当 " + a.owner].filter(Boolean).join(" · ") : "";
     $("targets").innerHTML = a ? `<div id="asset-pick"></div>${btn("asset-edit", "設定", "sm")}${btn("asset-new", "＋ 追加", "sm")}` : "";
-    $("tabs").hidden = !a;
+    const audit = {value:"audit", label:"まとめ点検", count:SecurityAudits.open()};
+    const change = value => {
+      tab = value; note(); draw(); $("tabs").querySelector('[aria-selected=true]').focus({preventScroll:true});
+      if (value === "audit") refreshAudits();
+    };
     if (!a) {
+      if (tab !== "audit") tab = "home";
+      DSUI.tabs($("tabs"), {value:tab, items:[{value:"home",label:"概要"}, audit], onChange:change});
+      if (tab === "audit") return SecurityAudits.draw(content);
       content.innerHTML = `<section class="ds-card welcome"><span class="eyebrow">1　プロジェクト追加　→　2　スキャン　→　3　結果の確認</span>
         <h2>どのサービスを調べますか？</h2><p>サービス名と環境を登録すると、コードの点検、公開部品の定期チェック、検査結果の取り込みができます。</p>
         ${btn("asset-new", "プロジェクトを追加", "primary")}<p class="meta">登録だけでは外部に接続しません。公開範囲と重要度は、対応の優先順位に使います。</p></section>`;
       return;
     }
     DSUI.pick($("asset-pick"), { cap: "プロジェクト", value: a.id, items: state.assets.map(s => ({ value: s.id, name: s.name, note: s.env })), onChange: selectProject });
-    DSUI.tabs($("tabs"), { value: tab, items: [{value:"home",label:"概要"}, {value:"projects",label:"プロジェクト"},
+    DSUI.tabs($("tabs"), { value: tab, items: [{value:"home",label:"概要"}, audit, {value:"projects",label:"プロジェクト"},
       {value:"intake",label:"スキャン"}, {value:"queue",label:"指摘・対応", count: sorted().filter(x => x.q[0] < 5).length}, {value:"controls",label:"基本点検"}],
-      onChange: value => { tab = value; note(); draw(); $("tabs").querySelector('[aria-selected=true]').focus({preventScroll:true}); } });
+      onChange:change });
+    if (tab === "audit") SecurityAudits.draw(content);
     if (tab === "home") content.innerHTML = SecurityDashboard.overview(coverage(), sorted(), checkCounts()["未点検"], canWatch);
     if (tab === "projects") content.innerHTML = SecurityDashboard.projects(state, canWatch);
     if (tab === "queue") drawQueue();
@@ -312,6 +320,11 @@
     await DayShirube.call("store.set", { value: next, expected: base });
     state = next; saved = next; draw(); return true;
   }
+  // The AI writes the results while this screen stays open.
+  async function refreshAudits() {
+    if (tab !== "audit" || busy || document.hidden || document.querySelector("dialog[open], .ds-modal")) return;
+    if (await SecurityAudits.read() && tab === "audit" && !busy && !document.querySelector("dialog[open], .ds-modal")) draw();
+  }
   async function refreshBackground() {
     if (!state?.assets.length || (!state.watches?.length && !state.assets.some(a => SecurityGitHub.get(a.id))) || busy || modal.open || document.querySelector(".ds-pick.open") || document.hidden || !["home", "projects", "queue"].includes(tab)) return;
     busy = true;
@@ -399,6 +412,10 @@
     update();
   }
   async function action(name, id) {
+    if (SecurityAudits.handles(name)) {
+      if (await SecurityAudits.action(name, id) === "draw") draw();
+      return;
+    }
     switch (name) {
       case "github":
         tab = "intake"; note(); draw(); $("github").scrollIntoView({block:"start"}); ($("github-repo") || $("github")).focus(); return;
@@ -525,16 +542,18 @@
       if (value !== null && (value?.schema !== 1 || !Array.isArray(value.assets) || !Array.isArray(value.findings) || !Array.isArray(value.runs) || !value.checks)) throw new Error("この保存形式を読み取れません。");
       saved = value; state = value || M.empty(); assetId = state.assets[0]?.id || ""; note();
       await SecurityPlans.read().catch(error => note("対応方針を読み込めませんでした。" + error.message));
-      await SecurityGitHub.read().catch(() => {});
+      await Promise.all([SecurityGitHub.read().catch(() => {}), SecurityAudits.read()]);
       if ((canWatch && state.watches?.length) || state.assets.some(a => SecurityGitHub.get(a.id))) {
         try { if (await syncWatches()) return; }
         catch (error) { note("定期取得の結果は未反映です。" + error.message); }
       }
       draw();
-    } catch (e) { content.innerHTML = btn("reload", "再読み込み"); note("記録を読み込めませんでした。" + e.message); }
+    } catch (e) { content.innerHTML = btn("reload", "再試行"); note("記録を読み込めませんでした。" + e.message); }
   }
   content.innerHTML = DSUI.loading?.("cards") ?? "記録を読み込んでいます。";
   DSUI.theme().then(load);
   setInterval(refreshBackground, 60000);
   document.addEventListener("visibilitychange", refreshBackground);
+  setInterval(refreshAudits, 30000);
+  document.addEventListener("visibilitychange", refreshAudits);
 })();

@@ -3,6 +3,7 @@
 (() => {
   const { esc } = DSUI;
   const $ = (id) => document.getElementById(id);
+  $("openTask").outerHTML = DSUI.iconButton("external", "タスクを開く", { id: "openTask", attrs: "hidden" });
   const clone = (x) => JSON.parse(JSON.stringify(x ?? null));
   const LABEL = { focus: "集中", short: "短い休み", long: "長い休み" };
   const ICON_PLAY = '<path d="M7 4.5v15l12-7.5z"/>', ICON_PAUSE = '<path d="M8 5v14M16 5v14"/>';
@@ -166,7 +167,7 @@
     if (box.dataset.id === s.id && !box.hidden) return;   // 書いている途中は描き直さない
     box.dataset.id = s.id; box.hidden = false;
     box.innerHTML = `<div class="ft-reflect-h"><b>${esc(s.min)}分の集中</b><span>${esc(s.start)}–${esc(s.end || "")}${s.task ? ` · ${esc(s.task)} ${esc(s.title)}` : ""}</span>
-        <button type="button" class="ds-btn icon ghost sm" data-act="closeReflect" aria-label="閉じる"><svg viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg></button></div>
+        ${DSUI.closeButton({ data: { act: "closeReflect" } })}</div>
       ${s.intent ? `<div class="ft-reflect-q"><span>「${esc(s.intent)}」は？</span><div id="reflectResult"></div></div>` : ""}
       <div class="ft-reflect-q"><span>集中の深さ</span><div id="reflectDepth"></div></div>
       <div class="ft-reflect-row"><input class="ds-input" id="reflectNote" maxlength="200" placeholder="何が進んだ？（一言。Enter で残す）" value="${esc(s.note || "")}">

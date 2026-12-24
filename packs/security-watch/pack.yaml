@@ -1,7 +1,12 @@
 id: security-watch
 name: セキュリティ確認
-description: GitHubのDependabot・CodeQLの指摘や公開部品を定期確認し、指摘の優先順位と種類ごとの対応方針をまとめて表示します。
-version: "0.8.2"
+description: リポジトリ・この PC・自分のサイトを AI がまとめて点検し、直す順に並べます。GitHub の指摘と公開部品の定期確認もできます。
+version: "0.9.1"
+sources:
+  - {name: "@pandatix/js-cvss 0.4.4", license: MIT, terms: "https://github.com/pandatix/js-cvss/blob/main/LICENSE", commercial: true, files: [vendor/cvss.js, vendor/cvss.LICENSE.md]}
+  - {name: OSV.dev（npm・PyPI などの公開部品の告知）, license: データ元ごとの条件（GitHub Advisory Database などは CC-BY 4.0・RustSec は CC0）, terms: "https://google.github.io/osv.dev/data/", commercial: true, network: ["https://api.osv.dev"]}
+  - {name: FIRST EPSS, license: 無料公開（製品で使うときは出典を表示）, terms: "https://www.first.org/epss/faq", commercial: true, network: ["https://api.first.org"]}
+  - {name: CISA KEV, license: CC0 1.0（CISA・DHS のロゴは対象外）, terms: "https://www.cisa.gov/sites/default/files/licenses/kev/license.txt", commercial: true, network: ["https://raw.githubusercontent.com"]}
 author: DayShirube
 author_id: dayshirube   # official name: only catalog maintainers can publish it
 sharing: open   # 改造して公開してよい
@@ -9,11 +14,24 @@ icon: "M12 3l8 3v5c0 4.4-3.1 8.2-8 10-4.9-1.8-8-5.6-8-10V6zM8.5 12l2.4 2.4 4.6-4
 screens:
   - {route: security-watch, title: セキュリティ確認, file: index.html, group: work}
 permissions: [network]
+routines:
+  - id: audit
+    title: まとめ点検をする
+    note: 前に点検したリポジトリとこの PC を調べ直し、直す順に並べます。直す作業はしません。AI の枠を使います。
+    when: {every: week, week: [mon], at: "09:00"}
+    ask: |
+      セキュリティのまとめ点検をしてください。
+      - 手順: packs/security-watch/skills/security-watch/SKILL.md の「まとめ点検」に従う
+      - 対象: data/pack-store/security-watch/group-audits/ に結果があるリポジトリと、この PC（audit.py の repo と machine）。新しい対象は足さない
+      - 読むだけにする。修正・更新・GitHub の設定の変更・判断の記録はしない。侵入テストはしない
+      - 制限で調べられなかった項目は「未確認」とし、指摘なしと混ぜない
+      - 点検の前に audit.py report で前回の結果を控え、終わったら、新しく出た指摘・消えた指摘・先に直すもの（3件まで）・未確認の範囲を短く報告する
 optional_permissions: [records, osv-watch, github-watch]
 network:
   - https://api.osv.dev
   - https://api.first.org
   - https://raw.githubusercontent.com
 talk:
+  - {say: "このフォルダのリポジトリをセキュリティ点検して", then: "部品・秘密の値・自動処理・GitHub の設定を調べ、「まとめ点検」に直す順で並べます。", shot: docs/audit.png}
   - {say: "セキュリティ確認で優先する指摘を教えて", then: "概要の記録をもとに、先に確認する理由と未点検の範囲をチャットで説明します。", shot: docs/overview.png}
   - {say: "セキュリティ確認の指摘の影響と直し方を整理して", then: "指摘の図解や一次情報をもとに、影響が出る条件と修正後の確かめ方をまとめます。", shot: docs/explanation.png}

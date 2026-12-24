@@ -1,8 +1,10 @@
 id: hello
+sharing: open
 name: パックの作り方（見本）
-description: パックを作る人のための動く見本。部品・タスクを読む・保存する・AI に頼むを触って確かめ、横に出るコードをそのまま写せる
-version: "2.0.0"
+description: 部品や AI への頼み方を、触って確かめながら学べるパック作りの見本です。
+version: "2.0.2"
 author: DayShirube
+author_id: dayshirube   # official name: only catalog maintainers can publish it
 icon: "m8 9-4 3 4 3M16 9l4 3-4 3M13.5 6l-3 12"
 screens:
   - {route: hello, title: パックの作り方, file: index.html, after: packs}

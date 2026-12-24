@@ -201,7 +201,7 @@ document.addEventListener("click", async event => {
 function loadKitchen() {
   DSUI.theme();
   refresh().catch(e=>{
-    $("#view").innerHTML=button("reload","読み直す");
+    $("#view").innerHTML=button("reload","再試行");
     notice(e.message,true);
   });
 }

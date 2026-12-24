@@ -1,5 +1,5 @@
 {
-  "serial": 12,
+  "serial": 14,
   "name": "DayShirube 公式の置き場",
   "repo": "https://github.com/dayshirube/packs",
   "packs": [
@@ -7,15 +7,22 @@
       "id": "career",
       "name": "キャリア",
       "description": "経験と強みを整理し、就活・転職の選考と次の一手を管理します。",
-      "version": "0.8.4",
+      "version": "0.8.5",
       "author": "Creo",
       "author_id": "creo",
       "permissions": [],
       "source": "dayshirube/packs/packs/career",
-      "ref": "2a7dcb2c5c2c7d8e462e999cdbf1c97f76f1adbf",
-      "sha256": "895bdd64785f9cdf546f14e25da904abfa143fd5ce16afe849a00266faad0af8",
+      "ref": "e57f0b996daa9ecad445f1aba25c33f2d7c1103c",
+      "sha256": "35909f620df5b6a8ff881555aa2019b65ec9368156cf71cff3351ed351b311de",
       "sharing": "open",
       "history": [
+        {
+          "version": "0.8.5",
+          "date": "2026-12-24",
+          "notes": [
+            "「編集」を、文字のないアイコンにしました。名前はマウスを乗せると出ます。"
+          ]
+        },
         {
           "version": "0.8.4",
           "date": "2026-12-20",
@@ -81,7 +88,7 @@
       "id": "dinner-planner",
       "name": "飲み会の店探し",
       "description": "複数サイトから店を調べ、比較表・地図・コース詳細で会食候補を選ぶ",
-      "version": "0.4.2",
+      "version": "0.4.3",
       "author": "Creo",
       "author_id": "creo",
       "permissions": [
@@ -89,10 +96,17 @@
         "records"
       ],
       "source": "dayshirube/packs/packs/dinner-planner",
-      "ref": "21a66621f331ca44060beb771552508f5f1a06fb",
-      "sha256": "f61318a92fdbb33f38bf6500ff7301f5b6f67ac6b1350fc9e9784436d11ea7cb",
+      "ref": "c5bd54d6437d5e62bc7252573a3ac6dbb34c4a4c",
+      "sha256": "e11f1ccd3efc2c84195c3fde083643bd4b87505747dd3d4bacc0fb698416376d",
       "sharing": "open",
       "history": [
+        {
+          "version": "0.4.3",
+          "date": "2026-12-24",
+          "notes": [
+            "地図の表示に使う Leaflet と国土地理院の地図タイルの出典・利用条件を明記しました。"
+          ]
+        },
         {
           "version": "0.4.2",
           "date": "2026-12-20",
@@ -143,17 +157,25 @@
       "id": "focus-timer",
       "name": "集中タイマー",
       "description": "1回ごとにやることを決めて集中し、深く集中できる時間帯を見つけます。",
-      "version": "3.3.1",
+      "version": "3.3.2",
       "author": "DayShirube",
       "author_id": "dayshirube",
       "permissions": [
         "tasks"
       ],
       "source": "dayshirube/packs/packs/focus-timer",
-      "ref": "196eeeeefd48556c59fb0fcb39dc508225883866",
-      "sha256": "ae1a763116b7436de3ec2e590866efff56251b2335ebfa5dc76b4aec991c7ac7",
+      "ref": "645f6bf3a0dad0627b0b11a0b520eb2aee09fd33",
+      "sha256": "85389596340f5031dbacef4ddd4e5ece97e29903286d4a794c0f02bf36d78b83",
       "sharing": "open",
       "history": [
+        {
+          "version": "3.3.2",
+          "date": "2026-12-24",
+          "notes": [
+            "「閉じる」を、文字のないアイコンにしました。名前はマウスを乗せると出ます。",
+            "段取りを直すボタンを、「…」から鉛筆のアイコンに変えました。"
+          ]
+        },
         {
           "version": "3.3.1",
           "date": "2026-12-09",
@@ -216,19 +238,99 @@
       ]
     },
     {
+      "id": "github-pulse",
+      "name": "GitHub の動き",
+      "description": "分野のトピックと見張るリポジトリ名を GitHub API に送って急上昇・新しい版・話題を調べ、AI が週の注目と取り入れる案をまとめます。",
+      "version": "0.2.4",
+      "author": "Creo",
+      "author_id": "creo",
+      "permissions": [
+        "network",
+        "records"
+      ],
+      "source": "dayshirube/packs/packs/github-pulse",
+      "ref": "3e771a307e61d70bd51e6d0b95a7dc1c9e715dec",
+      "sha256": "265ab19ba231e156f04321d391524212b254465183dc6e822baab718562e1dc3",
+      "sharing": "open",
+      "history": [
+        {
+          "version": "0.2.4",
+          "date": "2026-12-24",
+          "notes": [
+            "公開リポジトリなどの検索に使う GitHub API の利用条件を明記しました。",
+            "「設定 → 自動」で、週のまとめを決めた曜日に自動で作れるようにしました。",
+            "見張るリポジトリの「外す」を、文字のないアイコンにしました。名前はマウスを乗せると出ます。"
+          ]
+        },
+        {
+          "version": "0.2.3",
+          "date": "2026-12-23",
+          "notes": [
+            "「今日」のカードは、まとめを作った日だけ出るようにしました。",
+            "「今日」のカードの高さを中身に合わせ、「GitHub の動き」のカードだと分かる見出しを付けました。"
+          ]
+        },
+        {
+          "version": "0.2.2",
+          "date": "2026-12-22",
+          "notes": [
+            "読み込めなかったときのボタンの文言を「再試行」にそろえました。",
+            "再読み込みのボタンを、文字のない共通のアイコンにそろえました。"
+          ]
+        },
+        {
+          "version": "0.2.1",
+          "date": "2026-12-21",
+          "notes": [
+            "週のまとめの収集・保存・検査を Node.js で実行できるようにしました。"
+          ]
+        },
+        {
+          "version": "0.2.0",
+          "date": "2026-12-21",
+          "notes": [
+            "見た目を作り直した。急上昇は1位の大きなカード・2位と3位・言語の内訳・いま来ているキーワード・伸びの棒、見張るは版の札（NEW）と反応の棒、週のまとめは表紙・数字・絵文字つきの注目カード（くわしくは畳む）にした。案から「これを試す相談をする」で AI に頼める。成人向けの宣伝も隠す。"
+          ]
+        },
+        {
+          "version": "0.1.0",
+          "date": "2026-12-21",
+          "notes": [
+            "急上昇・見張る・週のまとめの3つの画面と、今日の画面の欄、週のまとめを作る AI の手順を作った。"
+          ]
+        }
+      ]
+    },
+    {
       "id": "hello",
       "name": "パックの作り方（見本）",
-      "description": "パックを作る人のための動く見本。部品・タスクを読む・保存する・AI に頼むを触って確かめ、横に出るコードをそのまま写せる",
-      "version": "2.0.0",
+      "description": "部品や AI への頼み方を、触って確かめながら学べるパック作りの見本です。",
+      "version": "2.0.2",
       "author": "DayShirube",
+      "author_id": "dayshirube",
       "permissions": [
         "tasks"
       ],
       "source": "dayshirube/packs/packs/hello",
-      "ref": "828799a0667dd165311c630e676578c8fb29fa8c",
-      "sha256": "cfa8b7eae837403d9fe80077e7d30e8f98c4b5d5d7522247f6a1ebfa4604935e",
+      "ref": "fc332cf1c5bb4b1e4fcd7efc32d19d6aa471cd86",
+      "sha256": "051ccbb0f1967a6bddd50fb07474be209f98d72cf254a7e4bf14abdb4228ae57",
       "sharing": "open",
       "history": [
+        {
+          "version": "2.0.2",
+          "date": "2026-12-24",
+          "notes": [
+            "「コードをコピー」「消す」を、文字のないアイコンにしました。名前はマウスを乗せると出ます。"
+          ]
+        },
+        {
+          "version": "2.0.1",
+          "date": "2026-12-21",
+          "notes": [
+            "文字の大きさが、設定の「文字の大きさ」に合わせて変わるようにした",
+            "説明書に、パックのしくみの図を足した"
+          ]
+        },
         {
           "version": "2.0.0",
           "date": "2026-12-03",
@@ -241,6 +343,51 @@
           "date": "2026-11-30",
           "notes": [
             "初版。あいさつ（見本）"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "home-energy",
+      "name": "電気代",
+      "description": "電気代の推移と上がった理由を見て、ほかのプランとも比べられます。",
+      "version": "0.2.2",
+      "author": "Creo",
+      "author_id": "creo",
+      "permissions": [],
+      "source": "dayshirube/packs/packs/home-energy",
+      "ref": "7f119160f059c914a0d7fce6f3aef801e4fc3854",
+      "sha256": "f9a745de46b9ca9d9f2dad78805c6aa5ea96cc747de480953af17efaa4254e1a",
+      "sharing": "open",
+      "history": [
+        {
+          "version": "0.2.2",
+          "date": "2026-12-22",
+          "notes": [
+            "読み込めなかったときのボタンの文言を「再試行」にそろえました。"
+          ]
+        },
+        {
+          "version": "0.2.1",
+          "date": "2026-12-21",
+          "notes": [
+            "配布用に作者名・開発者 ID・アイコンを設定しました。"
+          ]
+        },
+        {
+          "version": "0.2.0",
+          "date": "2026-12-21",
+          "notes": [
+            "電気だけのパックにしました（ガス・水道を外しました）",
+            "料金の内訳の推移と、上がった理由を費目ごとに分けた表示を足しました。比べる月も選べます",
+            "ほかの料金プランとの比較と、次の請求の見込みを足しました"
+          ]
+        },
+        {
+          "version": "0.1.0",
+          "date": "2026-12-21",
+          "notes": [
+            "初版。請求の推移・差の理由・日ごとと時間帯ごとの使用量・家電の目安"
           ]
         }
       ]
@@ -484,15 +631,29 @@
       "id": "management-analysis",
       "name": "経営分析",
       "description": "事業ごとの利益と損益分岐点を月別で追い、競合や SWOT も AI と整理できます。",
-      "version": "0.20.2",
+      "version": "0.20.4",
       "author": "Creo",
       "author_id": "creo",
       "permissions": [],
       "source": "dayshirube/packs/packs/management-analysis",
-      "ref": "8130cd83b86374a304ea0ef75ab97845be781a15",
-      "sha256": "d5f526ee5b8408f3da1ffc6fb2148c2fa8e3fbc60f69353c322414324779844f",
+      "ref": "f7797dae09af4ef995344d16c50134aaaab89571",
+      "sha256": "6e39bebb87e760ca5bdde7f689bd5b17913ffc2ed972812d965a7c36d098b3e3",
       "sharing": "open",
       "history": [
+        {
+          "version": "0.20.4",
+          "date": "2026-12-24",
+          "notes": [
+            "事業の「編集」と「再読込」を、文字のないアイコンにしました。名前はマウスを乗せると出ます。"
+          ]
+        },
+        {
+          "version": "0.20.3",
+          "date": "2026-12-22",
+          "notes": [
+            "再読み込みのボタンを、文字のないアイコンにそろえました。"
+          ]
+        },
         {
           "version": "0.20.1",
           "date": "2026-12-18",
@@ -656,17 +817,24 @@
       "id": "meal-kitchen",
       "name": "食卓",
       "description": "冷蔵庫や棚の食品を写真で管理し、献立と食べた分の栄養を記録します。",
-      "version": "0.3.2",
+      "version": "0.3.3",
       "author": "Creo",
       "author_id": "creo",
       "permissions": [
         "records"
       ],
       "source": "dayshirube/packs/packs/meal-kitchen",
-      "ref": "8c4cacdac2497d1430841e2e80447437c86a7e32",
-      "sha256": "12f2cbe09dd09e5198f0175eb57231b494824e1c9ad9d37d5a9ed76fa93853bb",
+      "ref": "c5a41510117fc601f2bb9444dfe236705bbf85cc",
+      "sha256": "a655059014c9bc8c6d803de068cad39f1cdbafe0e6ae0a2a0a5b89ad354abc65",
       "sharing": "open",
       "history": [
+        {
+          "version": "0.3.3",
+          "date": "2026-12-22",
+          "notes": [
+            "読み込めなかったときのボタンの文言を「再試行」にそろえました。"
+          ]
+        },
         {
           "version": "0.3.2",
           "date": "2026-12-20",
@@ -703,15 +871,23 @@
       "id": "money-book",
       "name": "家計簿",
       "description": "定期支出と入力の型で家計簿をつけ、収支の推移と内訳を見られます。",
-      "version": "2.5.2",
+      "version": "2.5.3",
       "author": "Creo",
       "author_id": "creo",
       "permissions": [],
       "source": "dayshirube/packs/packs/money-book",
-      "ref": "52f34e4e18ae1367b07d8e6cab5b3f22819f455f",
-      "sha256": "d48474f9440ecf806acfd1e8845c60d80647a0da801e27f578426ac20edabdf9",
+      "ref": "93c94cf56969995be771797bb38ac79ab1efa008",
+      "sha256": "869b7d395a5509a6f4c028d3f3a872defe5c4ce5b0694eda02c9eedd7cf0d3d2",
       "sharing": "open",
       "history": [
+        {
+          "version": "2.5.3",
+          "date": "2026-12-24",
+          "notes": [
+            "家計簿の画面例に使う画像の出どころを明記しました。",
+            "「削除」「閉じる」を、文字のないアイコンにしました。名前はマウスを乗せると出ます。"
+          ]
+        },
         {
           "version": "2.5.2",
           "date": "2026-12-20",
@@ -739,6 +915,117 @@
           "date": "2026-12-15",
           "notes": [
             "最初の公開用にまとめた版。入力・入力の型・定期支出・予算・口座残高・分析・カテゴリの明細比較。"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "norimono",
+      "name": "のりもの",
+      "description": "帰省・出張・旅行の経路を時間や総額、乗換、CO₂などで比較。支度から乗換、車内の時間割、精算と乗りつぶしまで",
+      "version": "2.3.3",
+      "author": "Creo",
+      "author_id": "creo",
+      "permissions": [
+        "tasks"
+      ],
+      "source": "dayshirube/packs/packs/norimono",
+      "ref": "a29705b5936e8da3bbf7a862fbb56dd978ab7a85",
+      "sha256": "de2d1389fd18fd35a7c0f7d90456ce0d314fc02a6c8b4b4f086140fe81b56a8d",
+      "sharing": "open",
+      "history": [
+        {
+          "version": "2.3.3",
+          "date": "2026-12-24",
+          "notes": [
+            "陸地の輪郭に使用する Natural Earth の出典と利用条件を明記しました。",
+            "「直す」「実績を直す」を、文字のないアイコンにしました。名前はマウスを乗せると出ます。"
+          ]
+        },
+        {
+          "version": "2.3.2",
+          "date": "2026-12-22",
+          "notes": [
+            "読み込めなかったときのボタンの文言を「再試行」にそろえました。"
+          ]
+        },
+        {
+          "version": "2.3.1",
+          "date": "2026-12-21",
+          "notes": [
+            "「今日」の掲載画像を、予約番号を含まない架空の旅程で撮り直しました。"
+          ]
+        },
+        {
+          "version": "2.3.0",
+          "date": "2026-12-21",
+          "notes": [
+            "旅程に支度・持ち物・通知、座席選び、車内の休息とタスクの試算を追加しました。",
+            "乗換ごとの遅れ、寄り道と後続便、連絡文、天気・運行の確認に対応しました。",
+            "乗車記録から精算の照合、乗換時間の提案と乗りつぶし路線図を使えます。旧版の候補も引き継げます。"
+          ]
+        },
+        {
+          "version": "1.1.0",
+          "date": "2026-12-21",
+          "notes": [
+            "ダイヤ図の上に比較表を追加。便名から詳細へ移動でき、総合のおすすめには次の候補との時間・料金などの差を表示",
+            "最低額が予算を上回る場合も試算で警告。未確認の項目を一覧にし、補完を頼むチャットの下書きを作成",
+            "帰省・出張・旅行別に9項目の重みをスライダーで調整し、目的ごとのおすすめに戻せるように"
+          ]
+        },
+        {
+          "version": "1.0.0",
+          "date": "2026-12-21",
+          "notes": [
+            "帰省・出張・旅行別の総合評価と9項目の並べ替え、出発時刻・乗換・予算の試算を追加",
+            "旅程で往復を関連付け、移動中の降車案内や遅れの試算、時間割の相談ができるように",
+            "乗車した便を記録し、年別の地図、月別交通費、作業時間、推定CO₂を見られるように",
+            "動きを減らす設定で読み込み中の枠が消える問題を修正"
+          ]
+        },
+        {
+          "version": "0.5.0",
+          "date": "2026-12-21",
+          "notes": [
+            "予定から逆算して、間に合う行き方と家を出る時刻を調べられるように",
+            "決めた便を、乗る3日前から「今日」の画面に出すように",
+            "最寄り駅と家からの分を「よく使う路線」で変えられるように"
+          ]
+        },
+        {
+          "version": "0.4.1",
+          "date": "2026-12-21",
+          "notes": [
+            "最寄り駅を覚えて、出発地に入れるように"
+          ]
+        },
+        {
+          "version": "0.4.0",
+          "date": "2026-12-21",
+          "notes": [
+            "候補が同じ時計で一斉に走る動き、時刻のパタパタ、切符の発券とスタンプの動きを追加"
+          ]
+        },
+        {
+          "version": "0.3.0",
+          "date": "2026-12-21",
+          "notes": [
+            "画面を作り替え。候補は列車ダイヤの線、決めた便は切符、よく使う路線は駅名標の形に"
+          ]
+        },
+        {
+          "version": "0.2.0",
+          "date": "2026-12-21",
+          "notes": [
+            "航空券の値段を、その日の最安値（「¥24,160〜」）で比べられるように"
+          ]
+        },
+        {
+          "version": "0.1.0",
+          "date": "2026-12-21",
+          "notes": [
+            "電車・新幹線・飛行機の候補を比べる「調べる」、予約番号と座席を残す「決めた便」、運行情報を開く「よく使う路線」"
           ]
         }
       ]
@@ -774,18 +1061,45 @@
     {
       "id": "security-watch",
       "name": "セキュリティ確認",
-      "description": "GitHubのDependabot・CodeQLの指摘や公開部品を定期確認し、指摘の優先順位と種類ごとの対応方針をまとめて表示します。",
-      "version": "0.8.2",
+      "description": "リポジトリ・この PC・自分のサイトを AI がまとめて点検し、直す順に並べます。GitHub の指摘と公開部品の定期確認もできます。",
+      "version": "0.9.1",
       "author": "DayShirube",
       "author_id": "dayshirube",
       "permissions": [
         "network"
       ],
       "source": "dayshirube/packs/packs/security-watch",
-      "ref": "b72bf5270613d97adddfef86b032a4576432d5eb",
-      "sha256": "6a8f4d24e65a6c0baaefe694438e61543c1cce6770fa76967f98b436a12af4cd",
+      "ref": "57ac475735ee8e4f8fd8521f67b79602e9cdbd75",
+      "sha256": "5631dd266578d814634b9e1e408261abe878830bccaadb2fbea0888e5a5ce8fd",
       "sharing": "open",
       "history": [
+        {
+          "version": "0.9.1",
+          "date": "2026-12-24",
+          "notes": [
+            "脆弱性の照会に使う OSV・FIRST EPSS・CISA KEV と、CVSS の計算に使う js-cvss の出典・利用条件を明記しました。",
+            "「設定 → 自動」で、まとめ点検を決めた曜日に自動でできるようにしました。"
+          ]
+        },
+        {
+          "version": "0.9.0",
+          "date": "2026-12-22",
+          "notes": [
+            "「まとめ点検」を足しました。チャットで頼むと、AI がリポジトリ・この PC を調べ、直す順に並べます。確認できていない範囲も対象ごとに分かります。",
+            "リポジトリの点検では、部品の脆弱性と悪用の実績、履歴に入った秘密の値、GitHub Actions、コンテナ・クラウドの設定、GitHub の守りの設定を調べます。",
+            "手元のコピーが GitHub より古いときは、何件古いかを知らせます。GitHub で直した指摘を、残っていると取り違えないためです。",
+            "侵入テストを足しました。画面で許可を登録した自分のサイトや API と、この PC の中のサーバーだけを、期限の間だけ穏やかに調べます。",
+            "コードを読んで確かめた弱点を、根拠つきで同じ一覧に残せるようにしました。",
+            "指摘ごとに「影響なし」などの判断・理由・見直す日を残せます。見直す日を過ぎると、一覧に戻ります。"
+          ]
+        },
+        {
+          "version": "0.8.3",
+          "date": "2026-12-22",
+          "notes": [
+            "読み込めなかったときのボタンの文言を「再試行」にそろえました。"
+          ]
+        },
         {
           "version": "0.8.2",
           "date": "2026-12-20",
@@ -856,7 +1170,7 @@
       "id": "team-ops",
       "name": "チーム運営",
       "description": "チームの目標・案件・進捗・議論を一か所にまとめ、続きから話せます。",
-      "version": "0.11.3",
+      "version": "0.11.4",
       "author": "DayShirube",
       "author_id": "dayshirube",
       "permissions": [
@@ -864,10 +1178,18 @@
         "network"
       ],
       "source": "dayshirube/packs/packs/team-ops",
-      "ref": "faf973938b025cad2f776a84f03b3da2162b329d",
-      "sha256": "6a92fe5c24773b0c0e0b9e1bfc64a84e336ef21aeac9611ac89392263150325b",
+      "ref": "6c0dc096746eb5a4b6279cabc7e61773e6859e31",
+      "sha256": "d78528384018c25e7089f7e1f5bcfa51350824ae4fdf751f48bc9dc3756b008b",
       "sharing": "open",
       "history": [
+        {
+          "version": "0.11.4",
+          "date": "2026-12-24",
+          "notes": [
+            "画像検索の利用条件と、写真ごとに確認する掲載条件の参照先を明記しました。",
+            "「編集」「外す」「閉じる」を、文字のないアイコンにしました。名前はマウスを乗せると出ます。"
+          ]
+        },
         {
           "version": "0.11.3",
           "date": "2026-12-22",

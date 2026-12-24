@@ -113,7 +113,7 @@ const Businesses=(()=>{
       onMore:()=>write(list.filter(b=>b.id!==item.id))});
     const mount=()=>{
       root.insertAdjacentHTML('afterbegin',`<div class="mg-row project-tools"><div class="mg-row"><div id="bizProject"></div>
-        <button class="ds-btn sm" id="bizManage">編集</button>${list.length<MAX?'<button class="ds-btn sm" id="bizAdd">＋ 事業を追加</button>':''}</div>
+        ${DSUI.iconButton("edit","事業を編集",{id:"bizManage"})}${list.length<MAX?'<button class="ds-btn sm" id="bizAdd">＋ 事業を追加</button>':''}</div>
         <a href="#overview" class="mg-link">架空データで全機能を試す ${icon('right')}</a></div>`);
       DSUI.pick(byId('bizProject'),{label:'事業',cap:'事業',items:list.map(b=>({value:b.id,name:b.name})),value:item.id,
         onChange:id=>{active=id;selected=undefined;render(data,persist);byId('bizProject').querySelector('button').focus({preventScroll:true});}});
