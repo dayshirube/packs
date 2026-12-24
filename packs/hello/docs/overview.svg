@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="420" viewBox="0 0 960 420" font-family="-apple-system, 'Hiragino Sans', 'Meiryo UI', sans-serif">
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0 0L10 5L0 10z" fill="#5b6b7f"/>
+    </marker>
+  </defs>
+  <rect width="960" height="420" rx="16" fill="#fafaf8"/>
+
+  <!-- パックの画面（枠の中） -->
+  <rect x="32" y="40" width="330" height="340" rx="14" fill="#fff" stroke="#c9d3df" stroke-width="2"/>
+  <text x="56" y="76" font-size="18" font-weight="700" fill="#1f2a37">パックの画面（枠の中）</text>
+  <text x="56" y="100" font-size="13" fill="#5b6b7f">pack.yaml ＋ index.html ＋ JS・CSS</text>
+  <rect x="56" y="124" width="282" height="104" rx="10" fill="#eaf2fd"/>
+  <text x="72" y="152" font-size="15" font-weight="700" fill="#1d5fbf">① 部品（DSUI）</text>
+  <text x="72" y="178" font-size="13" fill="#33475b">切り替え・札・入力の枠・知らせる など</text>
+  <text x="72" y="202" font-size="13" fill="#33475b">本体と同じ見た目になる</text>
+  <rect x="56" y="244" width="282" height="112" rx="10" fill="#f3f4f6"/>
+  <text x="72" y="272" font-size="15" font-weight="700" fill="#1f2a37">できること・できないこと</text>
+  <text x="72" y="298" font-size="13" fill="#33475b">本体の画面やファイルには直接触れない</text>
+  <text x="72" y="322" font-size="13" fill="#33475b">外への通信は pack.yaml に書いた宛先だけ</text>
+
+  <!-- 窓口 -->
+  <rect x="398" y="160" width="164" height="100" rx="14" fill="#1d5fbf"/>
+  <text x="480" y="200" font-size="17" font-weight="700" fill="#fff" text-anchor="middle">窓口</text>
+  <text x="480" y="228" font-size="13" fill="#dce9fb" text-anchor="middle">DayShirube.call</text>
+  <line x1="362" y1="210" x2="396" y2="210" stroke="#5b6b7f" stroke-width="2" marker-end="url(#a)" marker-start="url(#a)"/>
+
+  <!-- 本体 -->
+  <rect x="598" y="40" width="330" height="340" rx="14" fill="#fff" stroke="#c9d3df" stroke-width="2"/>
+  <text x="622" y="76" font-size="18" font-weight="700" fill="#1f2a37">DayShirube 本体</text>
+  <text x="622" y="100" font-size="13" fill="#5b6b7f">権限（permissions）で許したものだけ</text>
+  <rect x="622" y="120" width="282" height="72" rx="10" fill="#eef7ee"/>
+  <text x="638" y="148" font-size="15" font-weight="700" fill="#1f7a3a">② タスクを読む</text>
+  <text x="638" y="172" font-size="13" fill="#33475b">進行中・待ちの数、次に見るタスク</text>
+  <rect x="622" y="204" width="282" height="72" rx="10" fill="#fdf5e6"/>
+  <text x="638" y="232" font-size="15" font-weight="700" fill="#9a5a00">③ 保存する</text>
+  <text x="638" y="256" font-size="13" fill="#33475b">expected で上書きを防ぐ</text>
+  <rect x="622" y="288" width="282" height="72" rx="10" fill="#f3eefc"/>
+  <text x="638" y="316" font-size="15" font-weight="700" fill="#6a3fb5">④ AI に頼む</text>
+  <text x="638" y="340" font-size="13" fill="#33475b">依頼文をチャットの下書きに入れる</text>
+  <line x1="562" y1="196" x2="620" y2="160" stroke="#5b6b7f" stroke-width="2" marker-end="url(#a)"/>
+  <line x1="562" y1="210" x2="620" y2="240" stroke="#5b6b7f" stroke-width="2" marker-end="url(#a)"/>
+  <line x1="562" y1="224" x2="620" y2="322" stroke="#5b6b7f" stroke-width="2" marker-end="url(#a)"/>
+
+  <text x="480" y="404" font-size="13" fill="#5b6b7f" text-anchor="middle">見本の各段（①〜④）で、左で動かし、右に出るコードをそのまま写せる</text>
+</svg>
