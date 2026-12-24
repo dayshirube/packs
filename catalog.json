@@ -1,5 +1,5 @@
 {
-  "serial": 14,
+  "serial": 15,
   "name": "DayShirube 公式の置き場",
   "repo": "https://github.com/dayshirube/packs",
   "packs": [
@@ -1026,6 +1026,29 @@
           "date": "2026-12-21",
           "notes": [
             "電車・新幹線・飛行機の候補を比べる「調べる」、予約番号と座席を残す「決めた便」、運行情報を開く「よく使う路線」"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "post-drafts",
+      "name": "発信の下書き帳",
+      "description": "SNSとZennの下書きを点検し、OK・投稿済みを1か所で見られます。",
+      "version": "0.1.0",
+      "author": "DayShirube",
+      "author_id": "dayshirube",
+      "permissions": [],
+      "source": "dayshirube/packs/packs/post-drafts",
+      "ref": "0b61314d996ba07ec99ecdea9bd74a6d9a36bbef",
+      "sha256": "1e7941d34df1ceefb055baba16e98f3fe3b7775a3a9343bb3a80609a47a464d7",
+      "sharing": "open",
+      "history": [
+        {
+          "version": "0.1.0",
+          "date": "2026-12-24",
+          "notes": [
+            "最初の版。X・Zenn・縦型動画の下書きを取り込み、文字数・前付け・長さを点検して、出してよい・投稿済み・見送りを付けられる",
+            "投稿済みと見送りの記録を、次の下書きに渡すふりかえりの文にしてコピーできる"
           ]
         }
       ]
