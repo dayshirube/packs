@@ -1,0 +1,196 @@
+[hidden] { display: none !important; }
+:root {
+  --paper: #14356f; --paper-2: #0e2757; --rule: rgba(255, 255, 255, .17); --on-paper: #fff; --on-paper-2: #b9cdf0;
+  --din: "DIN Alternate", "Bahnschrift", "Roboto Condensed", "Avenir Next", system-ui, sans-serif;
+}
+.k-shinkansen { --k: #1f66d6; --kp: #7cc6ff; } .k-train { --k: #12855a; --kp: #63e3aa; } .k-air { --k: #d24a26; --kp: #ff9a6e; }
+.k-bus { --k: #8450c4; --kp: #cfabff; } .k-ferry { --k: #0d7f92; --kp: #5fdde6; } .k-car { --k: #94700a; --kp: #ffd767; }
+.k-walk, .k-wait { --k: var(--ink-3); --kp: #b9cdf0; }
+#tabs { margin-bottom: 16px; }
+h2, h3, p, dl, dd, ol { margin: 0; padding: 0; }
+small { color: var(--ink-3); font-size: calc(12px * var(--fs, 1)); font-weight: 500; }
+svg { fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.nm-din { font-family: var(--din); font-variant-numeric: tabular-nums; }
+
+/* Time-distance diagram. The journey runs from the top left to the bottom right. */
+.nm-dia { padding: 22px 34px 20px; border-radius: 20px; color: var(--on-paper); background: linear-gradient(160deg, var(--paper), var(--paper-2)); }
+.nm-dia h2 { font-size: calc(clamp(30px, 4.4vw, 50px) * var(--fs, 1)); line-height: 1.1; font-weight: 800; letter-spacing: -.01em; overflow-wrap: anywhere; }
+.nm-from, .nm-to { display: flex; justify-content: space-between; gap: 24px; }
+.nm-from { align-items: flex-start; } .nm-to { align-items: flex-end; } .nm-to h2 { text-align: right; }
+.nm-from p { text-align: right; font-size: calc(13px * var(--fs, 1)); line-height: 1.6; color: var(--on-paper-2); }
+.nm-from p b { display: block; font-size: calc(18px * var(--fs, 1)); color: var(--on-paper); }
+.nm-to p { font-size: calc(12px * var(--fs, 1)); line-height: 1.6; color: var(--on-paper-2); max-width: 52em; }
+.nm-plot { margin: 14px 12px 4px; }
+.nm-hours { position: relative; height: 20px; font: 600 calc(13px * var(--fs, 1)) var(--din); color: var(--on-paper-2); }
+.nm-hours span { position: absolute; transform: translateX(-50%); }
+.nm-hours em { position: absolute; right: -14px; transform: translateX(50%); font: 500 calc(11px * var(--fs, 1)) system-ui, sans-serif; line-height: 18px; }
+.nm-ends { position: relative; height: calc(var(--top) * 22px + 2px); }
+.nm-ends.is-arrive { height: calc(var(--bottom) * 22px + 4px); }
+.nm-at { position: absolute; bottom: calc(var(--lane) * 22px + 3px); transform: translateX(-50%); color: var(--kp); font: 700 calc(17px * var(--fs, 1))/1.2 var(--din); font-variant-numeric: tabular-nums; cursor: pointer; transition: opacity .25s; }
+.is-arrive .nm-at { bottom: auto; top: calc(var(--lane) * 22px + 5px); }
+.nm-field { position: relative; height: clamp(160px, 17vw, 210px); border-block: 2px solid rgba(255, 255, 255, .8); }
+.nm-field > i { position: absolute; inset-block: 0; width: 1px; background: var(--rule); }
+.nm-field svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.nm-line { cursor: pointer; }
+.nm-line path { stroke: var(--kp); stroke-width: 3.5; vector-effect: non-scaling-stroke; transition: opacity .25s, stroke-width .25s; }
+.nm-line path.k-wait { stroke-width: 2; stroke-dasharray: 2 6; }
+.nm-line path.nm-hit { stroke: transparent; stroke-width: 24; pointer-events: stroke; }
+.has-on .nm-line:not(.is-on, :hover) path { opacity: .6; }
+.has-on .nm-at:not(.is-on) { opacity: .8; }
+.nm-line.is-on path:not(.nm-hit, .k-wait) { stroke-width: 7; }
+
+.nm-dia .nm-event { display: block; color: var(--on-paper); font-weight: 600; }
+.nm-goal { position: absolute; inset-block: 0; width: 0; border-left: 3px solid #ffd767; }
+.nm-goal b { position: absolute; top: 8px; right: 8px; color: #ffd767; font-size: calc(13px * var(--fs, 1)); white-space: nowrap; }
+.nm-dur small.is-late { color: var(--critical); font-weight: 700; }
+.nm-dia .nm-ghost { background: none; color: #fff; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .45); }
+
+/* The race. Colors brighten while it runs; everything returns to the still picture afterwards. */
+.nm-replay { margin-left: 12px; padding: 5px 12px; border: 1px solid rgba(255, 255, 255, .4); border-radius: 99px; background: none; color: var(--on-paper); font: inherit; font-weight: 700; cursor: pointer; white-space: nowrap; transition: background .2s; }
+.nm-replay:hover { background: rgba(255, 255, 255, .16); } .nm-replay:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+.is-racing .nm-replay { visibility: hidden; }
+.nm-dia h2 { transition: opacity .5s, text-shadow .5s; }
+.is-racing .nm-from h2 { animation: nm-depart .7s cubic-bezier(.2, 1.2, .35, 1) both; }
+.is-racing:not(.is-won) .nm-to h2 { opacity: .3; }
+.is-won .nm-to h2 { animation: nm-arrive .8s cubic-bezier(.2, 1.6, .35, 1) both; text-shadow: 0 0 34px rgba(160, 205, 255, .85); }
+.is-racing .nm-line path:not(.nm-hit) { opacity: 1; filter: drop-shadow(0 0 5px var(--kp)); }
+.is-racing .nm-at { opacity: 1; animation: nm-pop .45s cubic-bezier(.2, 1.7, .35, 1) both; }
+.is-racing .nm-at.is-waiting { opacity: 0; animation: none; }
+/* The clock runs along the row of hours, clear of the vehicles. */
+.nm-hand { position: absolute; z-index: 1; inset-block: calc(var(--top) * -22px - 14px) -6px; width: 90px; margin-left: -90px; pointer-events: none; border-right: 2px solid #fff; background: linear-gradient(90deg, transparent, rgba(150, 195, 255, .22)); transition: opacity .35s; }
+.nm-hand b { position: absolute; top: 0; right: -2px; transform: translate(50%, -50%); padding: 3px 9px; border-radius: 99px; background: #fff; color: var(--paper-2); font: 700 calc(17px * var(--fs, 1))/1.2 var(--din); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.nm-hand.is-gone { opacity: 0; }
+.nm-head { position: absolute; z-index: 2; display: grid; place-items: center; width: 34px; height: 34px; margin: -17px 0 0 -17px; border-radius: 50%; background: var(--kp); color: var(--paper-2); box-shadow: 0 0 0 5px color-mix(in srgb, var(--kp) 28%, transparent), 0 0 26px var(--kp); pointer-events: none; animation: nm-pop .35s cubic-bezier(.2, 1.7, .35, 1); }
+.nm-head svg { position: static; width: 20px; height: 20px; stroke-width: 2.1; }
+.nm-head.is-changed { animation: nm-change .4s cubic-bezier(.2, 1.6, .35, 1); }
+.nm-head.is-in { animation: nm-into .45s ease-in both; }
+.nm-field > .nm-ripple { inset-block: auto; width: 16px; height: 16px; margin: -8px 0 0 -8px; box-sizing: border-box; border: 3px solid var(--kp); border-radius: 50%; background: none; pointer-events: none; animation: nm-ripple .9s ease-out both; }
+.nm-field > .nm-spark { inset-block: auto; width: 6px; height: 6px; margin: -3px 0 0 -3px; border-radius: 50%; background: var(--kp); pointer-events: none; animation: nm-spark .85s cubic-bezier(.1, .7, .3, 1) both; }
+@keyframes nm-depart { from { opacity: 0; transform: translateX(-60px); } }
+@keyframes nm-arrive { 0% { transform: scale(1); opacity: .3; } 40% { transform: scale(1.12); opacity: 1; } 100% { transform: none; } }
+@keyframes nm-pop { from { opacity: 0; scale: .3; } }
+@keyframes nm-change { from { transform: rotateY(180deg) scale(.5); } }
+@keyframes nm-into { to { transform: scale(0); opacity: 0; } }
+@keyframes nm-ripple { to { transform: scale(6.5); opacity: 0; } }
+@keyframes nm-spark { to { transform: translate(var(--dx), var(--dy)) scale(.2); opacity: 0; } }
+.nm-flap { display: inline-flex; perspective: 220px; } .nm-flap > span { display: inline-block; transform-origin: 50% 0; }
+
+.nm-dia.is-empty { padding-block: 64px; background: repeating-linear-gradient(90deg, var(--rule) 0 1px, transparent 1px 20%) right / 46% 100% no-repeat, linear-gradient(160deg, var(--paper), var(--paper-2)); }
+.nm-dia.is-empty p { margin: 14px 0 24px; max-width: 34em; line-height: 1.7; color: var(--on-paper-2); }
+
+.nm-sum { margin: 20px 2px 0; max-width: 46em; font-size: calc(16px * var(--fs, 1)); line-height: 1.75; font-weight: 600; }
+.nm-tools { margin: 18px 0 6px; }
+/* Options are lines of one timetable, not separate cards. */
+.nm-opt { border-bottom: 1px solid var(--line); }
+.nm-row { display: grid; grid-template-columns: 38px minmax(0, 1.3fr) auto 104px 128px; align-items: center; gap: 16px; width: 100%; padding: 14px 12px; border: 0; border-radius: 14px; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; transition: background .2s; }
+.nm-row:hover { background: var(--surface-2); }
+.is-open > .nm-row { background: color-mix(in srgb, var(--k) 11%, transparent); }
+.nm-row:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+.nm-kind { display: grid; place-items: center; width: 38px; height: 38px; border-radius: 50%; color: #fff; background: var(--k); }
+.nm-kind svg { width: 21px; height: 21px; }
+.nm-name b { display: block; font-size: calc(16px * var(--fs, 1)); overflow-wrap: anywhere; }
+.nm-mark { display: inline-block; margin: 3px 8px 0 0; font-size: calc(12px * var(--fs, 1)); font-weight: 700; color: var(--ink-2); }
+.nm-mark.is-pick { color: var(--accent); }
+.nm-clock { display: flex; align-items: center; gap: 12px; font-size: calc(28px * var(--fs, 1)); font-weight: 700; line-height: 1; white-space: nowrap; }
+.nm-clock i { width: 30px; height: 3px; border-radius: 2px; background: var(--k); }
+.nm-clock:not(:has(i)) { font: 600 calc(14px * var(--fs, 1)) system-ui, sans-serif; color: var(--ink-3); }
+.nm-dur b { display: block; font-size: calc(14px * var(--fs, 1)); white-space: nowrap; }
+.nm-price { text-align: right; font-size: calc(22px * var(--fs, 1)); font-weight: 700; white-space: nowrap; }
+.nm-price.is-none { font-size: calc(14px * var(--fs, 1)); color: var(--ink-3); }
+.nm-more { display: grid; grid-template-rows: 0fr; opacity: 0; transition: grid-template-rows .32s cubic-bezier(.3, .8, .3, 1), opacity .2s; }
+.is-open > .nm-more { grid-template-rows: 1fr; opacity: 1; }
+.nm-more > div { overflow: hidden; min-height: 0; padding-inline: 66px 12px; }
+.nm-legs { list-style: none; display: flex; margin: 18px 0 0; }
+.nm-legs li { position: relative; flex: 1 1 0; min-width: 0; padding: 16px 14px 0 0; font-size: calc(13px * var(--fs, 1)); line-height: 1.55; }
+.nm-legs li::before { content: ""; position: absolute; top: 4px; left: 0; right: 0; height: 4px; background: var(--k); }
+.nm-legs li.k-wait::before { height: 0; top: 5px; background: none; border-top: 2px dotted var(--k); }
+.nm-legs li::after { content: ""; position: absolute; top: 0; left: 0; width: 12px; height: 12px; box-sizing: border-box; border-radius: 50%; background: var(--surface); border: 3px solid var(--k); }
+.nm-legs li > * { display: block; } .nm-legs .nm-din { color: var(--ink-2); font-weight: 700; }
+.nm-more dl { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 5px 14px; margin-top: 16px; font-size: calc(13.5px * var(--fs, 1)); line-height: 1.6; }
+.nm-more dt { color: var(--ink-3); font-weight: 600; }
+.nm-more footer, .nm-face footer, .nm-sign footer { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin-top: 14px; }
+.nm-more footer { padding-bottom: 20px; }
+.nm-src { display: inline-flex; align-items: center; flex-wrap: wrap; gap: 6px; font-size: calc(12px * var(--fs, 1)); color: var(--ink-3); }
+.nm-end { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-top: 16px; padding-right: 56px; font-size: calc(12px * var(--fs, 1)); line-height: 1.6; color: var(--ink-3); }
+.nm-end .ds-btn { flex: none; }
+
+/* Tickets. The notches are cut out of the paper, so the shadow follows the shape. */
+.nm-trips { display: grid; gap: 16px; max-width: 860px; }
+.nm-ticket { filter: drop-shadow(0 1px 1px rgba(10, 25, 60, .16)) drop-shadow(0 8px 18px rgba(10, 25, 60, .1)); }
+.nm-paper { --cut: 150px; display: grid; grid-template-columns: var(--cut) minmax(0, 1fr); border-radius: 14px; overflow: hidden; background: color-mix(in srgb, var(--k) 7%, var(--surface));
+  -webkit-mask: radial-gradient(circle 9px at var(--cut) 0, transparent 97%, #000) top / 100% 51% no-repeat, radial-gradient(circle 9px at var(--cut) 100%, transparent 97%, #000) bottom / 100% 51% no-repeat;
+  mask: radial-gradient(circle 9px at var(--cut) 0, transparent 97%, #000) top / 100% 51% no-repeat, radial-gradient(circle 9px at var(--cut) 100%, transparent 97%, #000) bottom / 100% 51% no-repeat; }
+.nm-stub { display: flex; flex-direction: column; justify-content: center; padding: 18px 20px; color: #fff; background: var(--k); }
+.nm-stub b { font: 700 calc(38px * var(--fs, 1))/1 var(--din); }
+.nm-stub span { margin-top: 6px; font-size: calc(13px * var(--fs, 1)); }
+.nm-stub em { margin-top: 14px; font-style: normal; font-weight: 700; font-size: calc(14px * var(--fs, 1)); }
+.nm-face { position: relative; padding: 18px 22px 16px 26px; border-left: 2px dashed color-mix(in srgb, var(--k) 35%, transparent); }
+.nm-face header, .nm-sign header { display: flex; align-items: center; gap: 8px; color: var(--k); }
+.nm-face header svg, .nm-sign header svg { flex: none; width: 20px; height: 20px; }
+.nm-face h3 { flex: 1; min-width: 0; font-size: calc(15px * var(--fs, 1)); color: var(--ink); overflow-wrap: anywhere; }
+.nm-stamp { position: absolute; top: 18px; right: 22px; padding: 5px 11px; border: 2.5px solid var(--critical); border-radius: 6px; color: var(--critical); font-size: calc(14px * var(--fs, 1)); font-weight: 800; letter-spacing: .08em; transform: rotate(-7deg); opacity: .85; }
+.nm-trip { display: flex; align-items: center; gap: 20px; margin-top: 16px; }
+.nm-trip div { flex: 0 1 auto; min-width: 0; } .nm-trip b { display: block; font-size: calc(34px * var(--fs, 1)); line-height: 1.1; }
+.nm-trip span { font-size: calc(14px * var(--fs, 1)); font-weight: 600; overflow-wrap: anywhere; }
+.nm-trip > i { flex: 0 1000 110px; min-width: 14px; height: 3px; border-radius: 2px; background: var(--k); }
+.nm-face dl { display: flex; flex-wrap: wrap; gap: 8px 28px; margin-top: 14px; }
+.nm-face dt { font-size: calc(11.5px * var(--fs, 1)); color: var(--ink-3); } .nm-face dd { font-size: calc(15px * var(--fs, 1)); font-weight: 700; }
+.nm-note { margin-top: 12px; font-size: calc(13px * var(--fs, 1)); color: var(--ink-2); line-height: 1.6; white-space: pre-wrap; overflow-wrap: anywhere; }
+/* A new ticket feeds out of a slot in steps, like a ticket machine, then catches the light. */
+.nm-ticket.is-issued { position: relative; clip-path: inset(-4px -30px -40px -30px); }
+.is-issued::before { content: ""; position: absolute; z-index: 1; inset: -4px -8px auto; height: 9px; border-radius: 8px; background: #16223c; box-shadow: inset 0 2px 3px #000; animation: nm-slot 1.9s both; }
+.is-issued .nm-paper { animation: nm-feed 1.5s both; }
+.is-issued .nm-paper::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(105deg, transparent 42%, rgba(255, 255, 255, .75) 50%, transparent 58%) no-repeat; background-size: 250% 100%; animation: nm-shine .9s 1.35s both; }
+.nm-paper { position: relative; }
+@keyframes nm-feed { 0% { transform: translateY(-104%); } 18%, 24% { transform: translateY(-78%); } 42%, 48% { transform: translateY(-50%); } 66%, 72% { transform: translateY(-20%); } 88% { transform: translateY(9px); } 94% { transform: translateY(-3px); } 100% { transform: none; } }
+@keyframes nm-slot { 0%, 80% { opacity: 1; } 100% { opacity: 0; } }
+@keyframes nm-shine { from { background-position: 130% 0; } to { background-position: -40% 0; } }
+/* The stamp lands, and the ticket takes the hit. */
+.is-stamped .nm-stamp { animation: nm-stamp .5s .25s cubic-bezier(.5, 0, .9, .5) both; }
+.is-stamped .nm-paper { animation: nm-hit .4s .74s both; }
+@keyframes nm-stamp { 0% { opacity: 0; transform: rotate(14deg) scale(4.5); } 100% { opacity: .85; transform: rotate(-7deg) scale(1); } }
+@keyframes nm-hit { 20% { transform: translateY(6px) rotate(.7deg) scale(.985); } 50% { transform: translateY(-3px) rotate(-.4deg); } 100% { transform: none; } }
+.is-entering .nm-ticket:not(.is-issued) { animation: nm-deal .6s cubic-bezier(.2, 1.15, .35, 1) both; }
+.is-entering :is(.nm-ticket, .nm-sign):nth-child(2) { animation-delay: 90ms; } .is-entering :is(.nm-ticket, .nm-sign):nth-child(3) { animation-delay: 180ms; } .is-entering :is(.nm-ticket, .nm-sign):nth-child(n + 4) { animation-delay: 270ms; }
+@keyframes nm-deal { from { opacity: 0; transform: translateX(-120px) rotate(-5deg); } }
+.nm-past { margin-top: 24px; } .nm-past .nm-trips { margin-top: 12px; opacity: .7; }
+summary { cursor: pointer; width: fit-content; font-size: calc(13px * var(--fs, 1)); font-weight: 600; color: var(--ink-2); }
+summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 4px; }
+
+/* Station name signs. */
+.nm-routes { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr)); gap: 18px; }
+.nm-routes > .ds-empty { grid-column: 1 / -1; }
+.nm-sign { display: flex; flex-direction: column; padding: 22px 0 14px; border-radius: 6px; background: var(--surface); box-shadow: 0 0 0 1px var(--line), 0 8px 20px rgba(10, 25, 60, .07); }
+.nm-sign header { justify-content: center; padding-inline: 18px; } .nm-sign h3 { font-size: calc(28px * var(--fs, 1)); line-height: 1.2; color: var(--ink); overflow-wrap: anywhere; }
+.nm-band { display: grid; place-items: center; height: 18px; margin-top: 16px; background: var(--k); }
+.nm-band i { width: 18px; height: 18px; background: #fff; box-shadow: 0 0 0 3px var(--k); }
+.nm-sides { display: flex; justify-content: space-between; gap: 20px; padding: 10px 18px 0; font-size: calc(15px * var(--fs, 1)); } .nm-sides b:last-child { text-align: right; }
+/* Signs swing down from the ceiling, and the train marker pulls in along its band. */
+.is-entering .nm-sign { transform-origin: 50% 0; animation: nm-swing .95s both; }
+.is-entering .nm-band i { animation: nm-pull 1s .2s cubic-bezier(.15, .85, .25, 1) both; }
+.nm-band { overflow: clip; overflow-clip-margin: 4px; }
+@keyframes nm-swing { 0% { opacity: 0; transform: perspective(700px) rotateX(-88deg); } 45% { opacity: 1; transform: perspective(700px) rotateX(22deg); } 70% { transform: perspective(700px) rotateX(-9deg); } 100% { transform: none; } }
+@keyframes nm-pull { from { transform: translateX(-210px); } }
+.nm-sign .nm-note { padding-inline: 18px; } .nm-sign footer { margin-top: auto; padding: 16px 18px 0; }
+
+@media (max-width: 720px) {
+  .nm-dia.is-empty { padding-block: 40px; background: linear-gradient(160deg, var(--paper), var(--paper-2)); }
+  .nm-dia { padding: 20px 18px 18px; border-radius: 16px; }
+  .nm-from { flex-direction: column; gap: 6px; } .nm-from p { text-align: left; } .nm-from p b { font-size: calc(15px * var(--fs, 1)); }
+  .nm-to { flex-direction: column-reverse; align-items: flex-end; gap: 12px; } .nm-to p { width: 100%; max-width: none; }
+  .nm-replay { display: block; margin: 10px 0 0; }
+  .nm-plot { margin-inline: 8px 10px; } .nm-at { font-size: calc(14px * var(--fs, 1)); }
+  .nm-row { grid-template-columns: 38px minmax(0, 1fr) auto; gap: 8px 12px; }
+  .nm-clock { grid-column: 2; grid-row: 2; font-size: calc(23px * var(--fs, 1)); } .nm-clock i { width: 16px; }
+  .nm-dur { grid-column: 3; grid-row: 2; text-align: right; } .nm-price { font-size: calc(19px * var(--fs, 1)); }
+  .nm-more > div { padding-inline: 12px; }
+  .nm-legs { flex-direction: column; } .nm-legs li { padding: 0 0 14px 24px; }
+  .nm-legs li::before, .nm-legs li.k-wait::before { top: 6px; bottom: -6px; left: 4px; right: auto; width: 4px; height: auto; }
+  .nm-legs li.k-wait::before { width: 0; left: 5px; border-top: 0; border-left: 2px dotted var(--k); }
+  .nm-legs li:last-child::before { display: none; } .nm-legs li::after { top: 4px; }
+  .nm-end { flex-direction: column; align-items: flex-start; padding-right: 0; }
+  .nm-paper { --cut: 84px; } .nm-stub { padding: 14px 10px 14px 14px; } .nm-stub b { font-size: calc(25px * var(--fs, 1)); }
+  .nm-face { padding: 16px 14px 14px 18px; } .nm-trip { gap: 10px; } .nm-trip b { font-size: calc(25px * var(--fs, 1)); }
+  .nm-stamp { top: 14px; right: 12px; font-size: calc(12px * var(--fs, 1)); padding: 3px 7px; }
+}
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
