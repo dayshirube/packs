@@ -32,6 +32,7 @@ function openCategoryDetail(name, current, previous) {
     const rest = items.length > 3 ? `<details><summary>残り${items.length - 3}件</summary>${list(items.slice(3))}</details>` : "";
     return `<section>${heading}<small class="detail-order">金額の大きい順</small>${list(items.slice(0, 3))}${rest}</section>`;
   }).join("");
+  $("#closeCategory").outerHTML = DSUI.closeButton({ id: "closeCategory", attrs: "autofocus" });
   $("#closeCategory").onclick = () => dialog.close();
   dialog.showModal();
   dialog.scrollTop = 0;
