@@ -1,5 +1,5 @@
 {
-  "serial": 12,
+  "serial": 13,
   "name": "DayShirube 公式の置き場",
   "repo": "https://github.com/dayshirube/packs",
   "packs": [
@@ -81,7 +81,7 @@
       "id": "dinner-planner",
       "name": "飲み会の店探し",
       "description": "複数サイトから店を調べ、比較表・地図・コース詳細で会食候補を選ぶ",
-      "version": "0.4.2",
+      "version": "0.4.3",
       "author": "Creo",
       "author_id": "creo",
       "permissions": [
@@ -89,10 +89,17 @@
         "records"
       ],
       "source": "dayshirube/packs/packs/dinner-planner",
-      "ref": "21a66621f331ca44060beb771552508f5f1a06fb",
-      "sha256": "f61318a92fdbb33f38bf6500ff7301f5b6f67ac6b1350fc9e9784436d11ea7cb",
+      "ref": "c5bd54d6437d5e62bc7252573a3ac6dbb34c4a4c",
+      "sha256": "e11f1ccd3efc2c84195c3fde083643bd4b87505747dd3d4bacc0fb698416376d",
       "sharing": "open",
       "history": [
+        {
+          "version": "0.4.3",
+          "date": "2026-12-24",
+          "notes": [
+            "地図の表示に使う Leaflet と国土地理院の地図タイルの出典・利用条件を明記しました。"
+          ]
+        },
         {
           "version": "0.4.2",
           "date": "2026-12-20",
