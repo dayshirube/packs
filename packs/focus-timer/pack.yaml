@@ -1,7 +1,8 @@
 id: focus-timer
 name: 集中タイマー
 description: 1回ごとにやることを決めて集中し、深く集中できる時間帯を見つけます。
-version: "3.3.1"
+version: "3.3.2"
+sharing: open   # 改造して公開してよい
 author: DayShirube
 author_id: dayshirube   # official name: only catalog maintainers can publish it
 icon: "M12 21a8 8 0 1 0 0-16 8 8 0 0 0 0 16Zm0-11.5V13l2.5 2M10 2h4M19.5 5.5 18 7"
