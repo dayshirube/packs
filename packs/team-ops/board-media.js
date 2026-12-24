@@ -41,7 +41,7 @@ function editBoardMedia(dialog, card) {
     <div class="ds-field"><label for="boardImageQuery">ウェブで画像を探す</label><span class="image-search-bar"><input id="boardImageQuery" type="search" class="ds-input" data-image-query placeholder="例：陸上競技、running track" maxlength="150"><button type="button" class="ds-btn sm" data-image-search>画像検索</button></span></div>
     <p class="hint" data-search-status aria-live="polite"></p><div class="image-results"></div>
     <img class="board-image-preview" alt="選んだ画像"><label class="ds-field" data-caption>画像の説明<input class="ds-input" value="${esc(photo?.alt || "")}" maxlength="160"></label>
-    <button type="button" class="ds-btn sm" data-clear-image>画像を外す</button><small data-credit></small></div>
+    ${DSUI.iconButton("trash", "画像を外す", { data: { clearImage: "" } })}<small data-credit></small></div>
     <label class="ds-field" data-code-field hidden>図のコード<textarea class="ds-input" data-embed-code rows="5" maxlength="16000"></textarea>
     <span class="hint">SVG または、文字・表・インラインスタイルを使った静的な HTML を貼り付けられます。</span></label>
     <p role="status" class="hint"></p>
@@ -83,7 +83,7 @@ function editBoardMedia(dialog, card) {
     row.className = "ref-edit";
     row.innerHTML = `<label class="ds-field">資料名<input class="ds-input" value="${esc(ref.label || "")}" maxlength="160"></label>
       <label class="ds-field">リンク先<input class="ds-input" value="${esc(ref.target || "")}" placeholder="URL・資料の絶対パス・chat:会話ID・task:タスクID"></label>
-      <button type="button" class="ds-btn sm">外す</button>`;
+      ${DSUI.iconButton("trash", "外す")}`;
     row.querySelector("button").onclick = () => row.remove(); rows.append(row);
     return row;
   }
