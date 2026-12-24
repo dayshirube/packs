@@ -105,7 +105,7 @@ function renderSavedEntries() {
 
   $("#savedSettings").hidden = !db.templates.length && !db.recurring.length;
   $("#savedList").innerHTML = ["templates", "recurring"].map(type => db[type].map(entry =>
-    `<div class="repeat-row"><div class="repeat-title"><strong>${esc(entry.name)}</strong><small>${type === "templates" ? "入力の型" : "毎月" + Number(entry.day) + "日"} · ${yen(entry.values.amt)}</small></div><button type="button" class="ds-btn sm" data-type="${type}" data-remove="${esc(entry.id)}">削除</button></div>`
+    `<div class="repeat-row"><div class="repeat-title"><strong>${esc(entry.name)}</strong><small>${type === "templates" ? "入力の型" : "毎月" + Number(entry.day) + "日"} · ${yen(entry.values.amt)}</small></div>${DSUI.iconButton("trash", "削除", { data: { type, remove: entry.id } })}</div>`
   ).join("")).join("");
 }
 
