@@ -8,7 +8,7 @@
   if (typeof module === "object" && module.exports) module.exports = api;
   else root.IdeaBox = api;
 })(typeof self !== "undefined" ? self : this, () => {
-  const STATUS = { new: "未決", go: "進める", hold: "保留", drop: "見送り" };
+  const STATUS = { new: "未決", go: "進める", hold: "保留", drop: "見送り", done: "済み" };
   const KIND = { fix: "直す", improve: "良くする", sales: "売り方", other: "そのほか" };
   const URGENCY = { high: "急ぎ", mid: "ふつう", low: "いつか" };
   const URGENCY_RANK = { high: 0, mid: 1, low: 2 };
@@ -152,7 +152,7 @@
     return normalizeStore(store).ideas.filter((d) => d.status === "hold" && d.holdUntil && d.holdUntil <= today);
   }
 
-  /** 並べる順: 未決は急ぎ→新しい順、保留は見直す日の早い順、ほかは決めた日の新しい順 */
+  /** 並べる順: 未決は急ぎ→新しい順、保留は見直す日の早い順、ほか（進める・見送り・済み）は決めた日の新しい順 */
   function sorted(ideas, status) {
     const list = ideas.filter((d) => d.status === status);
     if (status === "new") return list.sort((a, b) => URGENCY_RANK[a.urgency] - URGENCY_RANK[b.urgency] || String(b.created).localeCompare(String(a.created)));
@@ -172,6 +172,7 @@
     const go = sorted(s.ideas, "go").filter((d) => !d.handed);
     const drop = sorted(s.ideas, "drop").filter((d) => !since || (d.decided || "") >= since);
     const hold = sorted(s.ideas, "hold");
+    const done = sorted(s.ideas, "done").filter((d) => !since || (d.decided || "") >= since);
     const out = ["提案箱で決めたことです。進めるものは、まず段取りと影響を見せてください。私の OK のあとで作業し、マージ・公開・送信は私がします。"];
     if (go.length) {
       out.push("", "## 進める");
@@ -192,16 +193,20 @@
       out.push("", `## 見送り${days ? `（直近${days}日）` : ""}。同じ提案はくり返さないでください`);
       for (const d of drop) out.push(`${line(d)}${d.note ? ` — ${d.note.replace(/\s+/g, " ")}` : ""}`);
     }
+    if (done.length) {
+      out.push("", `## 済み${days ? `（直近${days}日）` : ""}。もう提案しないでください`);
+      for (const d of done) out.push(`${line(d)}${d.note ? ` — ${d.note.replace(/\s+/g, " ")}` : ""}`);
+    }
     return { text: out.join("\n").slice(0, 3800), goIds: go.map((d) => d.id) };
   }
 
-  /** 保存先が大きいとき、古い見送りから順に本文を外す → {store, trimmed} */
+  /** 保存先が大きいとき、古い見送り・済み・渡したものから順に本文を外す → {store, trimmed} */
   function compact(store) {
     const s = normalizeStore(store);
     const size = () => (typeof TextEncoder !== "undefined" ? new TextEncoder().encode(JSON.stringify(s)).length : JSON.stringify(s).length * 3);
     let trimmed = 0;
     if (size() <= STORE_SOFT_LIMIT) return { store: s, trimmed };
-    const order = [...s.ideas].filter((d) => d.body && (d.status === "drop" || d.handed))
+    const order = [...s.ideas].filter((d) => d.body && (d.status === "drop" || d.status === "done" || d.handed))
       .sort((a, b) => String(a.updated).localeCompare(String(b.updated)));
     for (const d of order) {
       d.body = "";
