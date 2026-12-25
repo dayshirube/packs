@@ -6,7 +6,7 @@
   const P = window.IdeaBox;
   const listEl = document.querySelector("#list");
   const tabsEl = document.querySelector("#tabs");
-  const ORDER = ["new", "go", "hold", "drop"];
+  const ORDER = ["new", "go", "hold", "drop", "done"];
   let snap = null;            // 保存先から読んだそのままの値（expected に渡す）
   let store = P.normalizeStore(null);
   let tab = "new";
@@ -41,7 +41,7 @@
 
   // ---------- 描く ----------
   function paintTabs() {
-    const c = { new: 0, go: 0, hold: 0, drop: 0 };
+    const c = { new: 0, go: 0, hold: 0, drop: 0, done: 0 };
     for (const d of store.ideas) c[d.status]++;
     DSUI.tabs(tabsEl, {
       value: tab,
@@ -52,7 +52,7 @@
   function card(d) {
     const due = d.status === "hold" && d.holdUntil && d.holdUntil <= today();
     const when = d.status === "hold" && d.holdUntil ? `見直す日 ${DSUI.date.mdw(d.holdUntil)}`
-      : d.decided ? `${DSUI.date.mdw(d.decided)}に決めた` : `${DSUI.date.mdw(d.created.slice(0, 10))}に届いた`;
+      : d.decided ? `${DSUI.date.mdw(d.decided)}に${d.status === "done" ? "済んだ" : "決めた"}` : `${DSUI.date.mdw(d.created.slice(0, 10))}に届いた`;
     const tags = [
       d.target && `<span class="ds-tag accent">${esc(d.target)}</span>`,
       `<span class="ds-tag">${esc(P.KIND[d.kind])}</span>`,
@@ -67,8 +67,11 @@
       b("go", "進める", "primary"); b("hold", "保留"); b("ai", "AI に聞く"); b("edit", "直す");
       acts.push('<span class="ds-spacer"></span>'); b("drop", "見送る", "ghost");
     } else if (d.status === "go") {
-      b("ai", "AI に段取りを頼む", "primary"); b("edit", "直す");
+      b("ai", "AI に段取りを頼む", "primary"); b("done", "済みにする"); b("edit", "直す");
       acts.push('<span class="ds-spacer"></span>'); b("back", "未決に戻す", "ghost");
+    } else if (d.status === "done") {
+      b("reopen", "進めるに戻す"); b("edit", "直す");
+      acts.push('<span class="ds-spacer"></span>'); b("delete", "消す", "ghost");
     } else if (d.status === "hold") {
       b("back", "未決に戻す", due ? "primary" : ""); b("hold", "見直す日を変える"); b("edit", "直す");
       acts.push('<span class="ds-spacer"></span>'); b("drop", "見送る", "ghost");
@@ -99,6 +102,7 @@
         go: { title: "進める提案はありません", body: "未決で「進める」を押すと、ここに並びます。「決めたことをコピー」で AI に渡せます。" },
         hold: { title: "保留の提案はありません", body: "今は決めないものを、見直す日を付けて置いておけます。日が来ると未決のタブで知らせます。" },
         drop: { title: "見送った提案はありません", body: "見送る理由を残すと、AI が同じ提案をくり返さずに済みます。" },
+        done: { title: "済みの提案はありません", body: "進めた提案が終わったら「済みにする」を押すと、ここに移ります。進めるのタブには、まだ途中のものだけが残ります。" },
       }[tab];
       listEl.innerHTML = banner + DSUI.empty(empty);
       return;
@@ -203,6 +207,12 @@
     if (why === null) return;
     await setStatus(id, "drop", { note: why });
   }
+  async function finish(id) {
+    const d = find(store, id);
+    const how = await DSUI.ask({ title: "済みにする", label: "どう終わったか（任意。PR の番号・結果など）", value: d.note, rows: 2 });
+    if (how === null) return;
+    await setStatus(id, "done", { note: how });
+  }
   async function askAi(id) {
     const d = find(store, id);
     const head = d.status === "go"
@@ -238,6 +248,8 @@ ${d.body ? `\n詳しく${d.body.length > 2400 ? "（長いので先頭だけで�
         case "hold": return await hold(id);
         case "drop": return await drop(id);
         case "back": return await setStatus(id, "new", { handed: "" });
+        case "done": return await finish(id);
+        case "reopen": return await setStatus(id, "go");
         case "ai": return await askAi(id);
         case "delete": {
           if (!await DSUI.confirm("この提案を消しますか？", { ok: "消す", danger: true })) return;

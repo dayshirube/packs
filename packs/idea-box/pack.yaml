@@ -2,7 +2,7 @@
 id: idea-box
 name: 提案箱
 description: AIのレビューや会話から出た提案を集め、進める・保留・見送りを決めてAIに渡せます。
-version: "0.1.0"
+version: "0.2.0"
 author: DayShirube
 author_id: dayshirube   # official name: only catalog maintainers can publish it
 sources:
