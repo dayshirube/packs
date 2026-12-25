@@ -41,7 +41,9 @@ REPO = "dayshirube/packs"
 OWN_CATALOG = f"https://raw.githubusercontent.com/{REPO}/main/catalog.json"
 ID_RE = re.compile(r"^[a-z0-9][a-z0-9-]{0,40}$")
 NAME_RE = re.compile(r"^[a-z0-9_-]{1,40}$")
-URL_RE = re.compile(r"^https://[a-z0-9.-]+(:\d+)?$")
+# network の宛先: https のホストか、ホストと「/」で終わるパス（共用のホストで、その下だけに絞る）。
+# 本体（DayShirube の tools/packs.py の URL_RE）と同じ形。値はそのまま画面の CSP に入るので、パスはふつうの文字だけ
+URL_RE = re.compile(r"^https://[a-z0-9.-]+(:\d+)?(/(?:(?!\.\.?/)[A-Za-z0-9._~-]+/)+)?$")
 PERMISSIONS = {"records", "tasks", "network"}
 CORE_ROUTES = {"chat", "today", "claude", "toolbox", "toolbox-rules", "settings", "start", "packs"}
 # 本体に入っているパック（本体の packs/ のフォルダ名。同じ id は使えない）。
@@ -202,7 +204,7 @@ def check(d: Path) -> list[str]:
     net = [str(x) for x in m.get("network") or []]
     if net and "network" not in perms:
         errs.append("network: を書くときは permissions に network も要る")
-    errs += [f"network の宛先は https://ホスト にする: {x}" for x in net if not URL_RE.match(x)]
+    errs += [f"network の宛先は https://ホスト か https://ホスト/パス/（「/」で終わる）にする: {x}" for x in net if not URL_RE.match(x)]
     kind = m.get("kind")
     if kind not in (None, "pack", *KINDS):
         errs.append(f"kind は skin・customization か書かない（{kind}）")
