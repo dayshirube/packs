@@ -41,8 +41,9 @@ jobs:
     permissions:
       contents: write
     steps:
+      # 続けてマージすると実行が重なる。どの実行も、そのときの main の先頭から一覧を作る（自分のコミットの時点からではない）
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with: { fetch-depth: 0 }   # each pack's ref is the last commit that changed it (tools/catalog.py pack_ref)
+        with: { fetch-depth: 0, ref: main }   # each pack's ref is the last commit that changed it (tools/catalog.py pack_ref)
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with: { python-version: "3.12" }
       # PyYAML は版とハッシュを固定して入れる
@@ -50,15 +51,25 @@ jobs:
           python -m pip install --disable-pip-version-check --require-hashes --no-deps
           --only-binary :all: -r tools/requirements-pyyaml.txt
       # ref はパックごとに、そのフォルダを最後に変えたコミット。パック・取り下げ・開発者ページが変わらなければ一覧も変わらず、署名し直さなくてよい
-      - run: python3 tools/catalog.py build --ref "${GITHUB_SHA}"
-      - name: 変わっていればコミット
+      # 先にほかの実行（または署名）が main を進めて push が断られたら、新しい main を取り直して作り直す。同じ一覧がもう入っていれば何もしない
+      - name: 作り直して、変わっていればコミット
         run: |
-          if git diff --quiet catalog.json; then exit 0; fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add catalog.json
-          git commit -m "catalog.json を作り直す（${GITHUB_SHA::7}）"
-          git push
+          for try in 1 2 3 4 5; do
+            src=$(git rev-parse HEAD)
+            python3 tools/catalog.py build --ref "$src"
+            if git diff --quiet catalog.json; then exit 0; fi
+            git add catalog.json
+            git commit -q -m "catalog.json を作り直す（${src::7}）"
+            if git push origin HEAD:main; then exit 0; fi
+            echo "main が先に進んでいたので、取り直して作り直します（${try}回目）"
+            sleep $((try * 3))
+            git fetch -q origin main
+            git reset -q --hard origin/main
+          done
+          echo "::error::5回続けて main が先に進んだため、一覧を push できませんでした"
+          exit 1
       - name: 署名の確認
         run: |
           if ! python3 tools/catalog.py verify; then
