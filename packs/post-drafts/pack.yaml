@@ -2,7 +2,7 @@
 id: post-drafts
 name: 発信の下書き帳
 description: SNSとZennの下書きを点検し、OK・投稿済みを1か所で見られます。
-version: "0.1.0"
+version: "0.1.1"
 author: DayShirube
 author_id: dayshirube   # official name: only catalog maintainers can publish it
 sources:
