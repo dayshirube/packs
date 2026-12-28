@@ -11,6 +11,7 @@
   let store = P.normalizeStore(null);
   let tab = "draft";
   let mediaFilter = null;
+  const copiedPart = {};      // X のつづきを何本目までコピーしたか（id → 0 から数えた番号。画面を開いている間だけ）
 
   // ---------- 保存 ----------
   async function load() {
@@ -82,12 +83,18 @@
     const note = d.note ? `<p class="pd-note">${esc(d.note)}</p>` : "";
     const reaction = d.reaction ? `<p class="pd-sub">反応: ${esc(d.reaction)}</p>` : "";
     const acts = [];
-    const b = (act, label, cls = "") => acts.push(`<button type="button" class="ds-btn sm ${cls}" data-act="${act}" data-id="${esc(d.id)}">${label}</button>`);
+    const b = (act, label, cls = "", part = null) => acts.push(`<button type="button" class="ds-btn sm ${cls}" data-act="${act}" data-id="${esc(d.id)}"${part === null ? "" : ` data-part="${part}"`}>${label}</button>`);
+    const xThread = d.media === "x" ? P.xParts(d.body) : [];
     if (d.status === "draft") {
       b("ok", "出してよい", ck.errors ? "" : "primary"); b("edit", "直す"); b("ai", "AI に直してもらう"); b("copy", "本文をコピー");
       acts.push('<span class="ds-spacer"></span>'); b("drop", "見送る", "ghost");
     } else if (d.status === "ok") {
-      b("copy", "本文をコピー", "primary"); b("posted", "投稿済みにする"); b("edit", "直す");
+      if (xThread.length > 1) {
+        // つづきは1本ずつ投稿するので、1本ずつコピーする。次にコピーする1本を目立たせる
+        const next = Math.min(xThread.length - 1, (copiedPart[d.id] ?? -1) + 1);
+        xThread.forEach((_, i) => b("copypart", `${i + 1}本目をコピー`, i === next ? "primary" : "", i));
+      } else b("copy", "本文をコピー", "primary");
+      b("posted", "投稿済みにする"); b("edit", "直す");
       acts.push('<span class="ds-spacer"></span>'); b("back", "確認待ちに戻す", "ghost");
     } else if (d.status === "posted") {
       if (d.url) b("open", "開く");
@@ -263,6 +270,15 @@ ${long ? d.body.slice(0, 2400) : d.body}`.slice(0, 3800);
         case "copy": {
           const d = find(store, id);
           return await DSUI.copy(d.media === "x" ? P.xParts(d.body).join("\n\n") : d.body, "本文をコピーしました");
+        }
+        case "copypart": {
+          const d = find(store, id);
+          const parts = d ? P.xParts(d.body) : [];
+          const i = Number(el.dataset.part);
+          if (!(i >= 0 && i < parts.length)) return;
+          if (await DSUI.copy(parts[i], `${i + 1}本目をコピーしました。${i + 1 < parts.length ? `次は${i + 2}本目です` : "これで最後です"}`) === false) return;
+          copiedPart[id] = i;
+          return paintList();
         }
         case "open": return await DayShirube.call("ui.openReference", { target: find(store, id).url });
         case "delete": {
