@@ -226,8 +226,11 @@ ${d.body ? `\n詳しく${d.body.length > 2400 ? "（長いので先頭だけで�
     await DSUI.chat(text, { title: `提案: ${d.title}`.slice(0, 60) });
   }
   async function hand() {
-    const { text, goIds } = P.exportDecisions(store, { today: today() });
-    if (!await DSUI.copy(text, goIds.length ? `決めたことをコピーしました。Claude に貼ると、進める${goIds.length}件の段取りから始めます` : "決めたことをコピーしました")) return;
+    // 対象で絞っているときは、その対象の分だけ（よそのリポジトリの段取りまで頼まないように）
+    const { text, goIds, left } = P.exportDecisions(store, { today: today(), target: targetFilter });
+    const whose = targetFilter ? `${targetFilter} の` : "";
+    const msg = goIds.length ? `${whose}決めたことをコピーしました。Claude に貼ると、進める${goIds.length}件の段取りから始めます` : `${whose}決めたことをコピーしました`;
+    if (!await DSUI.copy(text, left ? `${msg}。長くて入らなかった${left}件は、次のコピーで渡します` : msg)) return;
     if (!goIds.length) return;
     const day = today();
     await save((s) => { for (const id of goIds) { const x = find(s, id); if (x) Object.assign(x, { handed: day }); } });
