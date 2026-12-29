@@ -165,26 +165,35 @@
     return `- ${d.title}（${tags}）`;
   }
 
-  /** 決めたことを AI に渡す文にする。渡していない「進める」と、見送り・保留の理由 → {text, goIds} */
-  function exportDecisions(store, { today, days = 30 } = {}) {
+  const EXPORT_MAX = 3800;   // チャットの欄に貼れる長さ
+
+  /** 決めたことを AI に渡す文にする。渡していない「進める」と、見送り・保留の理由 → {text, goIds, left}
+   *  target を渡すと、その対象の提案だけにする。長くて入らない「進める」は goIds に入れず（渡したことにしない）、left に数を返す */
+  function exportDecisions(store, { today, days = 30, target = null } = {}) {
     const s = normalizeStore(store);
+    const ideas = target ? s.ideas.filter((d) => d.target === target) : s.ideas;
     const since = today ? new Date(Date.parse(today + "T00:00:00Z") - days * 86400000).toISOString().slice(0, 10) : "";
-    const go = sorted(s.ideas, "go").filter((d) => !d.handed);
-    const drop = sorted(s.ideas, "drop").filter((d) => !since || (d.decided || "") >= since);
-    const hold = sorted(s.ideas, "hold");
-    const done = sorted(s.ideas, "done").filter((d) => !since || (d.decided || "") >= since);
-    const out = ["提案箱で決めたことです。進めるものは、まず段取りと影響を見せてください。私の OK のあとで作業し、マージ・公開・送信は私がします。"];
-    if (go.length) {
-      out.push("", "## 進める");
-      for (const d of go) {
-        out.push(line(d));
-        if (d.why) out.push(`  理由: ${d.why.replace(/\s+/g, " ")}`);
-        if (d.note) out.push(`  私のメモ: ${d.note.replace(/\s+/g, " ")}`);
-        if (d.body) out.push(...d.body.split("\n").slice(0, 12).map((l) => `  ${l}`));
-      }
-    } else {
-      out.push("", "## 進める", "- まだありません（すでに渡したものは入れていません）");
+    const go = sorted(ideas, "go").filter((d) => !d.handed);
+    const drop = sorted(ideas, "drop").filter((d) => !since || (d.decided || "") >= since);
+    const hold = sorted(ideas, "hold");
+    const done = sorted(ideas, "done").filter((d) => !since || (d.decided || "") >= since);
+    const out = [`提案箱で決めたことです${target ? `（対象: ${target} の分だけ）` : ""}。進めるものは、まず段取りと影響を見せてください。私の OK のあとで作業し、マージ・公開・送信は私がします。`];
+    const goIds = [];
+    let left = 0;
+    out.push("", "## 進める");
+    for (const d of go) {
+      const block = [line(d)];
+      if (d.why) block.push(`  理由: ${d.why.replace(/\s+/g, " ")}`);
+      if (d.note) block.push(`  私のメモ: ${d.note.replace(/\s+/g, " ")}`);
+      if (d.body) block.push(...d.body.split("\n").slice(0, 12).map((l) => `  ${l}`));
+      // 「ほか N件」の1行の分をあけておく。入らなかった提案は渡したことにせず、次のコピーに回す
+      // 最初の1件は長くても入れる（切れても渡す）。2件目からは入りきるものだけ
+      if (left || (goIds.length && [...out, ...block].join("\n").length > EXPORT_MAX - 60)) { left++; continue; }
+      out.push(...block);
+      goIds.push(d.id);
     }
+    if (left) out.push(`- ほか${left}件は長くて入らないので、次にコピーするときに渡します`);
+    if (!go.length) out.push("- まだありません（すでに渡したものは入れていません）");
     if (hold.length) {
       out.push("", "## 保留（今は手を付けない）");
       for (const d of hold) out.push(`${line(d)}${d.holdUntil ? ` 見直す日 ${d.holdUntil}` : ""}${d.note ? ` — ${d.note.replace(/\s+/g, " ")}` : ""}`);
@@ -197,7 +206,7 @@
       out.push("", `## 済み${days ? `（直近${days}日）` : ""}。もう提案しないでください`);
       for (const d of done) out.push(`${line(d)}${d.note ? ` — ${d.note.replace(/\s+/g, " ")}` : ""}`);
     }
-    return { text: out.join("\n").slice(0, 3800), goIds: go.map((d) => d.id) };
+    return { text: out.join("\n").slice(0, EXPORT_MAX), goIds, left };
   }
 
   /** 保存先が大きいとき、古い見送り・済み・渡したものから順に本文を外す → {store, trimmed} */
