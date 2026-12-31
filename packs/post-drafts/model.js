@@ -42,6 +42,7 @@
     "媒体": "media", "media": "media", "種類": "media",
     "題": "title", "題名": "title", "タイトル": "title", "title": "title",
     "商品": "product", "対象": "product", "product": "product",
+    "予定": "planned", "予定日": "planned", "出す日": "planned", "planned": "planned",
     "id": "id", "ID": "id",
     "メモ": "note", "note": "note",
   };
@@ -90,6 +91,29 @@
     return "d" + now.toString(36) + seq.toString(36) + Math.floor(Math.random() * 1296).toString(36);
   }
 
+  /** 出す予定日。YYYY-MM-DD（2026/1/5 も読む）で、ありえる日だけ。ほかは "" */
+  function dayOf(v) {
+    const m = String(v || "").trim().match(/^(\d{4})[-/.](\d{1,2})[-/.](\d{1,2})$/);
+    if (!m) return "";
+    const day = `${m[1]}-${m[2].padStart(2, "0")}-${m[3].padStart(2, "0")}`;
+    const t = new Date(day + "T00:00:00Z");
+    return !isNaN(t) && t.toISOString().slice(0, 10) === day ? day : "";
+  }
+  /** 出してよいの並び: 予定日の早い順、予定日なしは後ろ（その中は新しく OK した順） */
+  function byPlan(list) {
+    return [...list].sort((a, b) => (a.planned || "9999").localeCompare(b.planned || "9999") || String(b.updated).localeCompare(String(a.updated)));
+  }
+
+  /** 確認待ちの並び: 予定日が今日か過ぎたものを先に（予定日の早い順）、ほかは今までの順のまま */
+  function draftOrder(list, today) {
+    const due = (d) => d.planned && d.planned <= today;
+    return [...byPlan(list.filter(due)), ...list.filter((d) => !due(d))];
+  }
+  /** 予定日が今日か過ぎている下書き（確認待ち・出してよい）。予定日の早い順 */
+  function dueDrafts(store, today) {
+    return byPlan(normalizeStore(store).drafts.filter((d) => (d.status === "draft" || d.status === "ok") && d.planned && d.planned <= today));
+  }
+
   /** 1件の形をそろえる（足りない項目を埋め、知らない状態・媒体を直す） */
   function normalizeDraft(d, now = new Date().toISOString()) {
     const o = d && typeof d === "object" ? d : {};
@@ -108,6 +132,7 @@
       posted: o.posted || "",
       url: /^https:\/\/\S+$/.test(String(o.url || "")) ? String(o.url) : "",
       reaction: String(o.reaction || "").slice(0, 200),
+      planned: dayOf(o.planned),
     };
   }
 
@@ -348,5 +373,5 @@
     return out.join("\n");
   }
 
-  return { MEDIA, STATUS, X_MAX, mediaOf, parseBlocks, normalizeDraft, normalizeStore, addDrafts, xLength, xParts, frontMatter, videoScenes, mmss, similarity, check, compact, exportReview };
+  return { MEDIA, STATUS, X_MAX, dayOf, byPlan, draftOrder, dueDrafts, mediaOf, parseBlocks, normalizeDraft, normalizeStore, addDrafts, xLength, xParts, frontMatter, videoScenes, mmss, similarity, check, compact, exportReview };
 });

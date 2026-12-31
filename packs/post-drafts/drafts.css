@@ -29,3 +29,5 @@
   .pd-acts .ds-btn { flex: 1 1 auto; }
   .pd-acts .ds-spacer { display: none; }
 }
+.pd-banner { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 0 0 8px; padding: 8px 12px; border-radius: 10px;
+  background: var(--surface-2); color: var(--ink-2); font-size: calc(13px * var(--fs, 1)); }

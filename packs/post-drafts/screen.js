@@ -67,6 +67,14 @@
     if (m.kind === "zenn") return `<div class="pd-meter"><span class="ds-tag">本文 ${m.chars}字</span></div>`;
     return "";
   }
+  // 出す予定日の札。出してよい・確認待ちのときだけ。過ぎた日・今日は目立たせる
+  function planTag(d) {
+    if (!d.planned || (d.status !== "draft" && d.status !== "ok")) return "";
+    const today = DSUI.date.today(), label = DSUI.date.mdw(d.planned);
+    if (d.planned < today) return `<span class="ds-tag warn" title="出す予定日を過ぎています">予定 ${esc(label)}（過ぎています）</span>`;
+    if (d.planned === today) return `<span class="ds-tag warn">今日出す予定</span>`;
+    return `<span class="ds-tag">予定 ${esc(label)}</span>`;
+  }
   function card(d) {
     const ck = P.check(d, store);
     const media = P.MEDIA[d.media];
@@ -74,6 +82,7 @@
     const head = `<div class="pd-head">
         <span class="ds-tag accent">${esc(media.label)}</span>
         ${d.product ? `<span class="ds-tag">${esc(d.product)}</span>` : ""}
+        ${planTag(d)}
         ${ck.errors ? `<span class="ds-tag warn">直すところ ${ck.errors}</span>` : ck.warns ? `<span class="ds-tag">注意 ${ck.warns}</span>` : ""}
         <span class="ds-spacer"></span><span class="pd-sub">${esc(when)}</span>
       </div>
@@ -94,7 +103,7 @@
         const next = Math.min(xThread.length - 1, (copiedPart[d.id] ?? -1) + 1);
         xThread.forEach((_, i) => b("copypart", `${i + 1}本目をコピー`, i === next ? "primary" : "", i));
       } else b("copy", "本文をコピー", "primary");
-      b("posted", "投稿済みにする"); b("edit", "直す");
+      b("posted", "投稿済みにする"); b("plan", d.planned ? "予定日を変える" : "予定日を決める"); b("edit", "直す");
       acts.push('<span class="ds-spacer"></span>'); b("back", "確認待ちに戻す", "ghost");
     } else if (d.status === "posted") {
       if (d.url) b("open", "開く");
@@ -113,7 +122,15 @@
     const all = store.drafts.filter((d) => d.status === tab);
     const kinds = [...new Set(all.map((d) => d.media))];
     if (mediaFilter && !kinds.includes(mediaFilter)) mediaFilter = null;
-    const shown = mediaFilter ? all.filter((d) => d.media === mediaFilter) : all;
+    let shown = mediaFilter ? all.filter((d) => d.media === mediaFilter) : all;
+    if (tab === "ok") shown = P.byPlan(shown);
+    // 確認待ちでも、予定日が今日か過ぎたものは先頭に（ほかは今までの順のまま）
+    const today = DSUI.date.today();
+    if (tab === "draft") shown = P.draftOrder(shown, today);
+    // ほかのタブにいるとき、出してよいに予定日が今日か過ぎたものがあれば知らせる
+    const dueOk = tab === "ok" ? [] : P.dueDrafts(store, today).filter((d) => d.status === "ok");
+    const banner = dueOk.length
+      ? `<p class="pd-banner">出す予定日が今日か過ぎている「出してよい」が${dueOk.length}件あります。<button type="button" class="ds-btn sm" data-act="show-ok">出してよいを見る</button></p>` : "";
     if (tab === "posted") shown.sort((a, b) => String(b.posted).localeCompare(String(a.posted)));
     if (!all.length) {
       const empty = {
@@ -122,11 +139,11 @@
         posted: { title: "投稿済みはまだありません", body: "出した日・URL・反応を残すと、次の下書きで同じ話をくり返さずに済みます。" },
         dropped: { title: "見送った下書きはありません", body: "見送るときに理由をメモしておくと、ふりかえりで次の下書きに生かせます。" },
       }[tab];
-      listEl.innerHTML = DSUI.empty(empty);
+      listEl.innerHTML = banner + DSUI.empty(empty);
       return;
     }
     const chips = kinds.length > 1 ? '<div id="media"></div>' : "";
-    listEl.innerHTML = `${chips}<div class="pd-list">${shown.map(card).join("")}</div>`;
+    listEl.innerHTML = `${banner}${chips}<div class="pd-list">${shown.map(card).join("")}</div>`;
     if (kinds.length > 1) {
       DSUI.chips(listEl.querySelector("#media"), {
         items: kinds.map((k) => ({ value: k, label: P.MEDIA[k].label, count: all.filter((d) => d.media === k).length })),
@@ -139,7 +156,7 @@
 
   // ---------- 操作 ----------
   const MEDIA_OPTIONS = Object.entries(P.MEDIA).map(([value, m]) => ({ value, label: m.label }));
-  const PASTE_HINT = "「=== 下書き ===」の行から始め、「媒体: X」（X・Zenn・縦型動画）・「題:」・「商品:」のあとに「本文:」の行、その下に本文。X のつづきは「---」だけの行で分けます。";
+  const PASTE_HINT = "「=== 下書き ===」の行から始め、「媒体: X」（X・Zenn・縦型動画）・「題:」・「商品:」・「予定:」（出す日。なくてよい）のあとに「本文:」の行、その下に本文。X のつづきは「---」だけの行で分けます。";
 
   async function paste() {
     let result = null;
@@ -225,6 +242,18 @@
       },
     });
   }
+  async function plan(id) {
+    const d = find(store, id);
+    await DSUI.dialog({
+      title: "出す予定日", ok: "決める",
+      fields: [{ name: "day", label: "出す日（空にすると予定なし）", type: "date", value: d.planned || DSUI.date.today() }],
+      onSave: async (v) => {
+        const day = P.dayOf(v.day);
+        await save((s) => { const x = find(s, id); if (x) Object.assign(x, { planned: day, updated: nowIso() }); });
+        DSUI.toast(day ? `${DSUI.date.mdw(day)}に出す予定にしました` : "予定日を外しました");
+      },
+    });
+  }
   async function drop(id) {
     const d = find(store, id);
     const why = await DSUI.ask({ title: "見送る", label: "理由（任意。次の下書きに生かします）", value: d.note, rows: 2 });
@@ -264,6 +293,8 @@ ${long ? d.body.slice(0, 2400) : d.body}`.slice(0, 3800);
         case "edit": return await edit(id);
         case "ok": return await markOk(id);
         case "posted": return await posted(id);
+        case "plan": return await plan(id);
+        case "show-ok": tab = "ok"; mediaFilter = null; return paint();
         case "drop": return await drop(id);
         case "back": return await setStatus(id, "draft");
         case "ai": return await askAi(id);
@@ -298,7 +329,8 @@ ${long ? d.body.slice(0, 2400) : d.body}`.slice(0, 3800);
     listEl.innerHTML = DSUI.loading("cards");
     try {
       await load();
-      if (!store.drafts.some((d) => d.status === "draft") && store.drafts.some((d) => d.status === "ok")) tab = "ok";
+      const dueOk = P.dueDrafts(store, DSUI.date.today()).some((d) => d.status === "ok");
+      if (dueOk || (!store.drafts.some((d) => d.status === "draft") && store.drafts.some((d) => d.status === "ok"))) tab = "ok";
       paint();
     } catch (err) {
       listEl.innerHTML = DSUI.empty({ title: "下書きを読めませんでした", body: String(err.message || err) });
