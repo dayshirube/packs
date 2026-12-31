@@ -104,6 +104,16 @@
     return [...list].sort((a, b) => (a.planned || "9999").localeCompare(b.planned || "9999") || String(b.updated).localeCompare(String(a.updated)));
   }
 
+  /** 確認待ちの並び: 予定日が今日か過ぎたものを先に（予定日の早い順）、ほかは今までの順のまま */
+  function draftOrder(list, today) {
+    const due = (d) => d.planned && d.planned <= today;
+    return [...byPlan(list.filter(due)), ...list.filter((d) => !due(d))];
+  }
+  /** 予定日が今日か過ぎている下書き（確認待ち・出してよい）。予定日の早い順 */
+  function dueDrafts(store, today) {
+    return byPlan(normalizeStore(store).drafts.filter((d) => (d.status === "draft" || d.status === "ok") && d.planned && d.planned <= today));
+  }
+
   /** 1件の形をそろえる（足りない項目を埋め、知らない状態・媒体を直す） */
   function normalizeDraft(d, now = new Date().toISOString()) {
     const o = d && typeof d === "object" ? d : {};
@@ -363,5 +373,5 @@
     return out.join("\n");
   }
 
-  return { MEDIA, STATUS, X_MAX, dayOf, byPlan, mediaOf, parseBlocks, normalizeDraft, normalizeStore, addDrafts, xLength, xParts, frontMatter, videoScenes, mmss, similarity, check, compact, exportReview };
+  return { MEDIA, STATUS, X_MAX, dayOf, byPlan, draftOrder, dueDrafts, mediaOf, parseBlocks, normalizeDraft, normalizeStore, addDrafts, xLength, xParts, frontMatter, videoScenes, mmss, similarity, check, compact, exportReview };
 });

@@ -124,6 +124,13 @@
     if (mediaFilter && !kinds.includes(mediaFilter)) mediaFilter = null;
     let shown = mediaFilter ? all.filter((d) => d.media === mediaFilter) : all;
     if (tab === "ok") shown = P.byPlan(shown);
+    // 確認待ちでも、予定日が今日か過ぎたものは先頭に（ほかは今までの順のまま）
+    const today = DSUI.date.today();
+    if (tab === "draft") shown = P.draftOrder(shown, today);
+    // ほかのタブにいるとき、出してよいに予定日が今日か過ぎたものがあれば知らせる
+    const dueOk = tab === "ok" ? [] : P.dueDrafts(store, today).filter((d) => d.status === "ok");
+    const banner = dueOk.length
+      ? `<p class="pd-banner">出す予定日が今日か過ぎている「出してよい」が${dueOk.length}件あります。<button type="button" class="ds-btn sm" data-act="show-ok">出してよいを見る</button></p>` : "";
     if (tab === "posted") shown.sort((a, b) => String(b.posted).localeCompare(String(a.posted)));
     if (!all.length) {
       const empty = {
@@ -132,11 +139,11 @@
         posted: { title: "投稿済みはまだありません", body: "出した日・URL・反応を残すと、次の下書きで同じ話をくり返さずに済みます。" },
         dropped: { title: "見送った下書きはありません", body: "見送るときに理由をメモしておくと、ふりかえりで次の下書きに生かせます。" },
       }[tab];
-      listEl.innerHTML = DSUI.empty(empty);
+      listEl.innerHTML = banner + DSUI.empty(empty);
       return;
     }
     const chips = kinds.length > 1 ? '<div id="media"></div>' : "";
-    listEl.innerHTML = `${chips}<div class="pd-list">${shown.map(card).join("")}</div>`;
+    listEl.innerHTML = `${banner}${chips}<div class="pd-list">${shown.map(card).join("")}</div>`;
     if (kinds.length > 1) {
       DSUI.chips(listEl.querySelector("#media"), {
         items: kinds.map((k) => ({ value: k, label: P.MEDIA[k].label, count: all.filter((d) => d.media === k).length })),
@@ -287,6 +294,7 @@ ${long ? d.body.slice(0, 2400) : d.body}`.slice(0, 3800);
         case "ok": return await markOk(id);
         case "posted": return await posted(id);
         case "plan": return await plan(id);
+        case "show-ok": tab = "ok"; mediaFilter = null; return paint();
         case "drop": return await drop(id);
         case "back": return await setStatus(id, "draft");
         case "ai": return await askAi(id);
@@ -321,7 +329,8 @@ ${long ? d.body.slice(0, 2400) : d.body}`.slice(0, 3800);
     listEl.innerHTML = DSUI.loading("cards");
     try {
       await load();
-      if (!store.drafts.some((d) => d.status === "draft") && store.drafts.some((d) => d.status === "ok")) tab = "ok";
+      const dueOk = P.dueDrafts(store, DSUI.date.today()).some((d) => d.status === "ok");
+      if (dueOk || (!store.drafts.some((d) => d.status === "draft") && store.drafts.some((d) => d.status === "ok"))) tab = "ok";
       paint();
     } catch (err) {
       listEl.innerHTML = DSUI.empty({ title: "下書きを読めませんでした", body: String(err.message || err) });
