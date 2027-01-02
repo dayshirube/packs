@@ -3,6 +3,7 @@
   const { esc } = DSUI;
   const API = "https://api.github.com";
   const TTL = 3 * 3600 * 1000;   // refetch from GitHub when the cache is older than 3 hours
+  const PARTIAL_TTL = 10 * 60 * 1000;   // a watch list with parts GitHub did not give (often the search limit): try again sooner
   const app = document.getElementById("app");
   const atEl = document.getElementById("at");
 
@@ -126,7 +127,7 @@
   async function watched(force) {
     const cached = await cacheGet("watch");
     const same = cached && JSON.stringify(cached.list) === JSON.stringify(cfg.watch);
-    if (!force && same && Date.now() - cached.at < TTL) return cached;
+    if (!force && same && Date.now() - cached.at < (cached.partial ? PARTIAL_TTL : TTL)) return cached;
     try {
       const since = daysAgo(14);
       const repos = [];
@@ -136,17 +137,19 @@
       for (const name of cfg.watch) {
         const info = byName.get(name.toLowerCase());
         const [rels, hot] = info ? await Promise.all([
-          gh(`/repos/${name}/releases?per_page=3`).catch(() => []),
-          gh(`/search/issues?q=${encodeURIComponent(`repo:${name} created:>${since}`)}&sort=reactions&order=desc&per_page=4`).catch(() => null),
+          // null = GitHub did not answer (not "nothing new"), so the card says it could not read them
+          gh(`/repos/${name}/releases?per_page=3`).then((x) => x || []).catch(() => null),
+          gh(`/search/issues?q=${encodeURIComponent(`repo:${name} is:issue created:>${since}`)}&sort=reactions&order=desc&per_page=4`).then((x) => x || { items: [] }).catch(() => null),
         ]) : [];
         if (!info) { repos.push({ n: name, missing: true }); continue; }
         repos.push({
           ...slimRepo(info), p: (info.pushed_at || "").slice(0, 10),
-          rel: (rels || []).filter((x) => !x.draft).map((x) => ({ tag: x.tag_name, name: x.name || "", date: (x.published_at || "").slice(0, 10), u: x.html_url, pre: x.prerelease })),
-          hot: (hot?.items || []).map((x) => ({ title: x.title, num: x.number, u: x.html_url, r: x.reactions?.total_count || 0, c: x.comments, pr: !!x.pull_request })),
+          rel: rels && rels.filter((x) => !x.draft).map((x) => ({ tag: x.tag_name, name: x.name || "", date: (x.published_at || "").slice(0, 10), u: x.html_url, pre: x.prerelease })),
+          hot: hot && (hot.items || []).map((x) => ({ title: x.title, num: x.number, u: x.html_url, r: x.reactions?.total_count || 0, c: x.comments, pr: !!x.pull_request })),
         });
       }
-      const value = { at: Date.now(), list: cfg.watch.slice(), repos };
+      const partial = repos.some((r) => !r.missing && (!r.rel || !r.hot));
+      const value = { at: Date.now(), list: cfg.watch.slice(), repos, ...(partial ? { partial } : {}) };
       await cacheSet("watch", value);
       return value;
     } catch (e) {
@@ -262,13 +265,14 @@
       atEl.textContent = (d.stale ? "前回の取得 " : "取得 ") + ago(d.at);
       list.innerHTML = `<div class="gp-watchgrid">` + d.repos.map((r, i) => {
         if (r.missing) return `<div class="ds-card gp-watch gp-in" ${stagger(i)}><div class="gp-watch-head">${avatar(r.n)}<b>${esc(r.n)}</b><span class="ds-spacer"></span>${DSUI.iconButton("trash", "見張るのをやめる", { data: { unwatch: r.n } })}</div><p class="gp-note">見つかりませんでした（名前を確かめてください）</p></div>`;
-        const fresh = r.rel.filter((x) => daysSince(x.date) <= 7).length;
-        const rel = r.rel.length ? `<div class="gp-pills">${r.rel.map((x, j) => {
+        const unread = `<div class="ds-empty-line">GitHub から読めませんでした（取得の上限かもしれません。少し待って ↻ で取り直せます）</div>`;
+        const fresh = (r.rel || []).filter((x) => daysSince(x.date) <= 7).length;
+        const rel = !r.rel ? unread : r.rel.length ? `<div class="gp-pills">${r.rel.map((x, j) => {
           const age = daysSince(x.date), isNew = age <= 3;
           return `<button type="button" class="gp-pill${j === 0 ? " latest" : ""}${isNew ? " new" : ""}" data-open="${esc(x.u)}">${isNew ? `<span class="gp-new">NEW</span>` : ""}<b>${esc(x.tag.replace(/^rust-/, ""))}</b><small>${age <= 0 ? "今日" : `${age}日前`}${x.pre ? "・試験版" : ""}</small></button>`;
         }).join("")}</div>` : `<div class="ds-empty-line">版の公開はありません</div>`;
-        const maxR = Math.max(1, ...r.hot.map((x) => x.r));
-        const hot = r.hot.length ? r.hot.map((x) => {
+        const maxR = Math.max(1, ...(r.hot || []).map((x) => x.r));
+        const hot = !r.hot ? unread : r.hot.length ? r.hot.map((x) => {
           const k = kindOf(x.title);
           return `<button type="button" class="gp-hot" data-open="${esc(x.u)}">
             <span class="gp-hot-bar"><i style="width:${Math.max(6, Math.round((x.r / maxR) * 100))}%"></i></span>
