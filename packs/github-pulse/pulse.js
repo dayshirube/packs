@@ -139,7 +139,7 @@
         const [rels, hot] = info ? await Promise.all([
           // null = GitHub did not answer (not "nothing new"), so the card says it could not read them
           gh(`/repos/${name}/releases?per_page=3`).then((x) => x || []).catch(() => null),
-          gh(`/search/issues?q=${encodeURIComponent(`repo:${name} created:>${since}`)}&sort=reactions&order=desc&per_page=4`).then((x) => x || { items: [] }).catch(() => null),
+          gh(`/search/issues?q=${encodeURIComponent(`repo:${name} is:issue created:>${since}`)}&sort=reactions&order=desc&per_page=4`).then((x) => x || { items: [] }).catch(() => null),
         ]) : [];
         if (!info) { repos.push({ n: name, missing: true }); continue; }
         repos.push({

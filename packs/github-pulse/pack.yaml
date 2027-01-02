@@ -3,7 +3,7 @@ id: github-pulse
 sharing: open
 name: GitHub の動き
 description: 分野のトピックと見張るリポジトリ名を GitHub API に送って急上昇・新しい版・話題を調べ、AI が週の注目と取り入れる案をまとめます。
-version: "0.2.5"
+version: "0.2.6"
 sources:
   - {name: GitHub REST API, license: GitHub Terms of Service H. API Terms, terms: "https://docs.github.com/en/site-policy/github-terms/github-terms-of-service#h-api-terms", commercial: true, network: ["https://api.github.com"]}
 author: "Creo"
