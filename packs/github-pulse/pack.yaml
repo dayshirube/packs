@@ -3,7 +3,7 @@ id: github-pulse
 sharing: open
 name: GitHub の動き
 description: 分野のトピックと見張るリポジトリ名を GitHub API に送って急上昇・新しい版・話題を調べ、AI が週の注目と取り入れる案をまとめます。
-version: "0.2.4"
+version: "0.2.7"
 sources:
   - {name: GitHub REST API, license: GitHub Terms of Service H. API Terms, terms: "https://docs.github.com/en/site-policy/github-terms/github-terms-of-service#h-api-terms", commercial: true, network: ["https://api.github.com"]}
 author: "Creo"
@@ -15,6 +15,7 @@ screens:
 cards:
   - {slot: today.side, title: 今週の GitHub, file: card.html, height: 150}
 permissions: [network, records]
+optional_permissions: [github-token]   # 対応する DayShirube だけ。秘密の保管庫のトークンで本体が GitHub を読む（トークンはパックに渡らない）
 routines:
   - id: week
     title: 今週のまとめを作る

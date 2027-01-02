@@ -3,6 +3,7 @@
   const { esc } = DSUI;
   const API = "https://api.github.com";
   const TTL = 3 * 3600 * 1000;   // refetch from GitHub when the cache is older than 3 hours
+  const PARTIAL_TTL = 10 * 60 * 1000;   // a watch list with parts GitHub did not give (often the search limit): try again sooner
   const app = document.getElementById("app");
   const atEl = document.getElementById("at");
 
@@ -84,8 +85,17 @@
   const cacheSet = (key, value) => DayShirube.call("store.set", { group: "cache", key, value }).catch(() => {});
 
   // ---- GitHub ----
+  // With a token in DayShirube's secrets vault, DayShirube itself sends the request with it (the pack never sees the
+  // token) and the limit goes from 60 to 5000 an hour. token: null = this DayShirube cannot; {set, kind} otherwise.
+  let token = null;
+  let rate = null;          // the last limit DayShirube reported for a request with the token
+  async function viaHost(path) {
+    const a = await DayShirube.call("github.get", { path });
+    if (a.rate?.limit && a.rate.resource !== "search") rate = { ...a.rate, at: Date.now() };   // the hourly limit, not the search one
+    return { status: a.status, ok: a.status >= 200 && a.status < 300, headers: { get: (k) => k === "x-ratelimit-reset" ? a.rate?.reset : null }, json: async () => a.body };
+  }
   async function gh(path) {
-    const r = await fetch(API + path, { headers: { Accept: "application/vnd.github+json" } });
+    const r = token?.set ? await viaHost(path) : await fetch(API + path, { headers: { Accept: "application/vnd.github+json" } });
     if (r.status === 403 || r.status === 429) {
       const reset = Number(r.headers.get("x-ratelimit-reset")) * 1000;
       const when = reset ? new Date(reset).toLocaleTimeString(DSUI.locale(), { hour: "2-digit", minute: "2-digit" }) : "";
@@ -126,7 +136,7 @@
   async function watched(force) {
     const cached = await cacheGet("watch");
     const same = cached && JSON.stringify(cached.list) === JSON.stringify(cfg.watch);
-    if (!force && same && Date.now() - cached.at < TTL) return cached;
+    if (!force && same && Date.now() - cached.at < (cached.partial ? PARTIAL_TTL : TTL)) return cached;
     try {
       const since = daysAgo(14);
       const repos = [];
@@ -136,17 +146,19 @@
       for (const name of cfg.watch) {
         const info = byName.get(name.toLowerCase());
         const [rels, hot] = info ? await Promise.all([
-          gh(`/repos/${name}/releases?per_page=3`).catch(() => []),
-          gh(`/search/issues?q=${encodeURIComponent(`repo:${name} created:>${since}`)}&sort=reactions&order=desc&per_page=4`).catch(() => null),
+          // null = GitHub did not answer (not "nothing new"), so the card says it could not read them
+          gh(`/repos/${name}/releases?per_page=3`).then((x) => x || []).catch(() => null),
+          gh(`/search/issues?q=${encodeURIComponent(`repo:${name} is:issue created:>${since}`)}&sort=reactions&order=desc&per_page=4`).then((x) => x || { items: [] }).catch(() => null),
         ]) : [];
         if (!info) { repos.push({ n: name, missing: true }); continue; }
         repos.push({
           ...slimRepo(info), p: (info.pushed_at || "").slice(0, 10),
-          rel: (rels || []).filter((x) => !x.draft).map((x) => ({ tag: x.tag_name, name: x.name || "", date: (x.published_at || "").slice(0, 10), u: x.html_url, pre: x.prerelease })),
-          hot: (hot?.items || []).map((x) => ({ title: x.title, num: x.number, u: x.html_url, r: x.reactions?.total_count || 0, c: x.comments, pr: !!x.pull_request })),
+          rel: rels && rels.filter((x) => !x.draft).map((x) => ({ tag: x.tag_name, name: x.name || "", date: (x.published_at || "").slice(0, 10), u: x.html_url, pre: x.prerelease })),
+          hot: hot && (hot.items || []).map((x) => ({ title: x.title, num: x.number, u: x.html_url, r: x.reactions?.total_count || 0, c: x.comments, pr: !!x.pull_request })),
         });
       }
-      const value = { at: Date.now(), list: cfg.watch.slice(), repos };
+      const partial = repos.some((r) => !r.missing && (!r.rel || !r.hot));
+      const value = { at: Date.now(), list: cfg.watch.slice(), repos, ...(partial ? { partial } : {}) };
       await cacheSet("watch", value);
       return value;
     } catch (e) {
@@ -196,7 +208,7 @@
     const list = app.querySelector("#list");
     try {
       const d = await trending(force);
-      atEl.textContent = (d.stale ? "前回の取得 " : "取得 ") + ago(d.at);
+      atEl.textContent = (d.stale ? "前回の取得 " : "取得 ") + ago(d.at) + rateNote();
       if (!d.items.length) { list.innerHTML = DSUI.empty({ title: "この条件の新しいリポジトリはありません", body: "期間を1か月に広げるか、設定で分野のトピックを見直してください" }); return; }
       const items = d.items.map((r) => ({ ...r, pd: perDay(r) }));
       const maxPd = Math.max(...items.map((r) => r.pd));
@@ -259,16 +271,17 @@
     if (!cfg.watch.length) { list.innerHTML = DSUI.empty({ title: "見張るリポジトリがありません", body: "「owner/名前」の形で足します" }); return; }
     try {
       const d = await watched(force);
-      atEl.textContent = (d.stale ? "前回の取得 " : "取得 ") + ago(d.at);
+      atEl.textContent = (d.stale ? "前回の取得 " : "取得 ") + ago(d.at) + rateNote();
       list.innerHTML = `<div class="gp-watchgrid">` + d.repos.map((r, i) => {
         if (r.missing) return `<div class="ds-card gp-watch gp-in" ${stagger(i)}><div class="gp-watch-head">${avatar(r.n)}<b>${esc(r.n)}</b><span class="ds-spacer"></span>${DSUI.iconButton("trash", "見張るのをやめる", { data: { unwatch: r.n } })}</div><p class="gp-note">見つかりませんでした（名前を確かめてください）</p></div>`;
-        const fresh = r.rel.filter((x) => daysSince(x.date) <= 7).length;
-        const rel = r.rel.length ? `<div class="gp-pills">${r.rel.map((x, j) => {
+        const unread = `<div class="ds-empty-line">GitHub から読めませんでした（取得の上限かもしれません。少し待って ↻ で取り直せます）</div>`;
+        const fresh = (r.rel || []).filter((x) => daysSince(x.date) <= 7).length;
+        const rel = !r.rel ? unread : r.rel.length ? `<div class="gp-pills">${r.rel.map((x, j) => {
           const age = daysSince(x.date), isNew = age <= 3;
           return `<button type="button" class="gp-pill${j === 0 ? " latest" : ""}${isNew ? " new" : ""}" data-open="${esc(x.u)}">${isNew ? `<span class="gp-new">NEW</span>` : ""}<b>${esc(x.tag.replace(/^rust-/, ""))}</b><small>${age <= 0 ? "今日" : `${age}日前`}${x.pre ? "・試験版" : ""}</small></button>`;
         }).join("")}</div>` : `<div class="ds-empty-line">版の公開はありません</div>`;
-        const maxR = Math.max(1, ...r.hot.map((x) => x.r));
-        const hot = r.hot.length ? r.hot.map((x) => {
+        const maxR = Math.max(1, ...(r.hot || []).map((x) => x.r));
+        const hot = !r.hot ? unread : r.hot.length ? r.hot.map((x) => {
           const k = kindOf(x.title);
           return `<button type="button" class="gp-hot" data-open="${esc(x.u)}">
             <span class="gp-hot-bar"><i style="width:${Math.max(6, Math.round((x.r / maxR) * 100))}%"></i></span>
@@ -357,6 +370,35 @@
     DSUI.chat(`「GitHub の動き」で今週（${weekStart()}〜）のまとめを作って。${marks.length ? `気になる印: ${marks.join("、")}` : ""}`, { title: "今週の GitHub のまとめ" });
   }
 
+  const rateNote = () => token?.set && rate && Date.now() - rate.at < 3600e3 ? `・残り ${rate.remaining}/${rate.limit}` : "";
+
+  // ---- token (typed and kept by DayShirube, not by the pack) ----
+  async function openToken() {
+    if (!token?.set) {
+      try { if (await DayShirube.call("github.setToken")) { token = await DayShirube.call("github.status"); show(true); } }
+      catch (e) { DSUI.toast(e.message, { kind: "err" }); }
+      return;
+    }
+    const kind = token.kind === "fine-grained" ? "Fine-grained token" : token.kind === "classic" ? "従来型のトークン（classic）" : "トークン";
+    await DSUI.dialog({
+      title: "GitHub のトークン", cancel: false,
+      body: `${kind}を使っています。トークンは DayShirube の秘密の保管庫にあり、このパックには渡っていません。${rate ? ` 1時間の残り: ${rate.remaining}/${rate.limit}` : ""}`,
+      fields: [],
+      more: { label: "トークンを外す", danger: true },
+    }).then(async (r) => {
+      if (!r?.$more) return;
+      try { if (await DayShirube.call("github.clearToken")) { token = await DayShirube.call("github.status"); rate = null; show(true); } }
+      catch (e) { DSUI.toast(e.message, { kind: "err" }); }
+    });
+  }
+  function tokenButton() {
+    const b = document.getElementById("token");
+    if (!b) return;
+    b.hidden = token === null;
+    b.textContent = token?.set ? "トークン ✓" : "トークン";
+    b.title = token?.set ? "GitHub のトークンを使って取得しています（1時間に5000回まで）" : "GitHub のトークンを入れると、取得の上限が1時間に60回から5000回に上がります";
+  }
+
   // ---- settings ----
   async function openSettings() {
     const fieldsText = cfg.fields.filter((f) => f.id !== "all").map((f) => `${f.label}: ${f.topics.join(", ")}`).join("\n");
@@ -426,6 +468,9 @@
     });
     document.getElementById("refresh").addEventListener("click", () => show(true));
     document.getElementById("settings").addEventListener("click", openSettings);
+    token = await DayShirube.call("github.status").catch(() => null);   // older DayShirube, or the permission was not given
+    tokenButton();
+    document.getElementById("token")?.addEventListener("click", () => openToken().then(tokenButton));
     show();
   })();
 })();

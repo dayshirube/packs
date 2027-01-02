@@ -83,7 +83,7 @@ async function collect(days, get = github, day = today()) {
     const info = repos.get(name.toLowerCase());
     if (!info) { watched.push({name, missing:true}); continue; }
     const releases = await get('/repos/' + name + '/releases', {per_page:3});
-    const issues = await get('/search/issues', {q:'repo:' + name + ' created:>' + iso(day - 14 * dayMs),
+    const issues = await get('/search/issues', {q:'repo:' + name + ' is:issue created:>' + iso(day - 14 * dayMs),
       sort:'reactions', order:'desc', per_page:5});
     watched.push({...slim(info),
       releases: list(releases).filter(x => !x.draft).map(x => ({tag:x.tag_name, name:x.name || '',
